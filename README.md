@@ -37,10 +37,27 @@ under Java 25. [Maven Wrapper](https://maven.apache.org/tools/wrapper/) ·
 | `flow-concurrency` | Standalone Java concurrency learning module and build smoke test |
 | `flow-domain` | Future immutable workflow definitions and DAG rules |
 | `flow-core` | Future local orchestration and execution policy |
+| `flow-app` | Java main entry point and assembly module that depends on the three libraries |
 
-Production packages start under `io.flowengine`. The current production source
-directories contain placeholders for Git. Domain and core have no production
-framework dependencies.
+Production packages start under `io.flowengine`. Domain and core have no production
+framework dependencies. Launch the current bootstrap using `io.flowengine.app.Main`.
+
+## IntelliJ IDEA
+
+Open the root `pom.xml` as a Maven project with JDK 25. The root POM imports
+`flow-app`, `flow-concurrency`, `flow-domain`, and `flow-core` together.
+The shared Run configurations in `.run/` are available from the Run menu.
+
+| Configuration | Action |
+| --- | --- |
+| [FlowEngine - Main](.run/FlowEngine_Main.run.xml) | Runs `Main` on the `flow-app` classpath, which includes the three libraries. |
+| [FlowEngine - Verify](.run/FlowEngine_Verify.run.xml) | Runs Maven Wrapper `verify` for the whole reactor. |
+| [FlowEngine - Test Concurrency](.run/FlowEngine_Test_Concurrency.run.xml) | Runs the concurrency module's tests with Maven Wrapper. |
+
+`Main` is an empty assembly entry point and exits successfully without writing
+output. The current bootstrap can also be launched from the JAR created by
+`clean verify`. [IntelliJ Application configuration](https://www.jetbrains.com/help/idea/run-debug-configuration-java-application.html) ·
+[IntelliJ Maven configuration](https://www.jetbrains.com/help/idea/run-debug-configuration-maven.html).
 
 ## Specification workflow
 

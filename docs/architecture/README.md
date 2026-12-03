@@ -9,17 +9,22 @@ before choosing process and storage boundaries.
 | `flow-concurrency` | Standalone learning primitives for bounded work and worker lifecycle. | JDK only. |
 | `flow-domain` | Workflow definitions, graph validation, and domain rules when SPEC-002 is active. | JDK only. |
 | `flow-core` | Dependency readiness, local execution orchestration, and lifecycle policy when SPEC-003 and SPEC-004 are active. | Core may depend on domain. Executor reuse is a decision for the active execution specification. |
+| `flow-app` | Java entry point and future assembly of the runtime as features are activated. | Depends on concurrency, domain, and core. |
 | Future adapters | Expose execution or storage through boundaries demanded by approved features. | Adapters point toward core and domain. |
 
 ```mermaid
 flowchart LR
+    App["flow-app (Main)"] --> Core["flow-core"]
+    App --> Domain["flow-domain"]
+    App --> Concurrency["flow-concurrency"]
     Adapters["Future adapters"] --> Core["flow-core"]
     Core --> Domain["flow-domain"]
     Core -. "reuse evaluated in SPEC-003" .-> Concurrency["flow-concurrency"]
 ```
 
-Solid arrows show planned dependencies. The dotted arrow marks a reuse decision
-for SPEC-003. The bootstrap declares no module-to-module Maven dependencies.
+The app-to-library dependencies are declared in Maven. The core-to-domain and
+adapter dependencies are planned. The dotted arrow marks a reuse decision
+for SPEC-003.
 
 Airflow separates workflow preparation from scheduling and execution. It also
 uses its metadata database for coordination among schedulers. FlowEngine will

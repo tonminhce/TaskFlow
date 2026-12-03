@@ -14,6 +14,7 @@
         <module>flow-concurrency</module>
         <module>flow-domain</module>
         <module>flow-core</module>
+        <module>flow-app</module>
     </modules>
 
     <properties>

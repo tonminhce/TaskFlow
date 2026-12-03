@@ -6,6 +6,10 @@ bounded FIFO contract, then testing capacity, FIFO order, duplicates and invalid
 input. Define the API and storage yourself. Its blocking and interruption
 behavior are separate tasks.
 
+Use the empty [queue class](flow-concurrency/src/main/java/io/flowengine/concurrency/BoundedFifoQueue.java)
+and [test class](flow-concurrency/src/test/java/io/flowengine/concurrency/BoundedFifoQueueTest.java)
+as starting files for T001.
+
 ## Get oriented
 
 1. Read the [constitution](.specify/memory/constitution.md) and [review protocol](docs/reviews/README.md).
