@@ -1,0 +1,15 @@
+# Research — Distributed Workers and Execution API
+
+## Owner uncertainty and effect boundaries
+
+The Chubby paper's sequencer example illustrates why the resource receiving an operation must validate the evidence. Use this as an analogy for metadata fencing, with PostgreSQL as FlowEngine's authority. Compare durable pull with push and a worker receipt. Check what would have to be retried or reconciled after a send, after reception, or after an effect with a lost reply. Use the author account of replay-safe APIs to compare caller-supplied identity, exact replay and divergent intent. [Chubby paper](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/) · [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) · [Airflow source research](../../docs/research/AIRFLOW_ARCHITECTURE.md).
+
+For time authority, compare PostgreSQL transaction start, statement start and current time semantics. Specify freshness of the lease decision and effects of clock movement. Compare timeout as a waiting budget with expiry as protocol authority. Safety depends on validating ownership in the database and can survive a pause even when a time disturbance delays recovery. [PostgreSQL time functions](https://www.postgresql.org/docs/18/functions-datetime.html).
+
+## Spring learning at the boundary
+
+Spring Boot 4.2.0 lists Java 17 as a minimum and Java 27 as its upper documented compatible version. Java 25 is in that range. Verify the exact version at activation. Design constructor injection, typed configuration, conditional adapters and explicit lifecycle ownership. Observe startup, failed configuration, HTTP validation, error translation, integration tests and shutdown phases. Spring Boot's HTTP grace period and worker drain are separate behaviors. [Requirements](https://docs.spring.io/spring-boot/system-requirements.html) · [External configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html) · [Graceful shutdown](https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html).
+
+Imperative Spring transaction resources are thread-bound. Default proxy mode intercepts calls through the proxy, so self-invocation does not trigger that advice. Compare programmatic versus proxy boundaries, propagation under contention, and an executor thread hop. Observe which setting actually owns each physical connection and verify rollback when exception translation occurs. [TransactionSynchronizationManager](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionSynchronizationManager.html) · [Declarative transactions](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) · [Propagation](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html).
+
+Read *Designing Data-Intensive Applications* on partial failures and consistency and *Release It!* on timeouts, bulkheads and recovery. Explain when connection or request limits matter more than thread counts.

@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: "${FLOWENGINE_DB_URL}"
+    username: "${FLOWENGINE_DB_USER}"
+    password: "${FLOWENGINE_DB_PASSWORD}"
+    hikari:
+      pool-name: flowengine-local
+      maximum-pool-size: "${FLOWENGINE_DB_POOL_MAX:8}"
+      minimum-idle: 2
+      connection-timeout: 3000
+      validation-timeout: 1000
+      initialization-fail-timeout: 5000
+      idle-timeout: 600000
+      keepalive-time: 120000
+      max-lifetime: 1500000
+  sql:
+    init:
+      mode: never

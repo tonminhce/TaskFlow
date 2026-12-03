@@ -1,0 +1,79 @@
+# Dùng GitHub Spec Kit trong FlowEngine
+
+FlowEngine dùng Spec Kit **1.4.7** với Codex skills. Mở
+[START_HERE.md](../START_HERE.md) để chọn bài tập và
+[danh mục task](MASTER_TASK_INDEX.md) để tra điều kiện tiên quyết. Các đặc tả
+đã được chuẩn bị đến bước phân tích. Bạn tự thiết kế, viết mã và test.
+
+## Thiết lập sau khi clone
+
+Dùng PowerShell 7 tại thư mục gốc. Repo đã chứa các skill trong
+`.agents/skills/` và script trong `.specify/scripts/powershell/`.
+Chỉ cài CLI nếu bạn cần dùng các lệnh quản lý Spec Kit. Với `uv`, dùng bản
+đã ghim bên dưới. [Bản phát hành Spec Kit 1.4.7](https://github.com/github/spec-kit/releases/tag/v1.4.7).
+
+```powershell
+uv tool install specify-cli --from 'git+https://github.com/github/spec-kit.git@v1.4.7'
+specify version
+```
+
+Chọn đặc tả đang làm theo [đồ thị phụ thuộc](SPEC_DEPENDENCIES.md).
+Ví dụ sau lưu lựa chọn cho checkout hiện tại để cả Codex Desktop và CLI
+đều đọc được khi mở từ thư mục dự án. `.specify/feature.json` được Git bỏ qua.
+
+```powershell
+$feature = 'specs/001-java-concurrency-primitives'
+if (-not (Test-Path -LiteralPath "$feature/spec.md")) {
+    throw "Không tìm thấy đặc tả tại $feature."
+}
+@{ feature_directory = $feature } |
+    ConvertTo-Json -Compress |
+    Set-Content -LiteralPath .specify/feature.json -Encoding utf8NoBOM
+
+.\.specify\scripts\powershell\check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks
+```
+
+Nếu chỉ cần chọn feature cho một phiên PowerShell, đặt
+`$env:SPECIFY_FEATURE_DIRECTORY` thành đường dẫn feature rồi mở Codex từ phiên đó.
+Biến môi trường có ưu tiên cao hơn file lựa chọn. Đổi nhánh Git và chọn feature
+là hai thao tác riêng trong repo này.
+
+## Làm việc với một đặc tả đã có
+
+1. Đọc `spec.md`, `plan.md` và phần task tương ứng trong `tasks.md`.
+   Dùng `research.md` và `quickstart.md` để xác định tài liệu cần đọc và
+   cách kiểm chứng kết quả.
+2. Nếu gặp yêu cầu mơ hồ, dùng `$speckit-clarify` cho điểm đó rồi đối chiếu
+   `plan.md` và `tasks.md`. Dùng `$speckit-analyze` để rà độ nhất quán của
+   các tài liệu trước khi làm.
+3. Viết mã và test cho một task. Chạy `.\mvnw.cmd clean verify` và các
+   bài kiểm tra liên quan do bạn viết. Khi nhờ review, nêu rõ task, invariant,
+   thay đổi và bằng chứng chạy test. Sau review, bạn quyết định đánh dấu
+   task hoàn thành. [Quy trình review](reviews/README.md).
+
+Ví dụ yêu cầu review task đầu tiên từ thư mục gốc.
+
+```powershell
+codex "Review SPEC-001 T001 in my current Git changes. Follow AGENTS.md and the FlowEngine code review protocol."
+```
+
+## Chuẩn bị hoặc cập nhật đặc tả
+
+Nhập các skill dưới đây trong cuộc trò chuyện Codex. Chạy từng bước và xem
+kết quả trước khi chuyển sang bước tiếp theo. Khi đặc tả đã có sẵn, chỉ dùng
+những bước cần để cập nhật nó.
+
+| Skill | Đầu ra cần xem |
+| --- | --- |
+| `$speckit-constitution` | Quy tắc dự án trong `.specify/memory/constitution.md`. Dùng khi có thay đổi quy tắc đã được chấp thuận. |
+| `$speckit-specify` | Hành vi cần đạt, kịch bản chấp nhận và phạm vi trong `spec.md`. |
+| `$speckit-clarify` | Các quyết định cần làm rõ và ảnh hưởng của chúng lên yêu cầu. |
+| `$speckit-plan` | Ranh giới kỹ thuật, phương án và nghiên cứu trong `plan.md`, `research.md` và tài liệu liên quan. |
+| `$speckit-checklist` | Checklist xác nhận chất lượng tài liệu yêu cầu. Dấu đã kiểm tra ở đây chỉ phản ánh tài liệu. |
+| `$speckit-tasks` | Các task nhỏ có phụ thuộc, mục tiêu học tập và tiêu chí review. |
+| `$speckit-analyze` | Báo cáo điểm thiếu và mâu thuẫn giữa đặc tả, kế hoạch và task. |
+
+Quy trình FlowEngine kết thúc ở `$speckit-analyze`. Việc chọn kiến trúc,
+viết thuật toán, viết test và hoàn thành task thuộc về người phát triển.
+[Quy tắc dự án](../.specify/memory/constitution.md) ·
+[Quickstart chính thức](https://github.com/github/spec-kit/blob/v1.4.7/docs/quickstart.md).

@@ -1,0 +1,14 @@
+target/
+*.class
+
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+.env
+.env.local
+*.log
+/infra/postgres/secrets/

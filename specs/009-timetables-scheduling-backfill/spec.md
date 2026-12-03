@@ -1,0 +1,155 @@
+# Feature Specification — Timetables, Scheduling, and Backfill
+
+**Feature** `SPEC-009` · `009-timetables-scheduling-backfill`
+
+**Created** 2026-12-03
+
+**Status** Prepared for manual work after prerequisite review
+
+**Input** [Roadmap SPEC-009](../../docs/ROADMAP.md#spec-009--timetables-scheduling-and-backfill). Generate ordinary and historical Workflow Runs with durable interval identity, version pinning, and bounded admission.
+
+## Problem and learning objectives
+
+A reporting team closes its daily transaction ledger at the reporting zone’s date boundary. Startup delays, time-zone changes, overlapping historical requests, and two schedulers must not duplicate or silently skip an interval. The exercise brings deterministic time rules into the durable scheduler.
+
+- Distinguish wall-clock time, data intervals, logical dates, due instants, and observed execution.
+- Reason about time-zone gaps, overlaps, and effective-dated configuration.
+- Make catch-up and backfill restartable under competing scheduler and operator requests.
+- Study how run limits and the separate weighted task resources constrain historical work.
+
+## Scope
+
+Versioned schedule definitions with fixed-duration and local-calendar rules, ordinary due-run creation, configurable catch-up, and restartable historical batch creation. The baseline supports daily calendar recurrence and fixed intervals. A restricted cron projection is an explicit final exercise with its own validated syntax subset.
+
+### Non-goals
+
+Distributed worker API, external triggers, a full cron dialect, data source rewrites, and automatic reassignment of existing runs after a definition change.
+
+## User Scenarios & Testing
+
+### User Story 1 — Schedule daily ledger processing (P1)
+
+An operator expects one report per closed business interval with an explorable explanation for the run’s timing and chosen definition version.
+
+**Why this priority** Stable interval boundaries and identity are prerequisites for any historical execution.
+
+**Independent test** Advance a controlled clock around a UTC and a local-zone boundary, then inspect due intervals and created runs without distributed workers.
+
+**Acceptance scenarios**
+
+1. Given a daily run that covers a half-open interval, when its end and configured due instant have passed, then it becomes eligible for creation and retains the original boundaries even if it executes late.
+2. Given multiple schedulers see the same due interval, when creation races, then they observe one ordinary run with the same identity and pinned definition version.
+
+### User Story 2 — Catch up and backfill historical ledgers (P2)
+
+An operator previews historical work and fills gaps while regular processing continues.
+
+**Why this priority** Restarts and competing requests should preserve progress without saturating the live workload.
+
+**Independent test** Replay the same historical request through a simulated interruption while a newly due ordinary run and a bounded backfill compete.
+
+**Acceptance scenarios**
+
+1. Given an operator previews a large historical range, when they submit the request, then the accepted request retains its interval bounds, selected version policy, replay policy, and configured backfill limit.
+2. Given overlapping ordinary and historical discovery, when both select an interval without a run, then they observe one ordinary run for that schedule lane and interval.
+
+### User Story 3 — Explain schedule changes and constrained cron (P3)
+
+A maintainer can compare aligned historical expectations before adopting an updated calendar setting.
+
+**Why this priority** Effective dating and schedule parsing are easier to verify after the core interval contract exists.
+
+**Independent test** Prepare a timetable revision at a defined cutover and compare previews for supported calendar fixtures.
+
+**Acceptance scenarios**
+
+1. Given a new schedule revision becomes effective, when old and new candidate intervals overlap, then the explicit cutover policy selects one applicable revision without altering an existing run.
+2. Given unsupported cron syntax or an invalid local schedule rule, when it is submitted, then validation rejects it before discovery begins.
+
+### Edge cases and failure scenarios
+
+- DST spring gaps, fall overlaps, leap dates, and host zone or clock configuration changes.
+- Two ordinary discoveries or a scheduled run racing a missing-only backfill.
+- Backfill restarting after run commit but before progress acknowledgement.
+- Concurrent schedule edit, late detection, operator replay, and exhausted run or task resources.
+
+See the [failure scenarios](failure-scenarios.md) for the initial state, failure point, expected outcome, recovery condition, and validation.
+
+## Requirements
+
+### Functional requirements
+
+- **FR-001** Each timed candidate MUST expose its half-open interval, due instant, logical date equal to interval start, and the schedule revision used. Fixed duration runs preserve elapsed length. Calendar runs follow local boundaries with an explicit zone and ordering policy for ambiguous times.
+- **FR-002** An ordinary run MUST be durably unique for the workflow, stable schedule lane, and its resolved interval. Run creation MUST be safe to retry across schedulers and pin one applicable Workflow Definition Version using a documented effective-time rule.
+- **FR-003** Catch-up MUST offer a gap-filling policy and a latest-due-only policy, with creation proceeding in bounded passes. Progress MUST survive scheduler downtime and restart without reinterpreting durably created runs.
+- **FR-004** A backfill MUST offer a deterministic read-only preview, classify existing runs, use a stable request identity, and capture applicable interval bounds and version selection policy. Default execution fills missing intervals and converges with ordinary discovery. Explicit replay of eligible terminal intervals MUST create separately identifiable historical runs and preserve prior run and attempt histories.
+- **FR-005** An accepted backfill MUST materialize runs in bounded passes and enforce its persisted active-run limit alongside ordinary global workflow and weighted task pool limits. Available ordinary capacity MUST remain usable while a history request is pending.
+- **FR-006** Schedule revision activation MUST have an explicit non-overlapping ownership policy for interval boundaries around cutover, preserving existing run pins. A restricted cron exercise MUST document and validate its supported subset, zone policy, and rejection of unsupported syntax.
+
+### Non-functional requirements
+
+- **NFR-001** The timetable calculation MUST accept controlled time and explicit zone inputs. A preview MUST classify candidates at one stated observation point.
+- **NFR-002** Historical preview, progress tracking, and run admission MUST have configurable bounded work per pass. Expose interval lag, creation outcomes, skipped or replayed counts, and backfill backlog without using run identity as a metrics label.
+
+### Key entities
+
+- **Schedule lane** Stable logical recurring series for a Workflow Definition.
+- **Schedule revision** Effective-dated timing policy, with recurrence, zone and cutover semantics.
+- **Timed occurrence** Data interval, logical date and earliest due instant.
+- **Workflow Run** One realized timed or explicitly replayed execution.
+- **Backfill request** Durable historical intent and its progress.
+
+See the [conceptual model](data-model.md) and [behavioral contracts](contracts/behavior.md).
+
+### Correctness invariants
+
+| ID | Type | Property | Evidence |
+| --- | --- | --- | --- |
+| INV-001 | Safety | Every resolved interval has strictly increasing instant boundaries and a candidate is due no earlier than the interval end. | Fixed-clock fixtures across normal days, gaps, overlaps and UTC offset changes. |
+| INV-002 | Safety | Competing schedulers and missing-only backfills produce at most one ordinary run for a lane and interval. Existing runs keep their original version and timestamps. | Independent schedulers, duplicate request, restart and overlapping version activation. |
+| INV-003 | Safety | An explicit historical replay preserves previous runs and yields at most one new run per selected interval within the same request. | Lost response replay and distinct request identifiers with a recorded prior-run relationship. |
+| INV-004 | Safety | Backfill active-run count and global task capacity stay within their independent limits. | Two concurrent backfills and due live work with both limits near exhaustion. |
+| INV-005 | Liveness | An eligible interval eventually becomes discoverable and a pending eligible request progresses in bounded passes under healthy storage and available capacity. | Recover the scheduler while advancing a controlled clock and confirm gap-filling policy, resumable progress, and service of live work. |
+
+### Project invariant mapping
+
+- **INV-001** Interval identity. [Project invariant 009](../../docs/architecture/INVARIANTS.md#inv-009).
+- **INV-002** Ordinary uniqueness and immutable version pin. [Project invariant 002](../../docs/architecture/INVARIANTS.md#inv-002) · [Project invariant 003](../../docs/architecture/INVARIANTS.md#inv-003) · [Project invariant 009](../../docs/architecture/INVARIANTS.md#inv-009).
+- **INV-003** Explicit replay identity and history. [Project invariant 003](../../docs/architecture/INVARIANTS.md#inv-003) · [Project invariant 004](../../docs/architecture/INVARIANTS.md#inv-004) · [Project invariant 009](../../docs/architecture/INVARIANTS.md#inv-009).
+- **INV-004** Independent capacity and one release. [Project invariant 005](../../docs/architecture/INVARIANTS.md#inv-005).
+- **INV-005** Recoverable discovery and progress. [Project invariant 006](../../docs/architecture/INVARIANTS.md#inv-006) · [Project invariant 008](../../docs/architecture/INVARIANTS.md#inv-008).
+
+## Success Criteria
+
+### Measurable outcomes
+
+- **SC-001** Enumerate fixed and daily calendar intervals across both DST transition shapes without duplicate boundaries and with a documented due instant for every selected case.
+- **SC-002** For at least two schedulers selecting the same ordinary interval, observe one run with a stable definition pin after an injected restart and lost acknowledgement.
+- **SC-003** Preview then process a 365-day historical request with bounded work and active-run capacity while ordinary work remains serviceable under its configured limits.
+- **SC-004** Replay the same explicit repair request after a simulated lost response and observe one additional run per selected interval, with original history preserved.
+- **SC-005** Demonstrate one schedule cutover with a race and one accepted and rejected restricted cron expression using deterministic fixtures.
+
+## Assumptions and dependencies
+
+**Dependencies** [SPEC-007](../007-high-availability-scheduler/spec.md).
+
+- SPEC-007 provides durable run identity, transaction protection, independent scheduler processes, and the weighted resource pool accounting used by task admission. Verify actual predecessor behavior before activation.
+- Wall time controls due-run discovery. Runtime elapsed duration and lease authority are distinct concerns owned by the predecessor runtime.
+- Calendar baseline resolves a missing local boundary to the first valid instant after the gap and chooses the earlier offset in an overlap. A configuration that cannot yield a strictly increasing interval sequence is rejected for affected occurrences with an operator-visible reason.
+- Explicit replay is limited to terminal intervals allowed by the submitted policy. An ordinary or replayed run already in progress is ineligible for a new replay at that observation point.
+
+## Clarifications
+
+### Session 2026-12-03
+
+- Ordinary uniqueness is independent of the Workflow Definition Version. Version pinning records the decision made on creation and does not permit a duplicate run after a version change.
+- A backfill request is recoverable and independently rate-limited. Read-only previews describe a snapshot and concurrent commits may change what the following accepted request can start.
+- Exact syntax, persistence, cutover implementation, and fairness algorithm belong to the maintainer. Operator evidence must expose any omitted or ambiguous interval.
+
+## Testing expectations and Definition of Done
+
+Validate time rules without sleeps, then exercise actual database commit boundaries, concurrent schedulers, and bounded history processing with disposable data. The maintainer authors the evidence and submits the design reasoning, failure outcomes, and applicable compatibility decisions for review. Only the maintainer approves completion.
+
+## Prerequisites and reading
+
+Know Java civil time versus absolute time, transactional uniqueness, admission accounting, and retry after an uncertain commit. Read the locale and recurrence source contracts before choosing a restricted cron syntax. [Airflow Timetables](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html) · [Airflow DAG Runs and catch-up](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html) · [Airflow Backfill](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html) · [Java 25 Clock](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Clock.html) · [Java 25 ZoneRules](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/zone/ZoneRules.html) · [PostgreSQL transaction isolation](https://www.postgresql.org/docs/18/transaction-iso.html).
