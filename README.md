@@ -84,7 +84,8 @@ are enough to read and follow the feature documents. The project workflow ends a
 ## Local PostgreSQL
 
 The [local database guide](docs/LOCAL_DATABASE.md) covers the Alpine Compose
-environment, separate database roles, and JDBC/Hikari configuration.
+environment, separate database roles, and JDBC/Hikari configuration. The same
+`docker compose up -d --wait` works on Windows, macOS and Linux.
 
 ## Project conventions
 

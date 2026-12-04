@@ -9,24 +9,22 @@ services:
     environment:
       POSTGRES_USER: flowengine_admin
       POSTGRES_DB: postgres
-      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+      POSTGRES_PASSWORD: ${FLOWENGINE_ADMIN_PASSWORD:-flowengine-local-admin}
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
       POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+      FLOWENGINE_MIGRATOR_PASSWORD: ${FLOWENGINE_MIGRATOR_PASSWORD:-flowengine-local-migrator}
+      FLOWENGINE_APP_PASSWORD: ${FLOWENGINE_APP_PASSWORD:-flowengine-local-app}
     command: ["postgres", "-c", "max_connections=50"]
     ports:
       - "127.0.0.1:${FLOWENGINE_DB_PORT:-15432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
       - ./infra/postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-flowengine-roles.sh:ro
-    secrets:
-      - postgres_admin_password
-      - postgres_migrator_password
-      - postgres_app_password
     healthcheck:
       test:
         - CMD-SHELL
         - >-
-          PGPASSWORD="$$(cat /run/secrets/postgres_app_password)"
+          PGPASSWORD="$$FLOWENGINE_APP_PASSWORD"
           psql -X -w -h 127.0.0.1 -p 5432 -U flowengine_app -d flowengine
           -c '\conninfo' >/dev/null
       interval: 5s
@@ -41,11 +39,3 @@ services:
 
 volumes:
   postgres_data:
-
-secrets:
-  postgres_admin_password:
-    file: ./infra/postgres/secrets/postgres_admin_password
-  postgres_migrator_password:
-    file: ./infra/postgres/secrets/postgres_migrator_password
-  postgres_app_password:
-    file: ./infra/postgres/secrets/postgres_app_password

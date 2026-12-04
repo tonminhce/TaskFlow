@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: "${FLOWENGINE_DB_URL}"
-    username: "${FLOWENGINE_DB_USER}"
-    password: "${FLOWENGINE_DB_PASSWORD}"
+    url: "${FLOWENGINE_DB_URL:jdbc:postgresql://127.0.0.1:15432/flowengine?sslmode=disable&connectTimeout=5&socketTimeout=30&tcpKeepAlive=true&ApplicationName=flowengine-local-runtime}"
+    username: "${FLOWENGINE_DB_USER:flowengine_app}"
+    password: "${FLOWENGINE_DB_PASSWORD:flowengine-local-app}"
     hikari:
       pool-name: flowengine-local
       maximum-pool-size: "${FLOWENGINE_DB_POOL_MAX:8}"
