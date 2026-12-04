@@ -5,12 +5,53 @@ import java.util.Deque;
 import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * A bounded first-in-first-out queue of non-null items (SPEC-001 T001).
+ *
+ * <h2>API choices</h2>
+ * <ul>
+ *   <li>{@link #offer} and {@link #poll} never wait. A full queue rejects with
+ *       {@code false} and an empty queue answers {@code null}. T002 adds separate
+ *       waiting operations so these keep their meaning.</li>
+ *   <li>Null items are rejected. This is what lets {@code null} from {@link #poll}
+ *       unambiguously mean "empty".</li>
+ *   <li>Capacity is a positive value fixed at construction.</li>
+ *   <li>The class is package-private until a caller outside the package needs it.</li>
+ * </ul>
+ *
+ * <h2>Invariants (FR-001, INV-001)</h2>
+ * <ul>
+ *   <li>{@code 0 <= size() <= capacity} at every observable moment.</li>
+ *   <li>Each successful {@code offer} is matched by at most one removal of that
+ *       exact insertion. Nothing is lost or delivered twice.</li>
+ *   <li>Items are removed in the order their offers committed.</li>
+ *   <li>A rejected call (full queue, null item, invalid capacity) changes nothing.</li>
+ * </ul>
+ *
+ * <h2>Insertion identity</h2>
+ * An insertion is identified by the call that committed it, not by the item's
+ * {@code equals}. Two distinct but equal instances are two insertions, and the same
+ * instance offered twice is also two insertions. The queue never calls
+ * {@code equals} or {@code hashCode} on items.
+ *
+ * <h2>Thread safety</h2>
+ * All access to the backing deque happens while holding {@code lock}, so each
+ * operation is atomic with respect to the others. T001 only proves the
+ * single-threaded contract. Waiting, interruption and the memory-visibility
+ * guarantees between producers and consumers arrive in T002 and T003.
+ *
+ * @param <E> element type
+ */
 final class BoundedFifoQueue<E> {
 
     private final int capacity;
     private final Deque<E> items;
     private final ReentrantLock lock = new ReentrantLock();
 
+    /**
+     * @param capacity maximum number of queued items
+     * @throws IllegalArgumentException if {@code capacity} is not positive
+     */
     BoundedFifoQueue(int capacity) {
         if (capacity <= 0) {
             throw new IllegalArgumentException("capacity must be greater than 0");
@@ -19,6 +60,12 @@ final class BoundedFifoQueue<E> {
         this.items = new ArrayDeque<>(capacity);
     }
 
+    /**
+     * Appends {@code item} at the tail without waiting.
+     *
+     * @return {@code true} if the item was accepted, {@code false} if the queue is full
+     * @throws NullPointerException if {@code item} is null; the queue is unchanged
+     */
     boolean offer(E item) {
         Objects.requireNonNull(item, "This object is null");
         lock.lock();
@@ -41,6 +88,11 @@ final class BoundedFifoQueue<E> {
 //        return items.isEmpty();
 //    }
 
+    /**
+     * Returns the number of queued items at the moment of the call. The value may be
+     * stale as soon as it returns, so use it for observation only, never as a check
+     * before {@link #offer} or {@link #poll}.
+     */
     int size() {
         lock.lock();
         try {
@@ -50,6 +102,11 @@ final class BoundedFifoQueue<E> {
         }
     }
 
+    /**
+     * Removes and returns the head without waiting.
+     *
+     * @return the oldest item, or {@code null} if the queue is empty
+     */
     E poll() {
         lock.lock();
         try {
