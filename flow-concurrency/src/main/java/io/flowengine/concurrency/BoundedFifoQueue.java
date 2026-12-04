@@ -67,7 +67,7 @@ final class BoundedFifoQueue<E> {
      * @throws NullPointerException if {@code item} is null; the queue is unchanged
      */
     boolean offer(E item) {
-        Objects.requireNonNull(item, "This object is null");
+        Objects.requireNonNull(item, "item must not be null");
         lock.lock();
         try {
             if (capacity == items.size()) {
