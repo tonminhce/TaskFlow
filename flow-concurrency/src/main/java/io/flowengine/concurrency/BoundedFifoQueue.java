@@ -3,6 +3,7 @@ package io.flowengine.concurrency;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Objects;
+import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -48,16 +49,20 @@ final class BoundedFifoQueue<E> {
     private final Deque<E> items;
     private final ReentrantLock lock = new ReentrantLock();
 
+    private final Condition notFull = lock.newCondition();
+    private final Condition notEmpty = lock.newCondition();
+
     /**
      * @param capacity maximum number of queued items
      * @throws IllegalArgumentException if {@code capacity} is not positive
      */
     BoundedFifoQueue(int capacity) {
         if (capacity <= 0) {
-            throw new IllegalArgumentException("capacity must be greater than 0");
+            throw new IllegalArgumentException(
+                "capacity must be greater than 0: " + capacity);
         }
         this.capacity = capacity;
-        this.items = new ArrayDeque<>(capacity);
+        this.items = new ArrayDeque<>();
     }
 
     /**
@@ -74,6 +79,7 @@ final class BoundedFifoQueue<E> {
                 return false;
             }
             items.addLast(item);
+            notEmpty.signal();
             return true;
         } finally {
             lock.unlock();
@@ -102,7 +108,48 @@ final class BoundedFifoQueue<E> {
     E poll() {
         lock.lock();
         try {
-            return items.pollFirst();
+            E item = items.pollFirst();
+
+            if (item != null) {
+                notFull.signal();
+            }
+            return item;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    // flow của FlowEngine sẽ có 2 cái Consumer và Producer
+    // Producer: thread tạo ra công việc và đưa vào queue.
+    // Consumer: thread lấy công việc từ queue để xử lý.
+    // put ở đây để coi coi là để nhét vào
+    // take ở đây lấy ra
+    void put(E item) throws InterruptedException {
+        Objects.requireNonNull(item, "item must not be null");
+        lock.lockInterruptibly();
+
+        try {
+            while (items.size() == capacity) {
+                notFull.await();
+            }
+            items.addLast(item);
+            notEmpty.signal();
+
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    E take() throws InterruptedException {
+        lock.lockInterruptibly();
+        try {
+            while (items.isEmpty()) {
+                notEmpty.await();
+            }
+            E item = items.removeFirst();
+            notFull.signal();
+
+            return item;
         } finally {
             lock.unlock();
         }
