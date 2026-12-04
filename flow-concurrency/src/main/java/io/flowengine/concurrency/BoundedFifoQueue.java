@@ -35,7 +35,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * {@code equals} or {@code hashCode} on items.
  *
  * <h2>Thread safety</h2>
- * All access to the backing deque happens while holding {@code lock}, so each
+ * All access toth e backing deque happens while holding {@code lock}, so each
  * operation is atomic with respect to the others. T001 only proves the
  * single-threaded contract. Waiting, interruption and the memory-visibility
  * guarantees between producers and consumers arrive in T002 and T003.
@@ -79,14 +79,6 @@ final class BoundedFifoQueue<E> {
             lock.unlock();
         }
     }
-
-//    boolean isFull() {
-//        return capacity == items.size();
-//    }
-//
-//    boolean isEmpty() {
-//        return items.isEmpty();
-//    }
 
     /**
      * Returns the number of queued items at the moment of the call. The value may be

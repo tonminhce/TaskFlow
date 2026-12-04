@@ -21,7 +21,7 @@ Demonstrate the queue on its own with known items and controlled contention.
 
 ### T001 — Establish the bounded FIFO contract
 
-- [ ] T001 [US1] Establish the uncontended bounded FIFO contract in `flow-concurrency/src/main/java/io/flowengine/concurrency/`.
+- [x] T001 [US1] Establish the uncontended bounded FIFO contract in `flow-concurrency/src/main/java/io/flowengine/concurrency/`.
   - **Dependencies** Bootstrap.
   - **Objective and learning** Choose the minimal typed queue API and establish item accounting and capacity boundaries.
   - **Expected behavior and invariants** Positive fixed capacity, explicit rejection of null items and invalid capacity, FIFO under sequential transfers, one removal per successful insertion (FR-001, INV-001).
@@ -30,7 +30,7 @@ Demonstrate the queue on its own with known items and controlled contention.
   - **Questions** What identifies an insertion when two items are equal? Which API decisions will have to survive the addition of blocking behavior?
   - **Reading** [BlockingQueue](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html), especially capacity, null, and blocking semantics.
   - **Completion checklist**
-    - [ ] Document the API choices and invariant. Run the scenario tests and request review.
+    - [x] Document the API choices and invariant. Run the scenario tests and request review.
 
 ### T002 — Coordinate producers and consumers
 
