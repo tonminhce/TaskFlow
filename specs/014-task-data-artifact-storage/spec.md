@@ -119,6 +119,8 @@ Airflow passes small values as XCom rows keyed by DAG, run, task and map index, 
 
 ### Key entities
 
+- **Task output** A small typed value identified by run, task instance, attempt and key, with a documented size limit and attempt-scoped visibility. Only the current owner can publish it (FR-007).
+- **Type descriptor** A value from the supported type vocabulary, stored with the definition in the SPEC-008 format and compared at wiring validation and when a value is read back (FR-008).
 - **Artifact Reference** Opaque pointer plus integrity, format and length information.
 - **Physical artifact** Bytes independently held by a file-backed storage adapter.
 - **Publication intent** Request to associate one validated artifact with an authorized execution outcome.

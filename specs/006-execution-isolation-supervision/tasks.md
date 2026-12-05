@@ -165,3 +165,7 @@ T001 → T002 → T003 → T004 ─┐
 | SC-002 | T006 |
 | SC-003 | T002, T003, T004 |
 | SC-004 | T007 |
+
+## Traceability
+
+NFR-001 governs T008 (preview isolation) and the production build. NFR-002 governs T002, T005 and T007.

@@ -88,7 +88,7 @@ and exactly-once claims without receiver cooperation.
 - **FR-007** A multi-step transfer workflow MUST define a compensation for each completed step and reach a documented consistent state after a failure at any step.
 - **FR-008** A reconciliation job MUST resolve uncertain effects using the ledger's status lookup and report what remains unresolved.
 - **NFR-001** Each service has its own schema and migration history. Contracts between services are versioned.
-- **NFR-002** Using Resilience4j or a hand-written breaker is the maintainer's decision, recorded with justification.
+- **NFR-002** Build a minimal circuit breaker and retry budget by hand first: a closed/open/half-open state machine with tests. Resilience4j may be added afterwards only as a comparison, with the differences recorded (Constitution: frameworks must not perform the learning exercise).
 
 ## Success Criteria
 

@@ -81,7 +81,7 @@ Ask for the `flow-journal` module scaffolding. Reuse SPEC-005 T006's list of lif
     on behalf of all writes appended so far, and each writer waits until the forced
     position covers its record. Relate it to PostgreSQL `commit_delay`.
   - **Design** Choose the coordination mechanism (your SPEC-001 primitives, `Condition`, or a dedicated flusher thread) and the batching trigger (size, time, or "whenever the previous force finishes").
-  - **Build** Group commit (FR-004).
+  - **Build** Group commit and its documented concurrency semantics (FR-004, FR-007).
   - **Prove** No writer is acknowledged before a covering force (fault-injection test),
     interruption while waiting, and the force failing (all waiters must fail).
   - **Evaluate** A latency/throughput table at 1, 4, 16 and 64 writers (SC-003), using SPEC-003 methods.
@@ -125,3 +125,14 @@ Ask for the `flow-journal` module scaffolding. Reuse SPEC-005 T006's list of lif
 T001 → T002 → T003 → T005 ─┐
   └──→ T004 ───────────────┴→ T006
 ```
+
+## Traceability
+
+| Success criterion | Tasks |
+| --- | --- |
+| SC-001 | T001, T002, T006 |
+| SC-002 | T003 |
+| SC-003 | T004 |
+| SC-004 | T005 |
+
+NFR-001 is checked at module setup and in T003 (event format boundary). NFR-002 is evidenced in T001 and T004.

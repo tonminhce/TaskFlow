@@ -156,3 +156,7 @@ T001 → T002 → T003 → T004 → T005 → T007
 | SC-002 | T004, T005 |
 | SC-003 | T001, T002, T006 |
 | SC-004 | T006, T007 |
+
+## Traceability
+
+NFR-001 is evidenced in T001 (declared isolation) and T003 (adapter boundary, durability settings). NFR-002 is evidenced in T006 and T007.

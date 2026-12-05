@@ -29,7 +29,7 @@ Durable per-task wait registrations, O(1) logical resume decisions per wait, one
 
 ### Non-goals
 
-Arbitrary plug-in execution from stored payload, unsupported non-replayable external event sources, transport broker, a dedicated new deployable at preparation time, and guaranteed external exactly-once processing.
+Arbitrary plug-in execution from stored payload, unsupported non-replayable external event sources, transport broker, a separate triggerer deployable before evidence requires one (start the trigger engine inside `flow-server` and split it into its own process only if T005 or SPEC-017 shows interference, per [ADR 0009](../../docs/adr/0009-service-decomposition-and-spring-boot-adapters.md)), and guaranteed external exactly-once processing.
 
 ## User Scenarios & Testing
 

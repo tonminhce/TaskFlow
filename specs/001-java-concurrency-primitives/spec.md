@@ -32,7 +32,8 @@ DAGs, orchestration, networking, persistence, retries, task execution deadlines,
 forced shutdown, worker resizing, waiter fairness guarantees, nested dependency
 waiting, timed queue operations, virtual threads, work stealing, and benchmarks.
 An explicit optional experiment may explore preview structured concurrency in a
-later feature.
+later feature. Labs T011–T015 are exempt from these non-goals: they may time
+and compare code, but they add no product behavior.
 
 ## User Scenarios & Testing
 

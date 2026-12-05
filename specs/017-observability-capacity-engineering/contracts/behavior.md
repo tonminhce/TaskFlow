@@ -10,7 +10,7 @@ These are observable interactions for SPEC-017. The maintainer will choose publi
 
 **Failure, replay, or conflict** Unavailable timing and observer failures yield degraded diagnostics and preserve state semantics.
 
-**Traceability** FR-001, FR-002.
+**Traceability** FR-001, FR-002, FR-003.
 
 ## Compare alternatives
 
@@ -20,7 +20,7 @@ These are observable interactions for SPEC-017. The maintainer will choose publi
 
 **Failure, replay, or conflict** Unequal correctness or load populations invalidate broad speed claims. Failed experiments are recorded, never silently discarded.
 
-**Traceability** FR-003, FR-004, FR-005, FR-006, FR-008.
+**Traceability** FR-004, FR-005, FR-006, FR-008.
 
 ## Exercise mixed recovery under load
 

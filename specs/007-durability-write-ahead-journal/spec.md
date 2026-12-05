@@ -92,6 +92,7 @@ storage engine, and production use.
 - **FR-004** Group commit MUST let concurrent writers share one `force` while acknowledging each writer only after a `force` that covers its record.
 - **FR-005** Snapshot and compaction MUST bound journal size and remain crash-safe at every step, using atomic rename and directory durability.
 - **FR-006** A crash-test harness MUST kill the writer process and simulate OS crashes through a fault-injecting file layer, and MUST check FR-001 and FR-002 automatically.
+- **FR-007** The group-commit design MUST document (Constitution III): which thread owns the append position and the set of waiting writers; the happens-before edge from `force` completion to acknowledgement; interruption of a waiting writer, whose record may still become durable and is therefore reported as *outcome unknown*, not failed; `force` failure, in which every covered waiter fails and the journal fails closed; and shutdown, which resolves pending waiters before the file closes.
 
 ### Nonfunctional requirements
 

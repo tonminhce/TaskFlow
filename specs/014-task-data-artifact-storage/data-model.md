@@ -4,6 +4,8 @@ The following is a conceptual storage model. Reference and physical identity ser
 
 | Concept | Role | Identity, constraints, and ownership |
 | --- | --- | --- |
+| Task output | Small typed value passed to downstream tasks (FR-007). | Identified by run, task instance, attempt and key. Size-limited, attempt-scoped, published only by the current owner. |
+| Type descriptor | Declared type of a task input or output (FR-008). | Drawn from a supported vocabulary, stored with the definition, compared at wiring validation and read-back. |
 | Artifact Reference | Opaque pointer plus integrity, format and length information. | Associated with a run-scoped output, immutable after binding, and resolvable only in a declared storage scope. |
 | Physical artifact | Bytes independently held by a file-backed storage adapter. | Prepared bytes are complete under the documented storage conditions. Identity cannot be reused for different published bytes. |
 | Publication intent | Request to associate one validated artifact with an authorized execution outcome. | For a specific Task Instance output and current ownership. Replaying compatible evidence re-observes the binding or rejects stale authority. |

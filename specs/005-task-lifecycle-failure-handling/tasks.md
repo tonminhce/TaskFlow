@@ -134,5 +134,7 @@ T001 → T002 → T003 → T004 → T005 → T006
 
 ## Implementation Strategy
 
+NFR-001 is checked at every review (lifecycle semantics stay independent of runtime classes). NFR-002 applies to every race and time test in T002–T006.
+
 Keep the state machine as the single place where transitions are decided.
 Every later feature (persistence, leases, deferral) adds transitions to it.

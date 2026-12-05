@@ -84,7 +84,7 @@ domain in one paragraph: accounts, postings, balance, double-entry.
   - **Understand** Explain retry amplification, deadline propagation (the remaining
     time travels with the request), retry budgets (a ratio of retries to requests),
     the circuit breaker's closed, open and half-open states, and load shedding.
-  - **Design** Decide which single layer retries, the deadline header, the budget, and breaker thresholds. Decide between Resilience4j and your own breaker (NFR-002).
+  - **Design** Decide which single layer retries, the deadline header, the budget, and breaker thresholds. Build your own breaker first, then optionally compare it with Resilience4j (NFR-002).
   - **Build** The policies (FR-006).
   - **Prove** A slow ledger, a down ledger, and recovery, with request counts and breaker transitions recorded.
   - **Evaluate** Compare completion rate and latency with and without each mechanism.
@@ -131,3 +131,14 @@ T001 → T002 → T005
   │      └──→ T006 → T007
   └──→ T003 → T004
 ```
+
+## Traceability
+
+| Success criterion | Tasks |
+| --- | --- |
+| SC-001 | T001 (history 1), T002 (2), T003 (3), T005 (4), T006 (5) |
+| SC-002 | T003, T004 |
+| SC-003 | T005 |
+| SC-004 | T006, T007 |
+
+NFR-001 is evidenced in T001 and T003 (separate schemas, versioned contracts). NFR-002 is evidenced in T005.

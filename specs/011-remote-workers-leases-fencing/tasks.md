@@ -128,3 +128,14 @@ Confirm SPEC-010's server, transaction rules and SPEC-009's admission. Choose th
 ```text
 T001 → T002 → T003 → T004 → T005 → T006 → T007
 ```
+
+## Traceability
+
+| Success criterion | Tasks |
+| --- | --- |
+| SC-001 | T001, T002 |
+| SC-002 | T003, T004 |
+| SC-003 | T005–T007 |
+| SC-004 | T003 |
+
+NFR-001 is evidenced in T002 (worker technology choice, framework-free core). NFR-002 is evidenced in T005–T007 (identifiable, credential-free diagnostics).

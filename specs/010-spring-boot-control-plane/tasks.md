@@ -115,3 +115,14 @@ Verify the Spring Boot release's Java 25 support in its official system requirem
 ```text
 T001 → T002 → T003 → T004 → T005 → T006
 ```
+
+## Traceability
+
+| Success criterion | Tasks |
+| --- | --- |
+| SC-001 | T001, T002 |
+| SC-002 | T003, T004 |
+| SC-003 | T005 |
+| SC-004 | T003 |
+
+NFR-001 is checked in Phase 1 and T003 (pinned, verified versions). NFR-002 is evidenced in T004 and T005.

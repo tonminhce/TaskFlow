@@ -145,6 +145,8 @@ T001 → T002 → T003 → T004
 
 ## Implementation Strategy
 
+NFR-001 is evidenced in T003 and T004 (complexity notes and measurements). NFR-002 is checked at every review: `flow-domain` has no project or framework dependencies.
+
 Deliver US1 as a narrow slice, then validation, then the read model. T005 can run
 after T002 if you want a change of pace. The maintainer writes the code and
 tests, requests review, and approves task status.

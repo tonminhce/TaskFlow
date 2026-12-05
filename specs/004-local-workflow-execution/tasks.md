@@ -180,5 +180,7 @@ T001 → T002 → T003 → T004 → T005 → T006
 
 ## Implementation Strategy
 
+NFR-001 applies to every race test in T003–T008: each needs a barrier-controlled or simulated version. NFR-002 is checked at every review.
+
 Build the simulation seams in T003 before the concurrency-heavy tasks. Every
 later race in T004–T008 should have both a real-thread test and a seeded simulation test.

@@ -136,3 +136,14 @@ starts N scheduler processes against one database and can pause them at named po
 T001 → T002 → T003 → T004 ─────────┐
                  └──→ T005 → T006 ─┴→ T007
 ```
+
+## Traceability
+
+| Success criterion | Tasks |
+| --- | --- |
+| SC-001 | T001–T003 |
+| SC-002 | T004 |
+| SC-003 | T005 |
+| SC-004 | T006, T007 |
+
+NFR-001 is evidenced in T001–T003 (database authority). NFR-002 is evidenced in T003, T005 and T007 (declared lock scope, timeouts, batch size).

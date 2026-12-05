@@ -12,7 +12,7 @@ Build a ledger service that owns its data and cooperates through idempotency key
 | --- | --- |
 | Language and testing | Java 25 stable APIs, Maven Wrapper, maintainer-authored tests. |
 | Modules | New `ledger-service` (Spring Boot, own schema and migrations). Outbox in `flow-persistence` and `flow-server`. |
-| Dependencies | No broker. Resilience4j is optional with justification. |
+| Dependencies | No broker. A hand-written breaker comes first. Resilience4j is an optional comparison only. |
 | Evidence | Crash tests around the outbox, replay histories, load tests with a degraded dependency. |
 
 ## Constitution Check

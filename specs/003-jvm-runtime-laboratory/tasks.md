@@ -19,6 +19,7 @@ Ask for the `flow-bench` module scaffolding with JMH and JOL pinned. Check that
 
 - [ ] T001 [US1] Measure the footprint of SPEC-002 definitions with JOL.
   - **Dependencies** SPEC-002 T004.
+  - **Traces** FR-001, INV-001, NFR-001, SC-001.
   - **Reproduce** Build a 1,000,000-task chain and a 1,000,000-task wide graph.
     Record heap after full GC (`jcmd <pid> GC.heap_info`, or JOL `GraphLayout`).
     Compare with the sum of the identifier string lengths.
@@ -42,6 +43,7 @@ Ask for the `flow-bench` module scaffolding with JMH and JOL pinned. Check that
 
 - [ ] T002 [US2] Benchmark the SPEC-001 counters and queue, and one graph query, with JMH.
   - **Dependencies** T001, SPEC-001 T011.
+  - **Traces** FR-002, INV-002, NFR-001, NFR-002, SC-002.
   - **Reproduce** Write the naive versions: a result that is never used, a
     constant input, a single fork with no warm-up, and a `System.nanoTime` loop.
     Show the absurd numbers.
@@ -65,6 +67,7 @@ Ask for the `flow-bench` module scaffolding with JMH and JOL pinned. Check that
 
 - [ ] T003 [US3] Correlate performance changes with JIT decisions.
   - **Dependencies** T002, SPEC-002 T005.
+  - **Traces** FR-003, INV-002, SC-002, SC-003.
   - **Reproduce** Benchmark task-kind dispatch (from SPEC-002 T005) with one,
     two, and four or more receiver types at one call site. Observe the step change.
   - **Understand** Explain interpreter, C1 and C2 tiers, inline caches
@@ -86,6 +89,7 @@ Ask for the `flow-bench` module scaffolding with JMH and JOL pinned. Check that
 
 - [ ] T004 [US3] Generate an allocation workload and compare collectors with logs and JFR.
   - **Dependencies** T001.
+  - **Traces** FR-004, NFR-001, SC-003.
   - **Reproduce** Repeatedly build and discard SPEC-002 graphs while a
     "latency probe" thread measures how late it wakes up. Find the pauses with `-Xlog:gc*`.
   - **Understand** Explain generational collection, G1 regions and humongous
@@ -107,6 +111,7 @@ Ask for the `flow-bench` module scaffolding with JMH and JOL pinned. Check that
 
 - [ ] T005 [US4] Diagnose cache-line and monitor contention with profilers.
   - **Dependencies** T002.
+  - **Traces** FR-005, INV-002, SC-002, SC-004.
   - **Reproduce** Two threads each increment their own counter field in the same
     object. Compare with padded fields or `@jdk.internal.vm.annotation.Contended`
     (needs `-XX:-RestrictContended`). Then run your SPEC-001 queue with 8 producers and 8 consumers.
@@ -124,6 +129,7 @@ Ask for the `flow-bench` module scaffolding with JMH and JOL pinned. Check that
 
 - [ ] T006 [US4] Load two versions of a class side by side and reproduce a metaspace leak.
   - **Dependencies** T001.
+  - **Traces** FR-006, SC-004.
   - **Reproduce** Package two versions of a small task class in separate JARs.
     Load each in its own `URLClassLoader` and call both. Then load and discard a
     new loader in a loop while a `static` or `ThreadLocal` reference keeps one

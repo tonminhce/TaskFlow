@@ -24,7 +24,7 @@ Optional investigation and decision artifacts for a specific measured bottleneck
 
 ### Non-goals
 
-Deploying Kafka or Redis, adding production adapters or dependencies, moving scheduler authority away from PostgreSQL, and implementing alternative consumers or caches within this evaluation.
+Deploying Kafka or Redis, adding production adapters or dependencies, moving scheduler authority away from PostgreSQL, and implementing alternative consumers or caches within this evaluation, except the isolated partitioning prototype in T006.
 
 ## User Scenarios & Testing
 
@@ -96,7 +96,7 @@ See the [failure scenarios](failure-scenarios.md) for the initial state, failure
 ### Non-functional requirements
 
 - **NFR-001** Use reproducible recorded evaluation inputs and distinguish tabletop reasoning, simulation and measured evidence. Compare reliability, privacy, performance and operating cost with the same problem framing.
-- **NFR-002** Evaluation deployment and code changes are outside this documentation task. Existing PostgreSQL control-plane operations have the same authoritative contract with an optional observer unavailable.
+- **NFR-002** Deployment of evaluated services and changes to production modules are outside this feature. The only permitted code is T006's partitioning prototype, which uses PostgreSQL only, lives in a separate experimental module or branch, and is not merged into the production path without a separately approved ADR. Existing control-plane operations keep the same authoritative contract when an optional observer is unavailable.
 
 ### Key entities
 

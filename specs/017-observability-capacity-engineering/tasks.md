@@ -128,3 +128,16 @@ T001 → T002 ───────────┐
   ├──→ T003 → T004 ────┼→ T006 → T007
   └──→ T005 ───────────┘
 ```
+
+## Traceability
+
+| Success criterion | Tasks |
+| --- | --- |
+| SC-001 | T001 |
+| SC-002 | T002 |
+| SC-003 | T003, T004 |
+| SC-004 | T005 |
+| SC-005 | T006 |
+| SC-006 | T007 |
+
+NFR-001 is evidenced in T003 and T006 (declared seed, environment, overhead). NFR-002 is evidenced in T004 and T007 (separated, scoped reports).
