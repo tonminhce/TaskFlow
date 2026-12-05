@@ -79,3 +79,17 @@ activating the feature that needs them. No application code or tests were writte
 | VI | New modules (`flow-journal`, `flow-server`, `flow-worker`, `ledger-service`) are introduced by the feature that needs them, at activation. Kafka and Redis remain behind ADR 0006. The journal is a laboratory, not the system's durable authority. |
 | XI | Two premature abstractions were removed (typed wiring in SPEC-002, executor port before a second environment). Every pattern prompt states the concrete problem first. |
 | V | ADRs 0007–0009 document the new architectural directions with alternatives and revisit conditions. |
+
+## Addendum — role-readiness tracks (2026-12-05)
+
+The maintainer asked to cover four skills a software engineer role tests that
+the curriculum did not: algorithms for coding interviews, system design
+interviews, shipping practices, and security basics.
+
+- **Shipping and security** became track specs **SPEC-019** and **SPEC-020**,
+  whose tasks are activated with anchor features (Proposed [ADR 0010](adr/0010-cross-cutting-tracks.md)).
+  Both use the same reproduce-first loop: break the build, kill the container,
+  inject the query, steal the token, then fix and prove.
+- **Interview skills** became the [career track](career/README.md): a pattern-based
+  algorithms plan mapped to places FlowEngine uses each structure, a 45-minute
+  system design format with prompts unlocked by completed features, and a story bank.

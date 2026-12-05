@@ -8,6 +8,8 @@
 [engineering loop](../../docs/learning/ENGINEERING_LOOP.md). Reuse SPEC-003
 methodology for every JVM-level measurement.
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-019 T007 (releases and rollback).
+
 ## Phase 1 — Setup
 
 Confirm the full workload slices from SPEC-012 through SPEC-016. Decide which

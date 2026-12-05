@@ -9,6 +9,8 @@ Adapter code goes in a new `flow-persistence` module created at activation.
 Anomaly labs can use plain `psql` sessions or JDBC tests. Each task follows the
 [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-020 T001 (secrets, least privilege), T002 (SQL injection), T005 part (a) (no unsafe deserialization in the definition codec).
+
 ## Phase 1 — Setup
 
 Start the Compose database. Ask for module scaffolding with pinned PostgreSQL

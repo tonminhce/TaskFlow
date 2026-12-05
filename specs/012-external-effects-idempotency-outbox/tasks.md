@@ -7,6 +7,8 @@
 activation). Outbox code belongs in `flow-persistence` and `flow-server`. Each
 task follows the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-019 T005 extended with the ledger, T006 (rolling deploys), SPEC-020 T007 (threat model).
+
 ## Phase 1 — Setup
 
 Create the ledger's database or schema with its own role and migrations

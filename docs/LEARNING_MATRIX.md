@@ -135,3 +135,34 @@ Reading: *DDIA* ch. 5–9. Kleppmann on distributed locking. Gray & Cheriton on 
 | 10 Batch processing | SPEC-014, SPEC-015 |
 | 11 Stream processing | SPEC-012 T003–T004, SPEC-016, SPEC-018 |
 | 12 Future of data systems | SPEC-012 T007 (reconciliation), SPEC-017 |
+
+## 10. Shipping software (SPEC-019 track)
+
+| Topic | Task | Question |
+| --- | --- | --- |
+| Continuous integration, quality gates | SPEC-019 T001–T002 | Which check would have caught your last real bug? |
+| Code review of others' code | SPEC-019 T003 | What did the real reviewers see that you missed? |
+| JVM container images | SPEC-019 T004 | Why did the container die below its heap limit? |
+| Multi-service environments | SPEC-019 T005 | What still needs a manual step after a restart? |
+| Zero-downtime deployment | SPEC-019 T006 | How do versions N and N+1 share one schema? |
+| Releases and rollback | SPEC-019 T007 | What makes a rollback impossible? |
+
+## 11. Security (SPEC-020 track)
+
+| Topic | Task | Question |
+| --- | --- | --- |
+| Secrets and least privilege | SPEC-020 T001 | Where could a credential leak, and how fast can you rotate it? |
+| Injection | SPEC-020 T002 | Which input reaches a query unbound? |
+| Authentication and authorization | SPEC-020 T003 | Is authorization checked per object or only per endpoint? |
+| Machine credentials | SPEC-020 T004 | What can a stolen worker token do, and for how long? |
+| Deserialization, SSRF | SPEC-020 T005 | Which input reaches a network call? |
+| Supply chain | SPEC-020 T006 | What do you ship that you did not write? |
+| Threat modeling | SPEC-020 T007 | Which risks did you accept, and why? |
+
+## 12. Interview readiness (career track)
+
+| Skill | Guide |
+| --- | --- |
+| Algorithms and data structures | [DSA track](career/DSA_TRACK.md), mapped to the FlowEngine places each pattern appears |
+| System design interviews | [System design track](career/SYSTEM_DESIGN_TRACK.md), prompts unlocked by FlowEngine features |
+| Behavioral interviews and portfolio | [Career track](career/README.md) story bank |

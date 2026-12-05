@@ -11,6 +11,8 @@
 | [0007](0007-durability-laboratory-before-postgresql.md) | Proposed: durability laboratory (journal) before PostgreSQL, never the authority |
 | [0008](0008-process-isolated-task-execution.md) | Proposed: process-isolated task execution under a supervisor |
 | [0009](0009-service-decomposition-and-spring-boot-adapters.md) | Proposed: incremental service decomposition, Spring Boot only in adapters |
+| [0010](0010-cross-cutting-tracks.md) | Proposed: delivery and security tracks activated with anchor features |
+| [0010](0010-cross-cutting-tracks.md) | Proposed: delivery and security tracks activated with anchor features |
 
 Use the [ADR template](template.md) for material decisions. Record the evidence
 available at the time and the condition that would justify a change. Keep

@@ -10,6 +10,11 @@ The curriculum was restructured on 2026-12-05 into 18 features. Read the
 [engineering loop](docs/learning/ENGINEERING_LOOP.md) that every task now follows:
 **reproduce → understand → design → build → prove → evaluate**.
 
+For role readiness, two cross-cutting tracks (delivery engineering and
+security) run with their anchor features, and a [career track](docs/career/README.md)
+covers algorithms, system design interviews and your story bank. Your first
+track task is SPEC-019 T001 (a CI pipeline), any time after SPEC-001 T003.
+
 ## Get oriented
 
 1. Read the [constitution](.specify/memory/constitution.md) and [review protocol](docs/reviews/README.md).

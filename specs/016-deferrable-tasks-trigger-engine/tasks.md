@@ -8,6 +8,8 @@
 
 **Engineering loop** These tasks keep their original field names. Read them as: **Reproduce** → *Problem and context*; **Understand** → *Learning objectives* and *Design questions*; **Design** → *Constraints and invariants*; **Build** → *Expected behavior*; **Prove** → *Acceptance criteria* and *Required test scenarios*; **Evaluate** → the *Evaluate* bullet. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-020 T005 part (b) (SSRF protection for HTTP probes).
+
 ## Phase 1 — Setup and foundation
 
 Confirm [SPEC-011](../011-remote-workers-leases-fencing/spec.md), [SPEC-015](../015-dynamic-task-mapping/spec.md) against actual contracts. Verify JDK 25 and the current wrapper. The implementation task list starts with T001.

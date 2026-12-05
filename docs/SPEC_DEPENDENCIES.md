@@ -59,6 +59,8 @@ flowchart LR
 | SPEC-016 | SPEC-011, SPEC-015 | Worker ownership, mapped identities. |
 | SPEC-017 | SPEC-012–SPEC-016 for the full workload | Earlier slices can be measured as soon as they exist. |
 | SPEC-018 (optional) | SPEC-017 evidence or a concrete unmet need | Adoption requires a separately approved ADR. |
+| SPEC-019 (track) | Each task's anchor feature | Activated with SPEC-001, 002, 004+, 010, 011–013 and 017 (ADR 0010). |
+| SPEC-020 (track) | Each task's anchor feature | Activated with SPEC-008, 010, 011, 012, 016 and SPEC-019 T001 (ADR 0010). |
 
 The [master task index](MASTER_TASK_INDEX.md) lists every task with its
 prerequisites. Within a feature, task IDs are local. An unqualified `Tnnn`

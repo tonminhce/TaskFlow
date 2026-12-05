@@ -22,8 +22,10 @@
 | SPEC-016 · Deferrable Tasks and Trigger Engine | Renumbered (was 011), reproduction steps added | 0 / 6 |
 | SPEC-017 · Observability and Capacity Engineering | Revised (was 013): capacity capstone | 0 / 7 |
 | SPEC-018 · Optional: Partitioning, Streaming and Caching | Revised (was 014), optional | 0 / 6 (all optional) |
+| SPEC-019 · Delivery Engineering (track) | **New** track, activated with anchors, needs ADR 0010 | 0 / 7 |
+| SPEC-020 · Security Fundamentals (track) | **New** track, activated with anchors, needs ADR 0010 | 0 / 7 |
 
-**Total** 127 tasks, 1 complete. See the [task index](MASTER_TASK_INDEX.md).
+**Total** 141 tasks, 1 complete, including 14 track tasks. Interview preparation lives in the [career track](career/README.md). See the [task index](MASTER_TASK_INDEX.md).
 
 ## Evidence collected during preparation
 
@@ -46,7 +48,7 @@
 - Pin and verify every new dependency's Java 25 compatibility at activation:
   JCStress, JMH, JOL, PostgreSQL JDBC, HikariCP, Flyway, Testcontainers,
   Spring Boot, OpenTelemetry, and optionally Toxiproxy and Resilience4j.
-- ADRs 0007–0009 are **Proposed**. Accept or reject each one when activating the feature that needs it.
+- ADRs 0007–0010 are **Proposed**. Accept or reject each one when activating the feature that needs it.
 - Load numbers in documents are exercise sizes, not results.
 
 There are no documentation prerequisites blocking the next SPEC-001 task.

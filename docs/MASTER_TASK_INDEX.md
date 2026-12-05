@@ -6,7 +6,7 @@ Open a task for its Reproduce → Understand → Design → Build → Prove → 
 of each feature's task graph. Unqualified task IDs refer to the same feature. Feature
 handoffs are in the [dependency graph](SPEC_DEPENDENCIES.md).
 
-**127 tasks** across 18 specifications: 1 complete, 8 optional.
+**141 tasks** across 20 specifications: 1 complete, 8 optional.
 
 ## SPEC-001 — Java Concurrency Primitives
 
@@ -260,3 +260,31 @@ handoffs are in the [dependency graph](SPEC_DEPENDENCIES.md).
 | [T004 — Compare operation failure and rollback costs](../specs/018-optional-streaming-caching-partitioning/tasks.md#t004--compare-operation-failure-and-rollback-costs) (optional) | open | T002, T003. | Failure modeling, compatibility, independent consumer recovery, progressive engineering decisions. |
 | [T005 — Record a defer retain or propose-adoption recommendation](../specs/018-optional-streaming-caching-partitioning/tasks.md#t005--record-a-defer-retain-or-propose-adoption-recommendation) (optional) | open | T004. | Evidence-based ADRs, compatibility constraints, operational trade-offs and decision maintenance. |
 | [T006 — Optional: Prototype partitioned scheduler ownership](../specs/018-optional-streaming-caching-partitioning/tasks.md#t006--optional-prototype-partitioned-scheduler-ownership) (optional) | open | T001 showing the SPEC-009 critical section as the measured bottleneck. | Explain hash and range partitioning, consistent hashing, rebalancing, shard leases with fencing (Temporal `RangeID`), and why global limits (pools) become cross |
+
+## SPEC-019 — Delivery Engineering (cross-cutting track)
+
+[Specification](../specs/019-delivery-engineering/spec.md) · [Plan](../specs/019-delivery-engineering/plan.md) · [Tasks](../specs/019-delivery-engineering/tasks.md)
+
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Build a CI pipeline](../specs/019-delivery-engineering/tasks.md#t001--build-a-ci-pipeline) | open | None. | Explain what CI guarantees (a clean, reproducible build per change) and what it does not. |
+| [T002 — Add quality gates](../specs/019-delivery-engineering/tasks.md#t002--add-quality-gates) | open | T001. | Explain what formatters, linters and bug-pattern analyzers (Error Prone, SpotBugs) each catch. |
+| [T003 — Review other people's code and ship small pull requests](../specs/019-delivery-engineering/tasks.md#t003--review-other-peoples-code-and-ship-small-pull-requests) | open | None. | Explain what good review looks for (correctness first, then design, tests, readability), how to phrase findings kindly and specifically, and why small pull requ |
+| [T004 — Build container images for the JVM services](../specs/019-delivery-engineering/tasks.md#t004--build-container-images-for-the-jvm-services) | open | T001. | Explain container memory limits and cgroups, how the JVM detects them, heap versus non-heap memory (metaspace, thread stacks, direct buffers, code cache), and ` |
+| [T005 — Run the whole system locally](../specs/019-delivery-engineering/tasks.md#t005--run-the-whole-system-locally) | open | T004. | Explain `depends_on` with health conditions, why services must still retry on startup, and readiness versus liveness. |
+| [T006 — Deploy with rolling upgrades and zero-downtime migrations](../specs/019-delivery-engineering/tasks.md#t006--deploy-with-rolling-upgrades-and-zero-downtime-migrations) | open | T005, SPEC-008 T003 (migrations), SPEC-011 T002 (worker drain). | Explain rolling, blue-green and canary deployments, and the expand/contract pattern (add new, dual-write or backfill, switch readers, remove old) for schemas an |
+| [T007 — Release, deliver and roll back](../specs/019-delivery-engineering/tasks.md#t007--release-deliver-and-roll-back) | open | T006. | Explain semantic versioning, immutable image tags, image provenance and SBOMs, and why rollback is harder after a contract migration step. |
+
+## SPEC-020 — Security Fundamentals (cross-cutting track)
+
+[Specification](../specs/020-security-fundamentals/spec.md) · [Plan](../specs/020-security-fundamentals/plan.md) · [Tasks](../specs/020-security-fundamentals/tasks.md)
+
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Keep secrets out of the repository](../specs/020-security-fundamentals/tasks.md#t001--keep-secrets-out-of-the-repository) | open | SPEC-019 T001 (for the CI scan). | Explain why deleting a secret does not remove it from history, what rotation means, the difference between configuration and secrets, and the least-privilege ro |
+| [T002 — Stop injection at every boundary](../specs/020-security-fundamentals/tasks.md#t002--stop-injection-at-every-boundary) | open | SPEC-008 T003. | Explain how prepared statements separate code from data, why identifiers need allow-lists, and why validation belongs at the boundary while parameterization bel |
+| [T003 — Authenticate operators and enforce object-level authorization](../specs/020-security-fundamentals/tasks.md#t003--authenticate-operators-and-enforce-object-level-authorization) | open | T002, SPEC-010 T004. | Explain authentication versus authorization, password hashing (bcrypt or Argon2, salts, work factors), sessions versus bearer tokens, JWT pitfalls (algorithm co |
+| [T004 — Give workers scoped, short-lived credentials](../specs/020-security-fundamentals/tasks.md#t004--give-workers-scoped-short-lived-credentials) | open | T003, SPEC-011 T001. | Explain scoped tokens (subject, audience, expiry, assignment claims), signature verification, key rotation with key IDs, and how Airflow 3 issues a short-lived  |
+| [T005 — Refuse unsafe deserialization and server-side request forgery](../specs/020-security-fundamentals/tasks.md#t005--refuse-unsafe-deserialization-and-server-side-request-forgery) | open | SPEC-008 T003. | Explain why Java deserialization of untrusted data is dangerous (gadget chains), what serialization filters (JEP 290, JEP 415) provide, and how SSRF abuses a se |
+| [T006 — Scan dependencies and produce an SBOM](../specs/020-security-fundamentals/tasks.md#t006--scan-dependencies-and-produce-an-sbom) | open | SPEC-019 T001. | Explain transitive dependencies, CVE databases, false positives, and what an SBOM (CycloneDX) is for. |
+| [T007 — Threat-model FlowEngine and review it against OWASP](../specs/020-security-fundamentals/tasks.md#t007--threat-model-flowengine-and-review-it-against-owasp) | open | T001–T005. | Explain trust boundaries, data-flow diagrams and STRIDE (spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege). |

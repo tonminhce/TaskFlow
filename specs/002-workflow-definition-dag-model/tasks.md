@@ -10,6 +10,8 @@ Each task follows the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md
 Production code goes in `flow-domain/src/main/java/io/flowengine/domain/` and
 tests in `flow-domain/src/test/java/io/flowengine/domain/`.
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-019 T002 (quality gates).
+
 ## Phase 1 — Setup
 
 Verify Java 25 with the [quickstart](quickstart.md). Re-read SPEC-001 T011 on

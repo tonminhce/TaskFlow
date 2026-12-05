@@ -9,6 +9,8 @@
 `flow-core/src/test/java/io/flowengine/core/`. Each task follows the
 [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-019 T003 (code review practice) starts here and recurs once per feature.
+
 ## Phase 1 — Setup
 
 Confirm SPEC-001 and SPEC-002 deliverables match this spec's assumptions. Read

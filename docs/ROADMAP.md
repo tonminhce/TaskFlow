@@ -20,6 +20,7 @@ after checking its prerequisites against what you actually built. See the
 | IV — Coordination and services | 009–012 | What changes when there are several processes, a network, and side effects? |
 | V — Orchestration over time and data | 013–016 | How do time, data size, fan-out and external waiting change the model? |
 | VI — Evidence at scale | 017–018 | Which claims about capacity and architecture can I defend with data? |
+| Tracks | 019–020, career | Can I ship, secure and explain this like a professional engineer? |
 
 ---
 
@@ -250,6 +251,17 @@ after checking its prerequisites against what you actually built. See the
   consumer groups and offsets, cache invalidation, and deciding *not* to adopt.
 
 ---
+
+## Parallel tracks
+
+Added 2026-12-05 for software engineer role readiness. Track tasks are
+activated *with* an anchor feature, never on their own ([ADR 0010](adr/0010-cross-cutting-tracks.md)).
+
+| Track | Anchors | Content |
+| --- | --- | --- |
+| [SPEC-019 Delivery Engineering](../specs/019-delivery-engineering/spec.md) | 001, 002, 004+, 010, 011–013, 017 | CI, quality gates, code review of others' code, JVM container images, Compose, rolling deploys with expand/contract migrations, releases and rollback |
+| [SPEC-020 Security Fundamentals](../specs/020-security-fundamentals/spec.md) | 008, 010, 011, 012, 016, 019 | Secrets, SQL injection, authentication and object-level authorization, scoped worker tokens, deserialization and SSRF, dependency scanning, threat modeling |
+| [Career track](career/README.md) | Weekly, alongside everything | Algorithms practice for coding interviews, 45-minute system design mocks, a story bank and a portfolio |
 
 ## Deliberately excluded
 

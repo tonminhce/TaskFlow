@@ -7,6 +7,8 @@
 service goes in a new `flow-server` module created at activation. Each task
 follows the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-019 T004 (container image), SPEC-020 T002 for the operator API, T003 (authentication and authorization).
+
 ## Phase 1 — Setup
 
 Accept or reject [ADR 0009](../../docs/adr/0009-service-decomposition-and-spring-boot-adapters.md).

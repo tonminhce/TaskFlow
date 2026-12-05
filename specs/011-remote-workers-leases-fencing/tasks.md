@@ -8,6 +8,8 @@
 the API in `flow-server`. Each task follows the
 [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-019 T005 (multi-service local environment), SPEC-020 T004 (scoped worker tokens).
+
 ## Phase 1 — Setup
 
 Confirm SPEC-010's server, transaction rules and SPEC-009's admission. Choose the fault-injection tool.

@@ -10,6 +10,8 @@ application and test filenames yourself. Production work belongs in
 `flow-concurrency/src/main/java/io/flowengine/concurrency/`.
 Write the scenario tests under `flow-concurrency/src/test/java/io/flowengine/concurrency/`.
 
+**Track tasks activated with this feature** ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md)): SPEC-019 T001 (CI pipeline), any time after T003.
+
 ## Phase 1 — Setup
 
 The Java 25 reactor and JUnit smoke test are available. Verify the toolchain using
