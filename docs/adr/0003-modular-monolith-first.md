@@ -40,7 +40,7 @@ network recovery are specified after local behavior is understood.
 ## Validation methodology
 
 Verify the standalone concurrency build, review dependency direction, and
-document any proposed cross-module contract during SPEC-002 or SPEC-003.
+document any proposed cross-module contract during SPEC-002 or SPEC-004.
 
 ## Revisit conditions
 

@@ -1,14 +1,14 @@
 # Start here — FlowEngine
 
-Open [SPEC-001 T001](specs/001-java-concurrency-primitives/tasks.md#t001--establish-the-bounded-fifo-contract)
-to begin. Your first exercise is designing and implementing the uncontended
-bounded FIFO contract, then testing capacity, FIFO order, duplicates and invalid
-input. Define the API and storage yourself. Its blocking and interruption
-behavior are separate tasks.
+You are in **SPEC-001**. T001 is complete and T002 (`put`/`take`) is under
+review. The finishing items are in [SPEC-001 review notes](docs/reviews/SPEC-001-notes.md).
+After T002, do the new lab [T011 — reproduce races and visibility failures](specs/001-java-concurrency-primitives/tasks.md#t011--lab-reproduce-races-and-visibility-failures)
+before T003. The full order is in the [SPEC-001 task list](specs/001-java-concurrency-primitives/tasks.md#dependencies--execution-order).
 
-Use the empty [queue class](flow-concurrency/src/main/java/io/flowengine/concurrency/BoundedFifoQueue.java)
-and [test class](flow-concurrency/src/test/java/io/flowengine/concurrency/BoundedFifoQueueTest.java)
-as starting files for T001.
+The curriculum was restructured on 2026-12-05 into 18 features. Read the
+[curriculum review](docs/CURRICULUM_REVIEW.md) once, and the
+[engineering loop](docs/learning/ENGINEERING_LOOP.md) that every task now follows:
+**reproduce → understand → design → build → prove → evaluate**.
 
 ## Get oriented
 
@@ -17,8 +17,9 @@ as starting files for T001.
 2. Verify JDK 25 and the wrapper with the [build instructions](README.md#build-with-java-25).
    On this checkout the active feature is SPEC-001.
 3. Use the [master specification](docs/MASTER_SPEC.md) for workloads and vocabulary,
-   the [architecture context](docs/architecture/ENGINEERING_CONTEXT.md) and
-   [Airflow source trace](docs/research/AIRFLOW_ARCHITECTURE.md) for motivation,
+   the [architecture context](docs/architecture/ENGINEERING_CONTEXT.md),
+   [Airflow source trace](docs/research/AIRFLOW_ARCHITECTURE.md) and
+   [other systems](docs/research/OTHER_SYSTEMS.md) for motivation,
    and the [invariants](docs/architecture/INVARIANTS.md) for what to prove.
 4. Follow the [roadmap](docs/ROADMAP.md) and [dependencies](docs/SPEC_DEPENDENCIES.md).
    The [task index](docs/MASTER_TASK_INDEX.md) links every manual task, and the

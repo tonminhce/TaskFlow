@@ -1,166 +1,262 @@
 # FlowEngine roadmap
 
-FlowEngine starts as a JVM library and grows into a durable and distributed DAG
-runtime. The numbered order is the learning sequence. The links open complete
-initial feature backlogs. Preparation is complete through analysis. Activate
-one feature at a time after verifying its prerequisites against the actual
-implementation. See the [master specification](MASTER_SPEC.md), [dependency graph](SPEC_DEPENDENCIES.md)
-and [preparation status](PREPARATION_STATUS.md).
+FlowEngine is a curriculum disguised as a workflow orchestrator. Each feature
+starts from a problem you can **reproduce**, asks you to **explain** the
+mechanism behind it, then to **design, build, prove, and evaluate** a solution.
+The [engineering loop](learning/ENGINEERING_LOOP.md) describes that cycle and
+the [curriculum review](CURRICULUM_REVIEW.md) explains why the roadmap was
+restructured on 2026-12-05.
 
-## SPEC-001 — Java Concurrency Primitives
+The numbered order is the learning sequence. Activate one feature at a time,
+after checking its prerequisites against what you actually built. See the
+[master specification](MASTER_SPEC.md), [dependency graph](SPEC_DEPENDENCIES.md),
+[task index](MASTER_TASK_INDEX.md) and [learning matrix](LEARNING_MATRIX.md).
 
-- **Depends on** The Java 25 bootstrap.
-- **Deliverable** A standalone concurrency module with bounded blocking queues,
-  producer–consumer coordination, a reusable thread pool, backpressure,
-  future semantics, cancellation, interrupt handling, and graceful shutdown.
-- **Learning** Atomicity, safe publication, and correctness under the Java Memory Model.
-- **Read** [SPEC-001](../specs/001-java-concurrency-primitives/spec.md) and
-  [JLS §17](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html).
+| Part | Features | Central question |
+| --- | --- | --- |
+| I — Java and the JVM in one process | 001–003 | What does the JVM actually guarantee, and how do I see what it is doing? |
+| II — A local workflow engine | 004–006 | How does a scheduler turn a graph into safe, bounded, cancellable work? |
+| III — Durability | 007–008 | What does "committed" mean, from `fsync` up to PostgreSQL MVCC? |
+| IV — Coordination and services | 009–012 | What changes when there are several processes, a network, and side effects? |
+| V — Orchestration over time and data | 013–016 | How do time, data size, fan-out and external waiting change the model? |
+| VI — Evidence at scale | 017–018 | Which claims about capacity and architecture can I defend with data? |
 
-## SPEC-002 — Workflow Definition and DAG Model
+---
 
-- **Specification** [Versioned DAG and authoring contract](../specs/002-workflow-definition-dag-model/spec.md).
-- **Depends on** The Java 25 bootstrap.
-- **Deliverable** A framework-independent workflow definition model with
-  immutable definitions and explicit validation.
-- **Learning** Domain modeling, generics, fluent APIs, graph representations,
-  cycle detection, and topological sorting.
-- **Read** *Effective Java* on immutability, builders, and generics, and
-  [Airflow DAG concepts](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html).
+## Part I — Java and the JVM in one process
 
-## SPEC-003 — Local Workflow Execution Engine
+### SPEC-001 — Java Concurrency Primitives *(active)*
 
-- **Specification** [Eligibility and bounded local execution](../specs/003-local-workflow-execution/spec.md).
-- **Depends on** SPEC-001 and SPEC-002.
-- **Deliverable** A single-JVM DAG runtime that resolves dependency eligibility,
-  runs independent tasks in parallel within limits, and propagates completion
-  through fan-out and fan-in.
-- **Learning** Coordination between graph readiness, execution capacity, and task completion.
-- **Read** [Airflow scheduler](https://airflow.apache.org/docs/apache-airflow/stable/scheduler.html)
-  and [Java 25 ExecutorService](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html).
+- **Specification** [Bounded queue, worker pool, cancellation, shutdown](../specs/001-java-concurrency-primitives/spec.md).
+- **Depends on** Java 25 bootstrap.
+- **Reproduce first** A racy counter that loses updates, a stop flag that the
+  JIT hoists out of a loop, a lost wake-up, a lock-ordering deadlock and a
+  thread-starvation deadlock in a bounded pool.
+- **Build** A bounded blocking FIFO queue, a fixed worker pool with explicit
+  admission, futures, cancellation and graceful shutdown. Then read the JDK's
+  `ArrayBlockingQueue`/`ThreadPoolExecutor` source and compare designs.
+- **Learn** JMM happens-before, monitors versus `ReentrantLock`/`Condition`,
+  interruption, safe publication, AQS, liveness diagnosis with `jcmd`/JFR, and
+  your first JCStress experiment.
 
-## SPEC-004 — Task Lifecycle and Failure Handling
+### SPEC-002 — Workflow Definition and DAG Model
 
-- **Specification** [Attempt history, retry and lifecycle races](../specs/004-task-lifecycle-failure-handling/spec.md).
-- **Depends on** SPEC-003.
-- **Deliverable** A local execution lifecycle with explicit transitions, failure
-  propagation, retries, timeouts, and cancellation.
-- **Learning** Define contested outcomes and verify them using deterministic tests.
-- **Read** *Java Concurrency in Practice*, chapters 6–7, and *Release It!* on stability patterns.
+- **Specification** [Immutable versioned DAG definitions](../specs/002-workflow-definition-dag-model/spec.md).
+- **Depends on** Java 25 bootstrap. SPEC-001 comes first in learning order.
+- **Reproduce first** An "immutable" definition mutated through an aliased
+  collection, and a recursive cycle check that overflows the stack on a deep chain.
+- **Build** Identity, immutable snapshots, validation diagnostics, cycle
+  detection, deterministic topological order.
+- **Learn** OOP modeling (identity versus value), records and sealed types used
+  where they pay off, defensive copying, graph representations and complexity.
+- **Changed** Typed I/O wiring moved to SPEC-014 and the manifest format to
+  SPEC-008, where a consumer exists.
 
-## SPEC-005 — Pluggable Executors and Java 25 Concurrency
+### SPEC-003 — JVM Runtime Laboratory *(new)*
 
-- **Specification** [JDK execution models and admission](../specs/005-pluggable-executors-java25/spec.md).
+- **Specification** [Measure footprint, JIT, GC and contention on your own code](../specs/003-jvm-runtime-laboratory/spec.md).
+- **Depends on** SPEC-002 (the workload) and SPEC-001 (the contention subjects).
+- **Reproduce first** A 1M-task DAG that uses far more heap than its data
+  suggests, a JMH benchmark that the JIT deletes, a GC pause that dominates
+  latency, and false sharing between two counters.
+- **Build** Benchmarks and measurement harnesses only. Production code changes
+  must be justified by the measurements.
+- **Learn** Object layout and compact object headers (JEP 519), JOL, JMH pitfalls,
+  JIT tiers, inlining and megamorphic call sites, escape analysis, GC logs and
+  collectors (G1, ZGC, Generational Shenandoah), JFR and async-profiler.
+
+## Part II — A local workflow engine
+
+### SPEC-004 — Local Workflow Execution Engine
+
+- **Specification** [Eligibility, bounded dispatch and deterministic simulation](../specs/004-local-workflow-execution/spec.md).
+- **Depends on** SPEC-001, SPEC-002, and SPEC-003 for measurement.
+- **Reproduce first** A join scheduled twice when two parents complete together,
+  and a test that passes or fails depending on thread timing.
+- **Build** A single-JVM scheduler that pins runs to versions, computes
+  readiness, admits within limits and drains cleanly. Design it with an
+  injectable clock and executor so you can test it with deterministic simulation.
+- **Learn** Edge-triggered versus level-triggered scheduling (Airflow scheduler
+  loop, Kubernetes controllers), priority and starvation, testing concurrent
+  systems deterministically (FoundationDB-style simulation).
+
+### SPEC-005 — Task Lifecycle and Failure Handling
+
+- **Specification** [State machine, retries, deadlines, cancellation, trigger rules](../specs/005-task-lifecycle-failure-handling/spec.md).
 - **Depends on** SPEC-004.
-- **Deliverable** Interchangeable execution models compared under representative
-  CPU-bound and I/O-bound workloads.
-- **Learning** Executor abstractions, platform and virtual threads, scoped values,
-  ForkJoinPool, work stealing, backpressure, resource isolation, and comparative
-  benchmarking. An optional structured concurrency experiment stays isolated.
-- **Read** [JEP 444](https://openjdk.org/jeps/444), [JEP 506](https://openjdk.org/jeps/506),
-  [JEP 505](https://openjdk.org/jeps/505), and
-  [ForkJoinPool](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ForkJoinPool.html).
+- **Reproduce first** A retry storm from synchronized immediate retries, a timed
+  out task that keeps running, and a join stuck forever after a skipped branch.
+- **Build** An explicit lifecycle state machine with attempt history, retry with
+  exponential backoff and jitter, deadlines, cancellation, branching and trigger rules.
+- **Learn** State machines (enum + transition table versus the State pattern),
+  time sources, backoff, jitter and retry budgets.
 
-## SPEC-006 — Persistent Workflow Runtime
+### SPEC-006 — Execution Isolation and Process Supervision
 
-- **Specification** [Durable transitions and restart](../specs/006-persistent-workflow-runtime/spec.md).
+- **Specification** [Virtual threads, CPU pools and supervised subprocesses](../specs/006-execution-isolation-supervision/spec.md).
 - **Depends on** SPEC-005.
-- **Deliverable** Durable workflow execution and crash recovery with PostgreSQL.
-- **Learning** Relational modeling, JDBC and connection management, transaction
-  boundaries, durable transitions, indexes, query plans, batching, and recovery.
-- **Read** [JDBC Java API](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/package-summary.html),
-  [PostgreSQL indexes](https://www.postgresql.org/docs/current/indexes.html),
-  [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html),
-  and *Database Internals* on storage engines.
+- **Reproduce first** A task that ignores interruption and can never be stopped
+  inside the JVM, 10,000 virtual threads exhausting a 10-connection resource, a
+  CPU-bound task starving an I/O pool, and a child process deadlocked on a full pipe.
+- **Build** Platform-pool, virtual-thread and ForkJoin in-process executors, plus
+  a supervised subprocess executor with heartbeats and hard termination, behind
+  one port. With two real execution environments, the port is now justified.
+- **Learn** Virtual-thread scheduling and pinning, `ScopedValue` (final in Java 25),
+  work stealing, `ProcessBuilder`/`ProcessHandle`, signals, pipes and why Airflow
+  runs every task under a supervisor process.
 
-## SPEC-007 — High Availability Scheduler
+## Part III — Durability
 
-- **Specification** [Weighted admission, task claiming and contention](../specs/007-high-availability-scheduler/spec.md).
-- **Depends on** SPEC-006.
-- **Deliverable** Multiple schedulers claim tasks and enforce resource pools and
-  global concurrency constraints using the shared database.
-- **Learning** Concurrent claiming, row locks, optimistic and pessimistic
-  coordination, ACID, MVCC, isolation, and `SKIP LOCKED`.
-- **Read** [PostgreSQL concurrency control](https://www.postgresql.org/docs/current/mvcc.html),
-  [SELECT locking clauses](https://www.postgresql.org/docs/current/sql-select.html),
-  and [Airflow scheduler](https://airflow.apache.org/docs/apache-airflow/stable/scheduler.html).
+### SPEC-007 — Durability Laboratory: a Write-Ahead Journal *(new)*
 
-## SPEC-008 — Distributed Workers and Execution API
+- **Specification** [Append-only journal, fsync, torn writes, recovery](../specs/007-durability-write-ahead-journal/spec.md).
+- **Depends on** SPEC-005 (events to record) and SPEC-006 (kill a child process mid-write).
+- **Reproduce first** Lose acknowledged state with `kill -9` when you skip
+  `force()`, and corrupt recovery with a torn final record.
+- **Build** A standalone, file-based run journal: framing, checksums, recovery
+  scan, snapshots with compaction, group commit. It is a laboratory and
+  comparator. PostgreSQL remains the system's authority ([ADR 0007](adr/0007-durability-laboratory-before-postgresql.md)).
+- **Learn** WAL, page cache versus durable media, `FileChannel.force`, event
+  sourcing (Temporal histories), log compaction, and the latency/throughput
+  trade-off of group commit.
 
-- **Specification** [Worker API, leased authority and Spring adapter](../specs/008-distributed-workers-execution-api/spec.md).
+### SPEC-008 — PostgreSQL Workflow Runtime
+
+- **Specification** [Relational authority, MVCC, indexes and recovery](../specs/008-postgresql-workflow-runtime/spec.md).
 - **Depends on** SPEC-007.
-- **Deliverable** Distributed execution across worker JVMs with a Spring Boot
-  execution API, remote dispatch, heartbeats, leases, fencing tokens, and
-  idempotent completion.
-- **Learning** Worker lifecycle, network timeouts, partial failure, duplicate
-  delivery, at-least-once execution, and network failure recovery.
-- **Read** [Spring Boot system requirements](https://docs.spring.io/spring-boot/system-requirements.html)
-  and *Designing Data-Intensive Applications* on transactions and distributed failure.
+- **Reproduce first** Lost update and write skew under READ COMMITTED, an
+  index the planner ignores, table bloat from a hot `task_instance` row, and a
+  pool deadlock from nested connections.
+- **Build** Hand-written JDBC and SQL for version-pinned runs, task instances
+  and attempt history, conditional state transitions, restart recovery, and
+  a serialized definition format with schema migrations.
+- **Learn** MVCC (`xmin`/`xmax`), isolation levels and their anomalies, B-tree
+  indexes and `EXPLAIN (ANALYZE, BUFFERS)`, HOT updates and vacuum, WAL and
+  `synchronous_commit`, HikariCP sizing, Flyway.
 
-## SPEC-009 — Timetables, Scheduling, and Backfill
+## Part IV — Coordination and services
 
-- **Specification** [Interval identity and bounded historical runs](../specs/009-timetables-scheduling-backfill/spec.md).
-- **Depends on** SPEC-007.
-- **Deliverable** Recurring and historical runs with reproducible data intervals,
-  catch-up and backfill policy, and a traceable workflow version.
-- **Learning** Java Time, time zones, DST gaps and overlaps, and scheduling boundaries.
-- **Read** [Java 25 java.time](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/package-summary.html)
-  and [Airflow timetables](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html).
+### SPEC-009 — Multi-Scheduler Coordination
 
-## SPEC-010 — Dynamic Task Mapping
-
-- **Specification** [Frozen membership and recoverable expansion](../specs/010-dynamic-task-mapping/spec.md).
-- **Depends on** SPEC-008 and SPEC-009.
-- **Deliverable** Runtime task expansion with large fan-out and fan-in, partial
-  retries, and enforcement of concurrency limits.
-- **Learning** Batch persistence, keyset pagination where applicable, and
-  memory-efficient aggregation.
-- **Read** [Airflow dynamic task mapping](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html)
-  and [PostgreSQL INSERT](https://www.postgresql.org/docs/current/sql-insert.html).
-
-## SPEC-011 — Deferrable Tasks and Trigger Engine
-
-- **Specification** [Durable registration and wake-up authority](../specs/011-deferrable-tasks-trigger-engine/spec.md).
-- **Depends on** SPEC-008 and SPEC-010.
-- **Deliverable** A durable waiting and trigger facility that resumes deferred
-  work after an asynchronous event or a restart.
-- **Learning** Asynchronous I/O, trigger evaluation, event-driven resumption,
-  duplicate signals, and recovery.
-- **Read** [Airflow deferrable tasks](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html)
-  and [Java 25 asynchronous channels](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/AsynchronousChannel.html).
-
-## SPEC-012 — Artifact Storage and Data Processing
-
-- **Specification** [Streaming content and publication](../specs/012-artifact-storage-data-processing/spec.md).
+- **Specification** [Claims, weighted pools, starvation, leaderless versus leader](../specs/009-multi-scheduler-coordination/spec.md).
 - **Depends on** SPEC-008.
-- **Deliverable** Artifact references and streaming large-file processing across
-  worker execution boundaries.
-- **Learning** Java NIO, streaming, buffer management, checksums, publication, and cleanup.
-- **Read** [Java 25 NIO](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/package-summary.html)
-  and [FileChannel](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/FileChannel.html).
+- **Reproduce first** Two scheduler JVMs overbooking a pool that each JVM
+  enforces correctly on its own, and a high-priority heavy task starving
+  forever behind `LIMIT n` batches.
+- **Build** `SKIP LOCKED` claims, serialized weighted admission, starvation-aware
+  candidate selection, orphan recovery, and a leader-elected variant to compare
+  with Airflow's leaderless design.
+- **Learn** Row and advisory locks, deadlock detection, competing consumers,
+  Airflow's starvation loop and critical section, Quartz and db-scheduler designs, leases.
 
-## SPEC-013 — Observability and Performance Engineering
+### SPEC-010 — Spring Boot Control Plane *(new)*
 
-- **Specification** [Correctness-preserving performance laboratory](../specs/013-observability-performance-engineering/spec.md).
-- **Depends on** SPEC-008 through SPEC-012 for full workload coverage.
-- **Deliverable** Repeatable profiling, load, contention, and failure experiments
-  with latency distributions and resource saturation evidence.
-- **Learning** JFR, JMH, JCStress, lock contention, pool saturation, database
-  plans, partitioning, vacuum, table bloat, and failure injection. Add telemetry
-  infrastructure only for identified signals.
-- **Read** [JFR](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/module-summary.html),
-  [JMH](https://github.com/openjdk/jmh), [JCStress](https://github.com/openjdk/jcstress),
-  [PostgreSQL vacuuming](https://www.postgresql.org/docs/current/routine-vacuuming.html),
-  and *Java Performance*.
+- **Specification** [DI, proxies, transactions and an operator API](../specs/010-spring-boot-control-plane/spec.md).
+- **Depends on** SPEC-009.
+- **Reproduce first** Composition-root pain in `Main`, then `@Transactional`
+  silently not applying through self-invocation, a checked exception that
+  commits, and a `REQUIRES_NEW` call that deadlocks a small connection pool.
+- **Build** A hand-made mini container and JDK dynamic-proxy transaction
+  interceptor (laboratory), then a Spring Boot `flow-server` adapter with an
+  operator REST API, lifecycle-managed scheduler loop, actuator health and
+  graceful shutdown.
+- **Learn** IoC, bean lifecycle, AOP proxies (JDK versus CGLIB), transaction
+  propagation, `SmartLifecycle`, Problem Details (RFC 9457), test slices and Testcontainers.
 
-## SPEC-014 — Optional Event Streaming and Caching
+### SPEC-011 — Remote Workers, Leases and Fencing
 
-- **Specification** [Optional evaluation and ADR gate](../specs/014-optional-streaming-caching/spec.md).
-- **Depends on** SPEC-013 evidence or a concrete architectural requirement, and
-  explicit ADR approval before adding a service.
-- **Deliverable** An evidence-based decision about whether Kafka or Redis solves
-  a demonstrated problem with acceptable consistency and operational cost.
-- **Learning** Cache invalidation, delivery semantics, replication, partitioning,
-  and transactional outbox or idempotent consumer patterns when justified.
-- **Read** [ADR 0006](adr/0006-defer-redis-and-kafka.md) and
-  *Designing Data-Intensive Applications* on stream processing.
+- **Specification** [Execution API, heartbeats, leases, fencing tokens](../specs/011-remote-workers-leases-fencing/spec.md).
+- **Depends on** SPEC-010.
+- **Reproduce first** Freeze a worker with `SIGSTOP` past its lease, resume it,
+  and watch its late completion overwrite the replacement's result.
+- **Build** A worker process that pulls assignments through a versioned execution
+  API, renews leases, and reports through fenced, idempotent operations. Add a
+  history checker that verifies recorded operation logs against invariants.
+- **Learn** Partial failure, timeouts versus failure detection, leases and clock
+  assumptions, fencing tokens, at-least-once execution, Jepsen-style checking, fault injection.
+
+### SPEC-012 — External Effects, Idempotency and the Outbox *(new)*
+
+- **Specification** [A ledger microservice, idempotency keys, outbox, sagas](../specs/012-external-effects-idempotency-outbox/spec.md).
+- **Depends on** SPEC-011.
+- **Reproduce first** A payment posted twice after a lost response, a webhook
+  lost by the dual-write between database commit and HTTP call, and a retry
+  storm against a slow dependency.
+- **Build** A separate ledger service with its own database that validates
+  idempotency keys and fencing tokens, a transactional outbox with an idempotent
+  consumer, deadline propagation, retry budgets, circuit breaking, and a
+  compensating multi-step workflow.
+- **Learn** Microservice boundaries and data ownership, the dual-write problem,
+  outbox versus CDC, sagas, backoff with jitter, and why exactly-once is a property of
+  the receiver.
+
+## Part V — Orchestration over time and data
+
+### SPEC-013 — Timetables, Scheduling and Backfill
+
+- **Specification** [Interval identity and bounded historical runs](../specs/013-timetables-scheduling-backfill/spec.md).
+- **Depends on** SPEC-009 technically. Learning order follows SPEC-012.
+- **Reproduce first** A daily run created twice across the autumn DST overlap
+  and skipped in the spring gap, and a backfill that starves live runs.
+- **Learn** `java.time`, zones and offsets, half-open intervals, watermarks,
+  idempotent creation, effective-dated configuration.
+
+### SPEC-014 — Task Data Passing and Artifact Storage
+
+- **Specification** [Small outputs, typed wiring, claim checks, streaming](../specs/014-task-data-artifact-storage/spec.md).
+- **Depends on** SPEC-011.
+- **Reproduce first** An out-of-memory failure from reading a 2 GiB output into a
+  `byte[]`, and a 50 MB value in a metadata row that slows every scheduler query.
+- **Learn** XCom-style small values versus claim check, typed wiring at the erasure
+  boundary, NIO channels and buffers, checksums, atomic publication with rename.
+
+### SPEC-015 — Dynamic Task Mapping
+
+- **Specification** [Frozen membership and recoverable expansion](../specs/015-dynamic-task-mapping/spec.md).
+- **Depends on** SPEC-014 (mapping consumes upstream output) and SPEC-013.
+- **Reproduce first** A scheduler pass that loads 10,000 mapped instances and
+  stalls, and a reduction that runs before expansion finished.
+- **Learn** Batch inserts, keyset pagination, derived counters versus scans, and
+  memory-bounded aggregation.
+
+### SPEC-016 — Deferrable Tasks and Trigger Engine
+
+- **Specification** [Durable waits and an asynchronous trigger engine](../specs/016-deferrable-tasks-trigger-engine/spec.md).
+- **Depends on** SPEC-011 and SPEC-015.
+- **Reproduce first** 500 tasks waiting on an external approval holding 500
+  worker slots, and a wait lost when the triggerer restarts.
+- **Learn** Async I/O with `HttpClient` and `CompletableFuture` versus virtual
+  threads, timer wheels and delay queues, event correlation, durable wake-ups.
+
+## Part VI — Evidence at scale
+
+### SPEC-017 — Observability and Capacity Engineering
+
+- **Specification** [Tracing, SLOs, load and chaos with correctness gates](../specs/017-observability-capacity-engineering/spec.md).
+- **Depends on** SPEC-012 through SPEC-016 for the full workload. Earlier
+  experiments can use completed slices.
+- **Reproduce first** A load test whose p99 looks great because of coordinated
+  omission, and a metric that blows up memory because of a per-run label.
+- **Learn** RED/USE metrics, OpenTelemetry traces across services, Little's law
+  and queueing, open versus closed load models, capacity planning, PostgreSQL
+  partitioning of history, controlled fault injection.
+
+### SPEC-018 — Optional: Partitioning, Streaming and Caching
+
+- **Specification** [Evidence-gated evaluation](../specs/018-optional-streaming-caching-partitioning/spec.md).
+- **Depends on** SPEC-017 evidence or a concrete unmet requirement. Adoption of
+  Kafka or Redis requires a separate approved ADR ([ADR 0006](adr/0006-defer-redis-and-kafka.md)).
+- **Learn** Partitioned ownership (Temporal-style shards), log-based messaging,
+  consumer groups and offsets, cache invalidation, and deciding *not* to adopt.
+
+---
+
+## Deliberately excluded
+
+| Topic | Why it is not a feature |
+| --- | --- |
+| Implementing Raft or Paxos | PostgreSQL already provides the single authority. Implementing consensus here would be an exercise with no consumer. Read the Raft paper during SPEC-009 and SPEC-011 instead. |
+| Kubernetes executor | It teaches Kubernetes, not engine internals. SPEC-006's subprocess supervisor and SPEC-011's remote workers cover the same isolation and failure problems. |
+| ORM (JPA/Hibernate) for the control plane | Hand-written SQL makes locking, isolation and query plans visible. SPEC-010 may compare a JPA read model as an optional exercise. |
+| Arbitrary user-code sandboxing | Security isolation needs OS-level controls beyond the curriculum. |
+| Lombok and code generators | They hide the boilerplate this curriculum wants you to reason about. |

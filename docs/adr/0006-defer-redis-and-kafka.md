@@ -14,7 +14,7 @@ architectural requirement to justify new consistency and operational obligations
 
 ## Constraints
 
-SPEC-014 is optional. An explicit approved ADR must describe the exact problem,
+SPEC-018 is optional. An explicit approved ADR must describe the exact problem,
 evidence of baseline insufficiency, alternatives, consistency implications,
 operational complexity, and benchmark and validation methodology.
 
@@ -27,7 +27,7 @@ streaming, fan-out, or replay requirement.
 ## Decision
 
 Defer Redis and Kafka. Use the measured baseline or a concrete requirement
-to decide whether to activate SPEC-014.
+to decide whether to activate SPEC-018.
 
 ## Rationale
 

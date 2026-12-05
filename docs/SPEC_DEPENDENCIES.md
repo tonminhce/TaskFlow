@@ -1,55 +1,66 @@
 # Specification and task dependencies
 
-The dependency graph concerns manual delivery. A prepared document may depend on
-an unimplemented predecessor. At activation, compare delivered prerequisites to
-the stated handoff before starting the dependent tasks.
+The graph concerns manual delivery. A prepared document may depend on an
+unimplemented predecessor. At activation, compare the delivered prerequisites
+with the stated handoff before starting the dependent tasks. Revised
+2026-12-05 ([curriculum review](CURRICULUM_REVIEW.md)).
 
 ```mermaid
 flowchart LR
     B["Java 25 build"] --> S1["001 Concurrency"]
-    B --> S2["002 DAG definition"]
+    B --> S2["002 DAG model"]
     S1 -. "learning order" .-> S2
-    S1 --> S3["003 Local runtime"]
+    S1 --> S3["003 JVM lab"]
     S2 --> S3
-    S3 --> S4["004 Lifecycle"]
-    S4 --> S5["005 Executors"]
-    S5 --> S6["006 Persistence"]
-    S6 --> S7["007 HA scheduler"]
-    S7 --> S8["008 Workers"]
-    S7 --> S9["009 Timetables"]
-    S8 --> S10["010 Dynamic mapping"]
-    S9 --> S10
-    S8 --> S11["011 Deferral"]
-    S10 --> S11
-    S8 --> S12["012 Artifacts"]
-    S8 --> S13["013 Performance"]
-    S9 --> S13
-    S10 --> S13
-    S11 --> S13
-    S12 --> S13
-    S13 -. "evidence, or earlier concrete need" .-> S14["014 Optional decision"]
+    S1 --> S4["004 Local engine"]
+    S2 --> S4
+    S3 -. "methods" .-> S4
+    S4 --> S5["005 Lifecycle"]
+    S5 --> S6["006 Isolation"]
+    S5 --> S7["007 Journal lab"]
+    S6 --> S7
+    S7 --> S8["008 PostgreSQL"]
+    S8 --> S9["009 Multi-scheduler"]
+    S9 --> S10["010 Spring control plane"]
+    S10 --> S11["011 Workers & fencing"]
+    S11 --> S12["012 Effects & outbox"]
+    S9 --> S13["013 Timetables"]
+    S12 -. "learning order" .-> S13
+    S11 --> S14["014 Data & artifacts"]
+    S14 --> S15["015 Mapping"]
+    S13 --> S15
+    S11 --> S16["016 Deferral"]
+    S15 --> S16
+    S12 --> S17["017 Capacity"]
+    S13 --> S17
+    S14 --> S17
+    S15 --> S17
+    S16 --> S17
+    S17 -. "evidence" .-> S18["018 Optional"]
 ```
 
 | Feature | Direct prerequisites | Handoff to verify at activation |
 | --- | --- | --- |
-| SPEC-001 | Java 25 build | Maven Wrapper, JUnit smoke check. |
-| SPEC-002 | Java 25 build | Pure Java authoring boundary. SPEC-001 is earlier in the learning sequence. |
-| SPEC-003 | SPEC-001, SPEC-002 | Local submission and outcome vocabulary, immutable DAG and version identities. |
-| SPEC-004 | SPEC-003 | Run lifecycle and once-only dependency admission. |
-| SPEC-005 | SPEC-004 | Local attempt, cancellation, timeout and drain contracts. |
-| SPEC-006 | SPEC-005 | Portable execution boundary and validated lifecycle without memory as durable authority. |
-| SPEC-007 | SPEC-006 | Recoverable state, transaction and commit evidence, attempt history. |
-| SPEC-008 | SPEC-007 | Separate global reservations, claim identity and durable work discovery. |
-| SPEC-009 | SPEC-007 | Database authority and bounded admission for run creation. |
-| SPEC-010 | SPEC-008 and SPEC-009 | Distributed execution boundaries, run identity and version-pinned historical input. |
-| SPEC-011 | SPEC-008 and SPEC-010 | Durable work ownership and distinct expanded task identities. |
-| SPEC-012 | SPEC-008 | Worker execution and durable metadata authority. |
-| SPEC-013 | SPEC-008–012 for the full workload | Metric baselines and feature contracts. Individual experiments can use earlier completed workload slices. |
-| SPEC-014 (optional) | SPEC-013 evidence, or earlier concrete need and a measurable baseline | Candidate problem exists. Adoption requires separate approved ADR and maintains PostgreSQL authority. |
+| SPEC-001 | Java 25 build | Maven Wrapper, JUnit. JCStress scaffolding for T012. |
+| SPEC-002 | Java 25 build | Pure Java domain module. SPEC-001 T011 for safe publication. |
+| SPEC-003 | SPEC-001, SPEC-002 | Your queue, counters, graph model and task-kind dispatch exist to measure. |
+| SPEC-004 | SPEC-001, SPEC-002 | Immutable versions and the read model. SPEC-003 T002 methodology. |
+| SPEC-005 | SPEC-004 | Attempt identity, simulation seams, drain contract. |
+| SPEC-006 | SPEC-005 | Lifecycle state machine and the reproduced uncancellable task. |
+| SPEC-007 | SPEC-005, SPEC-006 | Lifecycle event list (SPEC-005 T006), subprocess supervisor for `kill -9`. |
+| SPEC-008 | SPEC-007 | Journal comparison note. Level-triggered readiness from SPEC-004 T002. |
+| SPEC-009 | SPEC-008 | Conditional transitions, recovery pass, pool and timeout settings. |
+| SPEC-010 | SPEC-009 | Framework-free core and persistence. Transaction boundaries from SPEC-008. |
+| SPEC-011 | SPEC-010 | `flow-server`, transaction rules, admission and recovery from SPEC-009. |
+| SPEC-012 | SPEC-011 | Fencing epochs, idempotent operations, fault-injection setup. |
+| SPEC-013 | SPEC-009 (technical), after SPEC-012 (learning) | Durable run creation and multi-scheduler uniqueness. |
+| SPEC-014 | SPEC-011 | Execution API, fencing, persistence. SPEC-002 T005 task kinds. |
+| SPEC-015 | SPEC-014, SPEC-013 | Typed outputs (SPEC-014 T002), historical run identity. |
+| SPEC-016 | SPEC-011, SPEC-015 | Worker ownership, mapped identities. |
+| SPEC-017 | SPEC-012–SPEC-016 for the full workload | Earlier slices can be measured as soon as they exist. |
+| SPEC-018 (optional) | SPEC-017 evidence or a concrete unmet need | Adoption requires a separately approved ADR. |
 
-The [master task index](MASTER_TASK_INDEX.md) is the task-level adjacency list.
-Within a feature the IDs are local. An unqualified `Tnnn` cites that feature's
-predecessor. A `SPEC-nnn` dependency cites the feature's required evidence, with
-optional experiments outside the required path. Parallelizable measurements
-still share a baseline and must preserve expected behavior. The optional
-subprocess and preview tasks of SPEC-005 unlock no mandatory feature.
+The [master task index](MASTER_TASK_INDEX.md) lists every task with its
+prerequisites. Within a feature, task IDs are local. An unqualified `Tnnn`
+refers to the same feature. Optional tasks (marked `[OPTIONAL]`) unlock no
+mandatory work.

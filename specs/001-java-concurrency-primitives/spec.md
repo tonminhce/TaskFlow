@@ -4,7 +4,7 @@
 
 **Created** 2026-12-03
 
-**Status** Ready for manual task design and implementation
+**Status** Active. T001 complete. Labs added 2026-12-05 (see [curriculum review](../../docs/CURRICULUM_REVIEW.md)).
 
 **Input** Build a standalone learning module for bounded producer–consumer coordination and local execution.
 
@@ -190,6 +190,20 @@ Test this with an idle pool and with a controlled running and pending workload.
 | INV-004 | Published task and queue data obey the documented happens-before relationships. Worker interruption from one task cannot cross into another (FR-004, FR-009, FR-013). |
 | INV-005 | Admission moves only toward closure. Terminated means admission closed, no pending or running work, and all workers exited (FR-014–015). |
 
+### Laboratory objectives
+
+Labs do not add product behavior. They provide the evidence the contract
+assumes you understand. They follow the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
+
+- **LAB-001** Reproduce a lost update and a JIT-hoisted visibility failure, then
+  explain each in terms of JLS §17.4 and compare the fixes (T011).
+- **LAB-002** Classify memory-model outcomes of an unsafe publication and of the
+  queue handoff with JCStress (T012).
+- **LAB-003** Reproduce and diagnose a lock-ordering deadlock and a
+  thread-starvation deadlock with thread dumps and JFR (T013).
+- **LAB-004** Compare the feature's contract and design with the JDK's
+  `ArrayBlockingQueue`, `LinkedBlockingQueue`, `ThreadPoolExecutor` and AQS (T014).
+
 ## Success Criteria
 
 - **SC-001** For capacity one and greater, transfer a known set of items without
@@ -201,6 +215,8 @@ Test this with an idle pool and with a controlled running and pending workload.
   allowed by the contract, with no cancellation interrupt affecting another task.
 - **SC-004** Observe zero live pool workers after a completed graceful drain, with
   every accepted handle terminal and every rejected task unexecuted.
+- **SC-005** For each lab, present a reproduction, a mechanism-level explanation,
+  and the limit of the evidence (LAB-001–004).
 
 ## Assumptions
 

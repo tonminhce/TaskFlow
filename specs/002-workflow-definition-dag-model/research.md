@@ -16,11 +16,21 @@
 
 **Implication for FlowEngine** Compare a record with a purpose-specific class, document logical workflow/version identity versus structural equality, and choose where copying and validation belong. [JLS 8.10](https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10) · [Map](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html).
 
-### Typed authoring and manifest compatibility
+### Task kinds and the expression problem
 
-**Evidence** Java generics provide compile-time constraints and use erasure. Metadata crossing a manifest boundary needs its own supported compatibility checks.
+**Evidence** Sealed interfaces (JEP 409) with exhaustive `switch` patterns (JEP 441)
+make the compiler report unhandled kinds. A Visitor achieves the same for
+operations at the cost of double dispatch boilerplate. Polymorphic methods make
+adding a kind local and adding an operation global.
 
-**Implication for FlowEngine** Compare a minimal typed compatibility boundary with explicit descriptors for loaded data. A versioned declarative representation can be round-tripped without serializing runtime implementation objects. [JLS §4.6](https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6) · [Airflow research](../../docs/research/AIRFLOW_ARCHITECTURE.md).
+**Implication for FlowEngine** Expect several operations over kinds (validation,
+SPEC-008 serialization, SPEC-006 execution). Choose deliberately in T005.
+
+### Moved out of this feature
+
+Typed input/output wiring now belongs to [SPEC-014](../014-task-data-artifact-storage/spec.md),
+where outputs exist. The serialized definition format now belongs to
+[SPEC-008](../008-postgresql-workflow-runtime/spec.md), where the database stores it.
 
 ## Questions to carry into the design review
 

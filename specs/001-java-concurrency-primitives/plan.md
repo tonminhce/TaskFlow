@@ -83,3 +83,11 @@ maintainer chooses and justifies a design for each task.
 Use low worker counts and small backlogs for adversarial scenarios. Capture
 enough evidence to tell which participant is blocked when a wait expires.
 For verification commands and manual review, see [quickstart.md](quickstart.md).
+
+## Laboratories (added 2026-12-05)
+
+Labs T011–T015 run in the test source tree or, for T012, in a JCStress source
+set. JCStress is a test-only dependency justified by LAB-002: JUnit cannot
+classify memory-model outcomes. The mentor may add the build scaffolding on
+request. Production code stays JDK-only. The labs follow the
+[engineering loop](../../docs/learning/ENGINEERING_LOOP.md).

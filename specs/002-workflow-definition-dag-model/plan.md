@@ -4,14 +4,14 @@
 
 ## Summary
 
-Build and review immutable definition versions, graph validation and stable inspection before adding typed wiring and versioned manifest exchange. See [spec.md](spec.md).
+Build and review immutable definition versions, complete deterministic diagnostics, cycle detection with stable topology, the scheduler read model, and task kinds. Typed wiring moved to SPEC-014 and the serialized format to SPEC-008 (revised 2026-12-05). See [spec.md](spec.md).
 
 ## Technical Context
 
 | Area | Constraint |
 | --- | --- |
 | Language and testing | Java 25 stable APIs, Maven Wrapper and maintainer-authored JUnit tests. |
-| Production runtime | Pure Java domain definitions with in-process construction and manifest exchange. The first codec can be narrow and framework-independent. |
+| Production runtime | Pure Java domain definitions with in-process construction. No serialization in this feature. |
 | Evidence | Correctness fixtures, time/space analysis, and a recorded deep/wide/sparse structural comparison. |
 | Review prerequisites | Confirm the Java 25 bootstrap and review SPEC-001 as the curriculum sequence. SPEC-002 needs no concurrency module dependency. |
 
@@ -40,8 +40,9 @@ Review static graph validity and the difference between object identity, logical
 
 - US1 starts with independent, deeply immutable snapshots and attributable draft failures.
 - US2 exercises structural validation before publishing deterministic graph inspection.
-- US3 adds an explicit compatibility boundary for typed authoring and versioned manifest exchange.
+- US3 designs the scheduler read model for 100,000-task graphs.
+- US4 models task kinds and evaluates sealed types against Visitor and polymorphism.
 
 ## Complexity Tracking
 
-No architecture exception. Treat a builder, codec adapter, or separate traversal representation as options that require a concrete usability, validation, or compatibility problem.
+No architecture exception. Treat a builder, a Visitor, or a separate index-based representation as options that require a concrete usability, validation, or compatibility problem.

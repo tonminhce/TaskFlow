@@ -39,6 +39,9 @@ under Java 25. [Maven Wrapper](https://maven.apache.org/tools/wrapper/) ·
 | `flow-core` | Future local orchestration and execution policy |
 | `flow-app` | Java main entry point and assembly module that depends on the three libraries |
 
+Later features add `flow-bench`, `flow-journal`, `flow-persistence`, `flow-server`,
+`flow-worker` and `ledger-service` when activated ([planned modules](docs/architecture/README.md#planned-modules-created-at-activation-of-the-named-feature)).
+
 Production packages start under `io.flowengine`. Domain and core have no production
 framework dependencies. Launch the current bootstrap using `io.flowengine.app.Main`.
 
@@ -61,9 +64,11 @@ output. The current bootstrap can also be launched from the JAR created by
 
 ## Specification workflow
 
-Start with [START_HERE.md](START_HERE.md) and [SPEC-001 T001](specs/001-java-concurrency-primitives/tasks.md#t001--establish-the-bounded-fifo-contract).
-The [roadmap](docs/ROADMAP.md) links to the prepared specifications and
-the [master task index](docs/MASTER_TASK_INDEX.md) links to each manual exercise.
+Start with [START_HERE.md](START_HERE.md). The [roadmap](docs/ROADMAP.md) describes
+the 18-feature learning sequence (revised 2026-12-05, see the
+[curriculum review](docs/CURRICULUM_REVIEW.md)), and the
+[master task index](docs/MASTER_TASK_INDEX.md) links to each manual exercise.
+Every task follows the [engineering loop](docs/learning/ENGINEERING_LOOP.md).
 Activate the features in dependency order. See the [Vietnamese Spec Kit guide](docs/SPEC_KIT_GUIDE.md)
 for the workflow after cloning, selecting a feature, and requesting a review.
 

@@ -1,0 +1,33 @@
+# Implementation Plan — JVM Runtime Laboratory
+
+**Feature** `SPEC-003` · **Prepared** 2026-12-05 · **Spec** [spec.md](spec.md)
+
+## Summary
+
+Use SPEC-001 and SPEC-002 code as the subject of memory, benchmarking, JIT, GC, contention and class-loading experiments. Change production code only when a measurement justifies it.
+
+## Technical Context
+
+| Area | Constraint |
+| --- | --- |
+| Language and testing | Java 25 stable APIs, Maven Wrapper, maintainer-authored tests. |
+| Modules | New `flow-bench` (JMH benchmarks, JOL). No production module depends on it. |
+| Dependencies | JMH and JOL, pinned at activation, test or benchmark scope only. async-profiler is an external tool. |
+| Evidence | Predictions before measurements, broken-variant controls, environment records. |
+
+## Constitution Check
+
+| Principles | Review evidence |
+| --- | --- |
+| I, X, XII | The maintainer owns designs, code, tests, measurements and task approval. The mentor may add build scaffolding only. |
+| II, III, VII | Each task starts from a reproduced failure and ends with tests that fail on the broken variant. |
+| IV, VI, XI | New modules and dependencies are introduced at activation because this feature requires them. Domain and core stay framework-free. |
+| V, VIII, IX | Decisions with real alternatives are recorded. Failure and recovery claims state their assumptions. |
+
+## Project Structure
+
+See [tasks](tasks.md) for module locations and order, [research](research.md) for background, and [quickstart](quickstart.md) for commands. Follow the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
+
+## Complexity Tracking
+
+No exception to the constitution. New infrastructure is limited to what the Technical Context lists.

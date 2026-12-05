@@ -56,9 +56,9 @@ Nếu đổi `FLOWENGINE_DB_PORT`, đặt thêm `FLOWENGINE_DB_URL` cho ứng d�
 | Quản trị local | `flowengine_admin`, biến `FLOWENGINE_ADMIN_PASSWORD` |
 
 Tài khoản migration sở hữu database. Tài khoản runtime là tài khoản đăng
-nhập riêng, không sở hữu database hay có quyền quản trị. Khi đến SPEC-006,
+nhập riêng, không sở hữu database hay có quyền quản trị. Khi đến SPEC-008,
 chủ dự án thiết kế schema, migration và quyền truy cập trên các đối tượng
-nghiệp vụ. [SPEC-006](../specs/006-persistent-workflow-runtime/spec.md).
+nghiệp vụ. [SPEC-008](../specs/008-postgresql-workflow-runtime/spec.md).
 
 ## Dùng JDBC hoặc Spring Boot
 

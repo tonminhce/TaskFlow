@@ -1,33 +1,32 @@
 # Architecture evolution
 
-Each row names a problem that justifies the next boundary. Status and dependencies
-live in the [roadmap](../ROADMAP.md) and [dependency graph](../SPEC_DEPENDENCIES.md).
-Promotion requires evidence from the relevant manual exercises.
+Each row names a problem that justifies the next boundary. Status and
+dependencies live in the [roadmap](../ROADMAP.md) and [dependency graph](../SPEC_DEPENDENCIES.md).
+Promotion requires evidence from the relevant manual exercises. Revised
+2026-12-05 ([curriculum review](../CURRICULUM_REVIEW.md)).
 
-| Stage | Starting limitation | Introduce and demonstrate | Keep the boundary clear |
+| Stage | Starting limitation (reproduce it) | Introduce and demonstrate | Boundary to keep clear |
 | --- | --- | --- | --- |
-| SPEC-001 · Java laboratory | Visibility, capacity and shutdown are hard to reason about under contention. | Bounded FIFO transfer, reusable worker pool, result and interrupt contracts. | Queue waiting and executor rejection have separate contracts. |
-| SPEC-002–003 · Single JVM | Work has graph identity, dependency rules and bounded admission. | Validated immutable definitions, run isolation and observable scheduling decisions. | A graph order gives structure. Runtime eligibility needs live outcomes. |
-| SPEC-004–005 · Local reliability | Races among outcomes and unsuitable execution strategies make a local runtime unreliable. | Lifecycle proof, retries, limited execution choices, supervision and equivalent JDK comparison. | Task outcome versus task body termination. Laboratory primitives are a comparator, with JDK facilities the production candidate. |
-| SPEC-006 · Persistence | A process exit erases memory and future chains. | Durable history, transaction boundaries, restart and uncertain effects. | One scheduler JVM to demonstrate storage guarantees before distributed coordination. |
-| SPEC-007 · Shared database coordination | Multiple schedulers can race for work and overbook shared capacity. | Separate claim uniqueness and weighted admission with database authority. | A scheduler stopping creates uncertainty about a claimed execution. |
-| SPEC-008 · Remote execution | Worker timing and failures are independent from control plane processes. | Versioned worker operations, lease authority, heartbeat, fencing and replay. | A stale worker may continue. External resources decide which fences to validate. |
-| SPEC-009–011 · Durable work over time | Historical intervals, runtime graph changes and external waits outlive processes. | Catch-up, bounded backfills, restart-safe mapping and durable trigger registration. | Calendar intent, mapped identity and wait occurrence each have independent semantics. |
-| SPEC-012–013 · Large payloads and evidence | Metadata becomes pressure-sensitive and bottlenecks need measurement. | Streaming integrity and retention, comparable profiling, realistic loads, isolation and recovery budgets. | Keep large payloads outside metadata. Apply optimizations with equivalent safety. |
-| SPEC-014 · Optional | A concrete unmet workload requires more delivery or read capacity. | Compare measured PostgreSQL baseline with queue, stream or cache candidates. | Optional and conditional on an approved ADR. Retain authoritative PostgreSQL recovery. |
+| SPEC-001 · Java laboratory | Lost updates, invisible writes, deadlocks, unbounded backlogs. | Bounded FIFO, worker pool, result and interrupt contracts, JCStress. | Queue waiting and executor rejection have separate contracts. |
+| SPEC-002–003 · Model and runtime costs | Aliased "immutable" definitions, deep-graph stack overflow, unexplained heap and benchmark numbers. | Frozen versions, scheduler read model, measurement methodology. | Structure (topology) versus runtime eligibility. Measure before optimizing. |
+| SPEC-004–005 · Local engine | Double-scheduled joins, flaky timing tests, retry storms, meaningless state combinations. | Level-triggered readiness, deterministic simulation, priority with a starvation bound, explicit state machine. | Logical outcome versus physical body exit. |
+| SPEC-006 · Isolation | An uncancellable task, connection floods from virtual threads, CPU work starving I/O. | Supervised subprocess execution and an execution port with two real environments. | Process boundary for termination. In-process strategies for cooperative work. |
+| SPEC-007–008 · Durability | Process exit erases state. Acknowledged writes lost without `force`. | Journal laboratory, then PostgreSQL authority with MVCC-aware design. | The journal is a comparator. PostgreSQL is the authority (ADR 0005, 0007). |
+| SPEC-009 · Shared coordination | Two correct schedulers overbook together. Batches starve work. Dead schedulers strand work. | Database claims, serialized weighted admission, recovery timers, leader-elected comparator. | Claim uniqueness versus global capacity. Suspicion versus proof of death. |
+| SPEC-010 · Service shell | Wiring and transaction boilerplate. Proxy pitfalls. | Spring Boot `flow-server` around framework-free core. | Spring only in adapters (ADR 0009). |
+| SPEC-011 · Remote execution | Paused workers return and overwrite results. Lost replies double-apply. | Execution API, leases on one clock, fencing, idempotent operations, history checking. | Fencing protects only what checks the token. |
+| SPEC-012 · Effects and services | Double payments, lost webhooks, retry storms, stranded sagas. | Ledger service with keys and tokens, outbox, inbox, resilience policies, compensation, reconciliation. | Each service owns its data. Exactly-once requires the receiver. |
+| SPEC-013–016 · Time, data, fan-out, waiting | DST duplicates, oversized outputs, partial expansion, waits holding slots. | Interval identity, typed small outputs and claim checks, frozen membership, durable triggers. | Calendar intent, output identity, mapped identity and wait occurrence each have their own semantics. |
+| SPEC-017 · Evidence at scale | Flattering p99s, cardinality blow-ups, untraceable slow runs, expensive retention. | SLOs, tracing, queueing models, partitioned history, chaos runs, capacity plan. | Correctness gates every number. |
+| SPEC-018 · Optional | A measured limit the baseline cannot meet. | Sharded ownership, broker relay or cache, only with an approved ADR. | PostgreSQL stays authoritative. |
 
-## Rationale for the retained sequence
+## Rationale for the sequence
 
-The 14 identifiers are stable. The detailed backlog clarifies that SPEC-002
-requires the Java build technically, with SPEC-001 prior in learning order.
-SPEC-009 builds on database-level coordination from SPEC-007. It does not
-need remote workers to construct historical run identities. SPEC-010 uses
-SPEC-008's distributed execution and SPEC-009's historical version identity.
-Trigger and artifact examples cross paths without a hard artifact dependency for
-SPEC-011. SPEC-013 consolidates observability rather than introducing it from
-scratch. SPEC-014 remains a decision exercise, with adoption a separate decision.
+- Tools before claims: measurement (SPEC-001 labs, SPEC-003) precedes any feature that makes performance claims.
+- Mechanism before framework: a journal before PostgreSQL, and a mini container and proxy before Spring.
+- One new failure mode per stage: threads (001–006), crashes (007–008), processes sharing a database (009), the network (011), other services (012).
+- Features over time and data (013–016) come after the distributed core because each one adds durable identity that must survive the failures already studied.
 
-When activating a future feature, compare its assumptions to the actual APIs,
-stored data, measured constraints and review findings from its prerequisites.
-Amend the roadmap first when scope changes, then update dependent specs and
-transition evidence. [GitHub Spec Kit spec of specs](https://github.com/github/spec-kit/blob/v1.4.7/docs/how-to/spec-of-specs.md).
+When activating a feature, compare its assumptions with the actual APIs,
+stored data, measured constraints and review findings of its prerequisites.
+Amend the roadmap first when scope changes, then update the dependent specs.

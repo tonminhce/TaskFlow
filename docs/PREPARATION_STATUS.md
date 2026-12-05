@@ -1,68 +1,52 @@
 # FlowEngine preparation status
 
-**As of** 2026-12-03
+**As of** 2026-12-05 (curriculum revision; see [curriculum review](CURRICULUM_REVIEW.md))
 
-| Feature | Documentation status | Unchecked tasks |
+| Feature | Documentation status | Tasks (complete / total) |
 | --- | --- | --- |
-| SPEC-001 · Java Concurrency Primitives | Existing behavioral baseline retained. One internal link repaired. Active Spec Kit feature. | 10 |
-| SPEC-002 · Workflow Definition and DAG Model | Prepared | 5 |
-| SPEC-003 · Local Workflow Execution Engine | Prepared | 6 |
-| SPEC-004 · Task Lifecycle and Failure Handling | Prepared | 6 |
-| SPEC-005 · Pluggable Executors and Java 25 Concurrency | Prepared | 8, including 2 optional labs |
-| SPEC-006 · Persistent Workflow Runtime | Prepared | 6 |
-| SPEC-007 · High Availability Scheduler | Prepared | 5 |
-| SPEC-008 · Distributed Workers and Execution API | Prepared | 7 |
-| SPEC-009 · Timetables, Scheduling, and Backfill | Prepared | 6 |
-| SPEC-010 · Dynamic Task Mapping | Prepared | 6 |
-| SPEC-011 · Deferrable Tasks and Trigger Engine | Prepared | 6 |
-| SPEC-012 · Artifact Storage and Data Processing | Prepared | 6 |
-| SPEC-013 · Observability and Performance Engineering | Prepared | 8 |
-| SPEC-014 · Event Streaming and Caching | Prepared as an optional evaluation. Adoption requires a separate approved ADR. | 5 optional |
+| SPEC-001 · Java Concurrency Primitives | **Active.** T001 complete, T002 under review. Labs T011–T015 added. | 1 / 15 (1 optional) |
+| SPEC-002 · Workflow Definition and DAG Model | Revised: typed wiring and manifest moved out, read model and task kinds added | 0 / 5 |
+| SPEC-003 · JVM Runtime Laboratory | **New** | 0 / 6 |
+| SPEC-004 · Local Workflow Execution Engine | Revised (was 003): simulation, priority, starvation | 0 / 8 |
+| SPEC-005 · Task Lifecycle and Failure Handling | Revised (was 004): state machine, backoff, jitter | 0 / 6 |
+| SPEC-006 · Execution Isolation and Process Supervision | Reframed (was 005): supervision mandatory | 0 / 8 (1 optional) |
+| SPEC-007 · Durability Laboratory: Write-Ahead Journal | **New**, needs ADR 0007 | 0 / 6 |
+| SPEC-008 · PostgreSQL Workflow Runtime | Revised (was 006) | 0 / 7 |
+| SPEC-009 · Multi-Scheduler Coordination | Revised (was 007) | 0 / 7 |
+| SPEC-010 · Spring Boot Control Plane | **New** (split from old 008), needs ADR 0009 | 0 / 6 |
+| SPEC-011 · Remote Workers, Leases and Fencing | Revised (was 008) | 0 / 7 |
+| SPEC-012 · External Effects, Idempotency and the Outbox | **New** (from old 008 T007 and 014), needs ADR 0009 | 0 / 7 |
+| SPEC-013 · Timetables, Scheduling and Backfill | Renumbered (was 009), reproduction steps added | 0 / 6 |
+| SPEC-014 · Task Data Passing and Artifact Storage | Revised (was 012): small typed outputs added | 0 / 8 |
+| SPEC-015 · Dynamic Task Mapping | Renumbered (was 010), now depends on SPEC-014 | 0 / 6 |
+| SPEC-016 · Deferrable Tasks and Trigger Engine | Renumbered (was 011), reproduction steps added | 0 / 6 |
+| SPEC-017 · Observability and Capacity Engineering | Revised (was 013): capacity capstone | 0 / 7 |
+| SPEC-018 · Optional: Partitioning, Streaming and Caching | Revised (was 014), optional | 0 / 6 (all optional) |
 
-**Total** 90 unchecked tasks, including 7 optional exercises. Find feature and
-task prerequisites in the [dependency graph](SPEC_DEPENDENCIES.md) and
-[master task index](MASTER_TASK_INDEX.md).
+**Total** 127 tasks, 1 complete. See the [task index](MASTER_TASK_INDEX.md).
 
 ## Evidence collected during preparation
 
-- Airflow 3.4.0 was inspected at commit `619a787ac81e8b7c8a9102fc78e3f0b00625d04e`.
-  The [source report](research/AIRFLOW_ARCHITECTURE.md) identifies actual responsibilities,
-  transaction calls, recovery paths and the proposals specific to FlowEngine.
-- Checked artifact presence, Spec Kit 1.4.7 path and template resolution,
-  requirements-to-task coverage, dependency topology, and repository
-  documentation links. The audit mapped 100 functional requirements, 30
-  nonfunctional requirements and 52 success criteria. Both dependency graphs
-  were acyclic. All 711 local references and 119 probed external URLs resolved.
-  An independent source audit verified the pinned Airflow links across 28
-  source files. The read-only workflow resolves later features with
-  `SPECIFY_FEATURE_NO_PERSIST=1`. The persistent pointer still names
-  `specs/001-java-concurrency-primitives`.
-- Independent review checked durable authority, reservations and stale-worker
-  semantics. The corrected backlog makes overload, expired assignment replay,
-  remote retry versus local retry, and logical versus physical capacity
-  directly observable.
-- `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` passed on
-  Maven 3.10.2 and Microsoft JDK 25.0.4.1. The only test is the existing build
-  JVM smoke test. The production JARs are empty and Maven reports its expected
-  warnings. Bare `java` and `javac` resolve to JDK 17 on this workstation.
-  The wrapper uses JDK 25 via `JAVA_HOME`.
+- Airflow 3.4.0 at commit `619a787ac81e8b7c8a9102fc78e3f0b00625d04e` was
+  re-read for the scheduler loop, the starvation loop in
+  `_select_task_instances_to_queue`, the three recovery timers, and DagRun
+  creation ([research](research/AIRFLOW_ARCHITECTURE.md#scheduler-internals-deep-dive-added-2026-12-05)).
+- Temporal, Quartz, db-scheduler, Kubernetes controllers, FoundationDB,
+  Chubby/Kleppmann, Jepsen, Stripe and Celery were reviewed for complementary
+  designs ([other systems](research/OTHER_SYSTEMS.md)).
+- The JDK 25 feature set used by the specs was checked: JEP 506 ScopedValue
+  (final), JEP 519 compact object headers (product, off by default), JEP 505
+  structured concurrency (fifth preview), JEP 521 Generational Shenandoah, and
+  the AOT JEPs 483, 514 and 515.
+- Local Markdown links and heading anchors were checked by script after the
+  restructuring. The Maven reactor build was re-run, and the renaming touched no Java sources.
 
 ## Assumptions to revalidate on activation
 
-- Preserve earlier behavioral and data contracts. Confirm actual module boundaries,
-  execution attempts and compatibility decisions before adopting future plans.
-- PostgreSQL 18 documentation provides a stable reference for persistence
-  exercises. At activation verify and pin the exact supported PostgreSQL/JDBC
-  combination and durability assumptions. Spring Boot 4.2.0 is a documented
-  compatible Java 25 candidate. Verify the selected release and dependencies.
-- SPEC-009 uses a documented DST gap/overlap policy. SPEC-010 requires complete
-  frozen membership before exposing mapped work. SPEC-011 releases task
-  reservations during durable waiting and requires ordinary admission on resume.
-  SPEC-012 starts with explicit shared filesystem visibility and storage limits.
-- Schema, protocol, execution, calendar, storage, performance and infrastructure
-  decisions with meaningful alternatives remain tied to human tasks.
-  Load and performance amounts in the documents are hypotheses or dataset
-  examples. Measurements will come from the maintainer's experiments.
+- Pin and verify every new dependency's Java 25 compatibility at activation:
+  JCStress, JMH, JOL, PostgreSQL JDBC, HikariCP, Flyway, Testcontainers,
+  Spring Boot, OpenTelemetry, and optionally Toxiproxy and Resilience4j.
+- ADRs 0007–0009 are **Proposed**. Accept or reject each one when activating the feature that needs it.
+- Load numbers in documents are exercise sizes, not results.
 
-There are no documentation prerequisites blocking [SPEC-001 T001](../specs/001-java-concurrency-primitives/tasks.md#t001--establish-the-bounded-fifo-contract).
-The existing bootstrap and staged executable wrapper remain on `main`.
+There are no documentation prerequisites blocking the next SPEC-001 task.

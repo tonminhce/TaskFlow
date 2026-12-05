@@ -2,7 +2,7 @@
 
 ## Purpose and deliverable
 
-FlowEngine is a Java-native distributed DAG orchestration curriculum. A
+FlowEngine is a Java-native distributed DAG orchestration curriculum. Every task follows the [engineering loop](learning/ENGINEERING_LOOP.md): reproduce, understand, design, build, prove, evaluate. A
 maintainer starts with concurrency primitives, develops a local runtime, and
 adds durable recovery, multiple schedulers and workers, time-based and deferred
 work, artifact handling and measured capacity. The [roadmap](ROADMAP.md) enumerates
@@ -13,11 +13,11 @@ governs implementation and review.
 
 | Workload | Useful acceptance and performance evidence | Features |
 | --- | --- | --- |
-| Daily reconciliation of synthetic transactions | Partition an input set, validate partitions, aggregate and publish a report. Scale to millions of input records while work and memory stay bounded. Repeat a historical run across a changed graph and a daylight-saving transition. | SPEC-002–009, SPEC-012–013 |
-| ETL with 10,000 discovered files | Dynamic fan-out with replay of partial expansion, independently retried partitions, fan-in over frozen membership, and a multi-gigabyte streaming result. | SPEC-003–005, SPEC-010, SPEC-012–013 |
-| An asynchronously approved report | Defer a task during external waiting, restart the trigger evaluator, receive duplicate approvals and resume only the active wait occurrence. | SPEC-008, SPEC-011, SPEC-013 |
-| Interrupted payment simulation | A response is lost after a synthetic external effect. Distinguish unknown side effect, durable task history, stale owner, and safe retry with a cooperative endpoint. | SPEC-004, SPEC-006–008 |
-| Optional operational read model or independent consumer | Compare backlog, event lag and cache staleness under representative pressure. Demonstrate authority and baseline recovery if an optional service fails. | SPEC-013–014 |
+| Daily reconciliation of synthetic transactions | Partition an input set, validate partitions, aggregate and publish a report. Scale to millions of input records while work and memory stay bounded. Repeat a historical run across a changed graph and a daylight-saving transition. | SPEC-002, SPEC-004–009, SPEC-013, SPEC-014, SPEC-017 |
+| ETL with 10,000 discovered files | Dynamic fan-out with replay of partial expansion, independently retried partitions, fan-in over frozen membership, and a multi-gigabyte streaming result. | SPEC-004–006, SPEC-014, SPEC-015, SPEC-017 |
+| An asynchronously approved report | Defer a task during external waiting, restart the trigger evaluator, receive duplicate approvals and resume only the active wait occurrence. | SPEC-011, SPEC-016, SPEC-017 |
+| Interrupted payment simulation | A response is lost after a synthetic external effect. Distinguish unknown side effect, durable task history, stale owner, and safe retry with a cooperative endpoint. | SPEC-005, SPEC-008, SPEC-011, SPEC-012 |
+| Optional operational read model or independent consumer | Compare backlog, event lag and cache staleness under representative pressure. Demonstrate authority and baseline recovery if an optional service fails. | SPEC-017–018 |
 
 Sample record counts are exercise inputs. Use machine-appropriate sizes and record
 the settings and measured distributions. There are no measured performance claims
@@ -45,7 +45,7 @@ in this preparation.
 
 1. **Definition boundary.** An author publishes a validated immutable definition.
    A run pins its version. Generic API, graph representation, and serialization
-   choices belong to SPEC-002 and compatibility decisions in later slices.
+   choices belong to SPEC-002. The stored format and its compatibility belong to SPEC-008.
 2. **Scheduling boundary.** A scheduler decides eligibility, admission, and
    recovery. Executor adapters handle submission and observation. Supervisors
    report what a worker body actually did. Preserve independent limits and
@@ -53,17 +53,18 @@ in this preparation.
 3. **Lifecycle boundary.** Each accepted outcome has a legal predecessor and
    authority. Retry leaves prior attempt history and preserves eligibility and
    resource bounds. Logical terminal outcome, cooperative cancellation, and
-   physical exit are separate. Local retry waits for prior body exit. SPEC-008
+   physical exit are separate. Local retry waits for prior body exit. SPEC-011
    allows separately justified leased remote recovery with newer authority,
    preserved history and explicit external-effect policy.
-4. **Durability boundary.** From SPEC-006, PostgreSQL is authoritative for
+4. **Durability boundary.** From SPEC-008, PostgreSQL is authoritative for
    committed workflow, lifecycle and work records. Authoritative acknowledgement
    and delivery have independent evidence. Reconcile uncertain commits and any
-   derived scheduling data.
-5. **Distributed authority.** SPEC-007 introduces global reservation and work
-   claim invariants. SPEC-008 validates worker identity and current assignment
-   through an execution API and monotonic ownership. External effects require
-   cooperation or reconciliation beyond the database.
+   derived scheduling data. SPEC-007's journal is a laboratory comparator, not the authority.
+5. **Distributed authority.** SPEC-009 introduces global reservation and work
+   claim invariants. SPEC-011 validates worker identity and current assignment
+   through an execution API and monotonic ownership. SPEC-012 extends fencing and
+   idempotency to a cooperating service and adds the outbox for notifications.
+   Effects on non-cooperating systems require reconciliation.
 6. **Time, shape and content.** Historical selection pins definitions. Expansion
    and wake-ups recover stable identity across duplicates. Metadata carries
    references and integrity evidence rather than unbounded payloads.

@@ -53,5 +53,8 @@ Chạy test: `./mvnw -pl flow-concurrency -am test`. Hiện 118 test pass.
 ## Thứ tự làm tiếp
 
 1. Viết Javadoc và tài liệu T002 (mục trên), tick T002.
-2. T003: interrupt và visibility (happens-before giữa producer và consumer).
-3. T004: thread pool với worker tái dùng.
+2. T011 (lab mới, 2026-12-05): tái hiện lost update và lỗi visibility do JIT hoisting trước khi làm T003.
+3. T003: interrupt và visibility (happens-before giữa producer và consumer), rồi T012 (JCStress).
+4. T004: thread pool với worker tái dùng.
+
+Thứ tự đầy đủ: T002 → T011 → T003 → T012 → T004 → T005 → T006 → T013 → T007 → T008 → T009 → T014 → T010.

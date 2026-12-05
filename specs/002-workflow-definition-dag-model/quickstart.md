@@ -18,7 +18,7 @@ Author a transaction-report diamond (`extract-ledger`, `read-rates`, `reconcile`
 .\mvnw.cmd clean verify
 ```
 
-The bootstrap contains only a build smoke test. The phase-specific scenarios must be authored and verified by the maintainer. Expect stable graph inspection, diagnostics for every invalid graph, no mutations of accepted snapshots, and a semantic round-trip under the supported manifest revision.
+The bootstrap contains only a build smoke test. The phase-specific scenarios must be authored and verified by the maintainer. Expect stable graph inspection, diagnostics for every invalid graph, no mutations of accepted snapshots, oracle agreement for graph queries, and recorded measurements for 100,000-task fixtures.
 
 ## Request review
 

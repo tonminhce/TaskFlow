@@ -2,102 +2,173 @@
 
 **Feature** `SPEC-002` · `002-workflow-definition-dag-model`
 
-**Prepared** 2026-12-03
+**Prepared** 2026-12-03 · **Revised** 2026-12-05 ([curriculum review](../../docs/CURRICULUM_REVIEW.md))
 
-**Status** Initial backlog prepared for manual implementation after prerequisite review
+**Status** Prepared for manual implementation after SPEC-001
 
 **Input** [Roadmap SPEC-002](../../docs/ROADMAP.md#spec-002--workflow-definition-and-dag-model)
 
 ## Problem and learning objectives
 
-A financial reporting workflow can have independently validated ledgers and exchange-rate data, both required before publishing a report. Authors need a definition they can inspect and safely reuse without depending on runtime objects or declaration accidents.
+A financial reporting workflow reads ledgers and exchange rates, reconciles
+them, and publishes a report. Authors need a definition they can inspect and
+reuse, which no caller can change after acceptance, and which the scheduler can
+query efficiently. Graph mistakes must be rejected with precise diagnostics
+before anything runs.
 
-Practice identity versus equality, immutable snapshots, API composition, graph representations and complexity, deterministic validation, and explicit compatibility decisions.
+Practice object-oriented modeling (identity versus value, encapsulation,
+immutability), records and sealed types where they solve a real problem,
+defensive copying, deterministic diagnostics, graph algorithms and their
+complexity, and the expression problem (sealed `switch` versus Visitor versus
+polymorphism).
+
+## Reproduce first
+
+1. Accept a definition built from a caller's `List` and mutate the list
+   afterward. Watch the "immutable" definition change.
+2. Validate a 100,000-task chain with a recursive depth-first search and observe
+   `StackOverflowError`.
+3. Produce diagnostics or a topological order by iterating a `HashMap` or
+   `HashSet`. Rename a task and observe the output order change.
 
 ## Scope
 
-Author and freeze a static Workflow Definition version, validate its directed acyclic graph, inspect stable structural views, and round-trip a versioned declarative manifest for the exercise. Implementations decide the manifest format and Java API. Runtime behavior begins in [SPEC-003](../003-local-workflow-execution/spec.md).
+Author and freeze a static Workflow Definition version, validate it as a
+directed acyclic graph, expose deterministic structural views and the graph
+queries a scheduler needs, and model task kinds with kind-specific validation.
 
 ### Non-goals
 
-Execution, task discovery through arbitrary code loading, migration of stored runtime state, a public plugin ABI, dynamic task mapping, and a promise of universal static typing across separately deployed applications.
+Execution (SPEC-004), serialized storage format (SPEC-008), typed task inputs
+and outputs (SPEC-014), dynamic mapping (SPEC-015), schedule policy (SPEC-013),
+loading task code from arbitrary sources, and a public plugin ABI.
 
 ## User Scenarios & Testing
 
 ### User Story 1 — Author and freeze a report definition (P1)
 
-A workflow author describes `read-ledger`, `rates`, `reconcile`, and `publish`. Multiple drafts or versions can carry the same workflow identity.
+A workflow author describes `read-ledger`, `rates`, `reconcile` and `publish`.
+Several versions can carry the same workflow identity.
 
-**Independent test** Freeze two versions from equivalent authored content, then mutate caller-owned inputs while inspecting both snapshots.
+**Independent test** Freeze two versions from equivalent content, then mutate
+every caller-owned input and returned view while inspecting both snapshots.
 
-1. Given an accepted draft, a caller can later inspect workflow identity, version identity, task identities, configurations, and dependencies.
-2. Given two versions sharing a task identifier, each snapshot retains its own task definition and edits to one draft cannot affect an accepted version.
+1. Given an accepted draft, a caller can later inspect workflow identity,
+   version identity, task identities, configuration and dependencies.
+2. Given two versions sharing a task identifier, each snapshot retains its own
+   task definition. Edits to a draft cannot affect an accepted version.
 
-### User Story 2 — Diagnose graph mistakes and inspect the DAG (P2)
+### User Story 2 — Diagnose graph mistakes deterministically (P2)
 
-A reviewer needs precise diagnostics about a malformed daily report and reproducible graph inspection for review.
+A reviewer needs every graph mistake reported precisely and reproducibly.
 
-**Independent test** Build independent graphs containing disconnected components, a diamond, self and multi-node cycles, and dangling edges.
+**Independent test** Build graphs containing disconnected components, a diamond,
+self and multi-node cycles, dangling and duplicate edges, and permutations of
+declaration order.
 
-1. Given an invalid edge or task identity, the freeze is visibly rejected with the responsible identifier and no executable definition is produced.
-2. Given two equivalent drafts with different declaration ordering, their documented topology inspection is reproducible and orders all prerequisites before dependents.
+1. Given an invalid graph, freezing is rejected with every detected problem,
+   each naming the responsible identifiers. No executable definition is produced.
+2. Given equivalent drafts declared in different orders, diagnostics and the
+   topological view are identical and every prerequisite precedes its dependents.
 
-### User Story 3 — Exchange a declarative definition snapshot (P3)
+### User Story 3 — Answer the scheduler's graph questions efficiently (P3)
 
-A maintainer needs to reload the validated report definition for another run and detect an unsupported manifest version.
+The scheduler in SPEC-004 must repeatedly ask for upstreams, downstreams, roots
+and all descendants of a failed task, on graphs up to 100,000 tasks.
 
-**Independent test** Round-trip a validated small graph and compare the semantic identity, configuration, and dependency content.
+**Independent test** Generate deep, wide and sparse synthetic graphs. Compare
+query results with a brute-force oracle and record complexity and timings.
 
-1. Given a supported exported snapshot, importing validates the same authoring invariants and preserves the semantic definition.
-2. Given an unsupported or malformed snapshot, import fails visibly without a partial definition or arbitrary task execution.
+1. Each query returns complete, deterministic results and agrees with the oracle.
+2. Deep graphs do not exhaust the thread stack, and wide graphs do not make
+   neighbour queries quadratic.
+
+### User Story 4 — Validate kind-specific task configuration (P4)
+
+Report tasks come in a few kinds (for example a shell command, an HTTP call and
+an in-process Java callable). Each kind has its own configuration rules.
+
+**Independent test** Add one new task kind after the others exist, and observe
+what the compiler forces you to update.
+
+1. Each kind's invalid configuration is rejected with an attributable diagnostic.
+2. Adding a kind produces compile-time guidance at every place that must handle it,
+   or the design documents why it does not.
 
 ### Edge cases
 
-- A graph with one task is valid. A graph with zero tasks is invalid. A disconnected component and an isolated task are valid in a nonempty graph.
-- Task identifiers are unique within a definition version. Separate definitions or versions may reuse identifiers. The identity policy must document whitespace and case treatment.
-- A duplicate directed edge is an input error. Self-edges and references to undeclared tasks are errors, including when supplied by import.
-- A required input wired to a producer with an incompatible type is rejected at the earliest supported validation boundary. External data and generic erasure may require explicit import diagnostics.
-- Deep, wide, and sparse synthetic definitions exercise representation trade-offs. Fixture size is chosen and recorded before measuring.
+- One task is a valid graph, zero tasks is invalid, and disconnected components
+  in a nonempty graph are valid.
+- Task identifiers are unique within a version. Document whitespace and case policy.
+- A duplicate edge, a self-edge and a reference to an undeclared task are errors.
+- Very deep chains, very wide fan-outs and fan-ins, and sparse random DAGs are
+  representative fixtures. Record fixture sizes before measuring.
 
 ## Requirements
 
 ### Functional requirements
 
-- **FR-001** An author MUST be able to define a workflow identity, version identity, named tasks, their declarative configuration, and prerequisite relationships. An invalid draft MUST expose actionable, deterministic diagnostics.
-- **FR-002** An accepted Workflow Definition version MUST be immutable, including reachable configuration and returned views. Revisions MUST produce separate snapshots without reinterpreting a version already accepted by a caller.
-- **FR-003** Validation MUST reject an empty graph, invalid or duplicate task identity, missing endpoints, duplicate edges, self-dependencies, and direct or indirect cycles.
-- **FR-004** Graph inspection MUST enumerate tasks and direct relationships completely and return a deterministic topological view for equivalent definitions under a documented tie-break. Disconnected components MUST survive inspection.
-- **FR-005** The authoring boundary MUST document typed input and output compatibility and reject mismatched wires within the supported subset. Manifest data that requires runtime validation MUST be rejected before producing an accepted definition if it is incompatible.
-- **FR-006** Export and import MUST preserve the supported snapshot semantics and distinguish manifest format revision from workflow version identity. Unsupported revisions, malformed payloads, and invalid graphs MUST fail without executing task bodies.
+- **FR-001** An author MUST be able to define a workflow identity, version
+  identity, named tasks with kind-specific configuration, and prerequisite relationships.
+- **FR-002** An accepted version MUST be deeply immutable, including reachable
+  configuration and returned views. Revisions MUST produce separate snapshots.
+- **FR-003** Validation MUST reject an empty graph, invalid or duplicate task
+  identity, missing endpoints, duplicate edges, self-dependencies and cycles.
+  It MUST report every detected problem in a deterministic order.
+- **FR-004** Graph inspection MUST enumerate tasks and direct relationships
+  completely, and MUST return a deterministic topological view under a
+  documented tie-break.
+- **FR-005** The model MUST answer direct upstream, direct downstream, roots,
+  leaves and transitive descendants with documented complexity, and without
+  recursion depth proportional to graph depth.
+- **FR-006** Each task kind MUST validate its own configuration. The design
+  MUST make an unhandled new kind detectable, at compile time or by a documented test.
 
 ### Nonfunctional requirements
 
-- **NFR-001** For deep, wide, and sparse inputs the maintainer MUST document expected time and space complexity, fixture dimensions, and observed limitations. Capacity claims require data.
-- **NFR-002** User-authored tests MUST cover malformed inputs, aliasing, declaration permutations, and a supported manifest round-trip. The feature MUST use Java 25 stable functionality and leave runtime and infrastructure out of its production dependency surface.
+- **NFR-001** Record expected time and space complexity for validation,
+  topological ordering and each query, plus measured timings for deep, wide and
+  sparse fixtures of at least 100,000 tasks. Use SPEC-003 methods when available.
+- **NFR-002** Production code is pure Java 25 in `flow-domain` with no
+  dependency on `flow-concurrency` or any framework.
 
-### Key entities and invariants
-
-[Conceptual model](data-model.md) distinguishes Workflow Definition and Workflow Definition version, Task Definition, Task Dependency, and a declarative manifest. No runtime identity is created here.
+### Invariants
 
 | ID | Property | Validation evidence |
 | --- | --- | --- |
-| INV-001 | For a frozen version, an edit to a draft or caller-owned input cannot change any accepted observation. | Mutate nested values and draft collections after freezing. Compare old and new snapshots. |
-| INV-002 | Every accepted dependency names distinct members of the same graph and satisfies acyclicity. | Use cycles, self-dependencies, duplicate/dangling edges, and disconnected components. |
-| INV-003 | Every task appears once in the stable topological view and prerequisites precede dependents. | Permute declaration order and check every edge against the emitted positions. |
-| INV-004 | Export/import preserves identity and normalized structural content across a supported round-trip. | Round-trip equivalent drafts and attempt an unsupported manifest revision. |
+| INV-001 | For a frozen version, no edit to a draft, caller-owned input or returned view can change any observation. | Mutate nested values, draft collections and returned views after freezing. |
+| INV-002 | Every accepted dependency names distinct members of the same graph, and the graph is acyclic. | Cycles, self-edges, duplicate and dangling edges, disconnected components. |
+| INV-003 | Every task appears once in the topological view and prerequisites precede dependents. | Permute declarations and check every edge against emitted positions. |
+| INV-004 | Graph queries agree with a brute-force oracle on every generated fixture. | Property-style generated graphs compared with the oracle. |
 
 ## Success Criteria
 
-- **SC-001** Freeze a valid reporting DAG and reject every invalid fixture with attributable diagnostics.
-- **SC-002** For equivalent definitions, obtain the same documented graph inspection under declaration permutations and preserve a prior version through a later revision.
-- **SC-003** Round-trip a supported snapshot with configuration and typed wiring, and reject incompatible, malformed, and unsupported data without a partial result.
+- **SC-001** Freeze a valid reporting DAG and reject every invalid fixture with
+  complete, attributable, deterministic diagnostics.
+- **SC-002** Obtain identical inspection output under declaration permutations
+  and preserve a prior version through a later revision.
+- **SC-003** Answer scheduler queries on 100,000-task deep and wide graphs
+  without stack overflow and with recorded complexity and timings.
+- **SC-004** Demonstrate what happens when a task kind is added, and justify the
+  chosen dispatch technique.
 
-## Assumptions and clarifications
+## Prior art
 
-- The declared graph is static. A definition identity and its version identify each accepted snapshot; a future catalog owns any cross-call uniqueness or registration policy.
-- Typed wiring begins as a deliberately small compatibility contract. Choice of wrapper types, construction API, equality, traversal and manifest representation is a human design decision.
-- SPEC-001 precedes this feature in the learning sequence. The Java 25 bootstrap suffices for implementation and the domain must not depend on `flow-concurrency`.
+Airflow's `DAG` and operator objects are mutable Python objects. The scheduler
+never uses them directly. It uses a *serialized* DAG stored in the database
+([research](../../docs/research/AIRFLOW_ARCHITECTURE.md)). FlowEngine's frozen
+snapshot plays the role of that serialized form from day one. Airflow's
+`BaseOperator` subclasses represent task kinds through inheritance. Compare that
+with a sealed hierarchy in T005.
+
+## Assumptions
+
+- The graph is static. Runtime expansion belongs to SPEC-015.
+- Identity, equality, copying, representation, task kinds and the authoring API
+  are the maintainer's design decisions.
 
 ## Definition of Done
 
-The maintainer documents identity and diagnostic policy, graph trade-offs and compatibility boundaries, completes the authoring and validation evidence in [tasks.md](tasks.md), runs the Java 25 module and reactor checks, and explicitly approves completion.
+All tasks in [tasks.md](tasks.md) are demonstrated, the Java 25 reactor passes
+`clean verify`, and the maintainer reviews identity, diagnostic, representation
+and dispatch decisions and explicitly approves completion.

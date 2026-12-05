@@ -14,7 +14,8 @@ container APIs and could hide the concurrency mechanisms being studied.
 ## Constraints
 
 Domain and core production code use pure Java. Spring Boot is a candidate for
-the execution API in SPEC-008, subject to Java 25 compatibility verification.
+the control plane in SPEC-010 and the execution API in SPEC-011, subject to Java 25
+compatibility verification (renumbered 2026-12-05; see ADR 0009).
 
 ## Considered alternatives
 

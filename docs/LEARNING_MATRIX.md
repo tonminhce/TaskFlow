@@ -1,38 +1,137 @@
 # Engineering learning matrix
 
-Use the [task index](MASTER_TASK_INDEX.md) for individual task links and
-prerequisites. Book topics are edition-independent reading directions. Look up
-topics in your edition and bring your own examples to review.
+Organized by the maintainer's learning goals. Each row names the tasks where
+the topic is *encountered as a problem*, then *built*, then *revisited at a
+larger scale*. Book topics are edition-independent. Look them up in your
+edition and bring your own examples to review. Revised 2026-12-05
+([curriculum review](CURRICULUM_REVIEW.md)). Task links are in the
+[task index](MASTER_TASK_INDEX.md).
 
-| Area | Exercises | Reading objective and question to bring to review |
+## 1. Java 25 language and APIs
+
+| Topic | First problem | Build | Revisit | Question to bring to review |
+| --- | --- | --- | --- | --- |
+| Records, immutability, defensive copies | SPEC-002 T001 (aliased list) | SPEC-002 T001 | SPEC-008 T003 (codec) | What can still escape a record? |
+| Sealed types, pattern matching, expression problem | SPEC-002 T005 (add a kind) | SPEC-002 T005 | SPEC-005 T001 (state machine), SPEC-014 T002 | Which future operation did your choice make hard? |
+| Generics and erasure | SPEC-014 T002 (runtime type failure) | SPEC-014 T002 | SPEC-008 T003 | What can the compiler not check across a serialized boundary? |
+| `java.time`, clocks, zones | SPEC-005 T003 (wall-clock deadline) | SPEC-013 T001 | SPEC-011 T003 (skewed lease) | Which clock decides expiry, and why that one? |
+| NIO channels, buffers, files | SPEC-007 T001 (`force`) | SPEC-014 T003–T008 | SPEC-007 T005 (atomic rename) | What is durable after `write`, and after `force`? |
+| `ScopedValue` (JEP 506), virtual threads (JEP 444/491) | SPEC-006 T004 (ThreadLocal leak), T002 (connection flood) | SPEC-006 T002, T004 | SPEC-010 T002 (thread-bound transactions) | What is a virtual thread *not* a unit of? |
+| `ProcessBuilder`, `ProcessHandle`, `HttpClient` | SPEC-006 T005 (pipe deadlock) | SPEC-006 T005, SPEC-011 T002 | SPEC-016 T005 (async probes) | What evidence proves a process tree is gone? |
+
+## 2. JVM internals
+
+| Topic | First problem | Build | Revisit | Question |
+| --- | --- | --- | --- | --- |
+| Object layout, headers, compressed oops, JEP 519 | SPEC-003 T001 (1M-task heap) | SPEC-003 T001 | SPEC-015 T003 | Where do the bytes per task go? |
+| JIT tiers, inlining, megamorphic calls, escape analysis | SPEC-003 T002 (deleted benchmark) | SPEC-003 T002–T003 | SPEC-017 T007 | What did the JIT do to your benchmark? |
+| Garbage collectors and GC logs | SPEC-003 T004 (pause in probe) | SPEC-003 T004 | SPEC-015 T005, SPEC-017 T004 | Which collector per process role, and why? |
+| Class loading, metaspace | SPEC-003 T006 (leaked loader) | SPEC-003 T006 | SPEC-006 T005 (process versus loader isolation) | When is a class unloadable? |
+| JVM startup, AOT cache (JEPs 483/514/515) | SPEC-006 T005 (startup per attempt) | SPEC-006 T005 | SPEC-011 T002 | When does subprocess cost become acceptable? |
+| Diagnostics: `jcmd`, JFR, async-profiler | SPEC-001 T013 (deadlock dump) | SPEC-003 T005 | SPEC-017 | Which tool answered which question? |
+
+## 3. Multithreading and concurrency
+
+| Topic | First problem | Build | Revisit | Question |
+| --- | --- | --- | --- | --- |
+| JMM, visibility, atomicity | SPEC-001 T011 (lost update, hoisted flag) | SPEC-001 T002–T003 | SPEC-001 T012 (JCStress) | Which happens-before edge does your code rely on? |
+| Locks, conditions, AQS | SPEC-001 T002 (`if` versus `while`) | SPEC-001 T002 | SPEC-001 T014 (JDK source) | Why two conditions and one lock? |
+| Executors, futures, cancellation, shutdown | SPEC-001 T004–T009 | SPEC-001 | SPEC-006 T001 | What does `close()` do that `shutdown()` does not? |
+| Liveness: deadlock, starvation, livelock | SPEC-001 T013 | SPEC-004 T006 (fair admission) | SPEC-009 T004 | What is your starvation bound? |
+| Lock-free and CAS | SPEC-001 T015 (ABA, optional) | SPEC-001 T015 | SPEC-003 T005 (false sharing) | Why does `LongAdder` pad? |
+| Deterministic testing of concurrent code | SPEC-004 T003 (flaky sleep test) | SPEC-004 T003 | SPEC-005 T002, SPEC-007 T006 | What can simulation not find? |
+| Group commit as a concurrency design | SPEC-007 T004 | SPEC-007 T004 | SPEC-008 (`commit_delay`) | How does each writer know it is covered? |
+| Work stealing | SPEC-006 T003 | SPEC-006 T003 | — | What granularity makes stealing pay? |
+
+## 4. OOP and applied design patterns
+
+Each pattern appears only where a reproduced problem calls for it.
+
+| Pattern or principle | Problem that justifies it | Task |
 | --- | --- | --- |
-| Java Memory Model, mutual exclusion and queues | SPEC-001 T001–T005, T010 | Read *Java Concurrency in Practice* on sharing objects, state-dependent waits and liveness. Explain safe publication, atomicity, spurious wake-ups, fairness and a starvation or deadlock counterexample. Compare confinement, immutability, monitor and explicit lock alternatives. [JLS §17](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html) |
-| Futures, interrupts, completion and termination | SPEC-001 T006–T010, SPEC-003 T004–T006, SPEC-004 T002–T004 | Read *Java Concurrency in Practice* on cancellation and shutdown. Which synchronization makes result observations safe? Which event establishes body exit? [Future](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html) · [ExecutorService](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html) |
-| Definition API, objects, generics and graph analysis | SPEC-002 T001–T005 | Read Joshua Bloch's *Effective Java* on builders, immutability, composition and generics. Explain entity identity versus value equality, why a mutable alias violates version semantics, and how two graph representations trade traversal and space. Explore records/sealed interfaces/pattern matching at a boundary justified by actual use. [JLS §4](https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html) · [JLS §8](https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html) |
-| Eligibility and lifecycle modeling | SPEC-003 T002–T005, SPEC-004 T001–T006 | Read *Design Patterns* on Strategy, State, Command and Observer in context. Compare graph scans, ready queues, counters and reconciliation. What happens if two predecessors complete concurrently and one completion is replayed? [Airflow source research](research/AIRFLOW_ARCHITECTURE.md) |
-| Platform, virtual and CPU-heavy execution | SPEC-005 T002–T006 | Compare pool bounds, virtual wait, carrier limitations and ForkJoin work stealing under equivalent workload and cancellation rules. Why does cheap waiting still require admission for connections and memory? Cover ScopedValue and compare asynchronous composition with authoritative lifecycle. [JEP 444](https://openjdk.org/jeps/444) · [JEP 491](https://openjdk.org/jeps/491) · [JEP 506](https://openjdk.org/jeps/506) |
-| Optional execution and advanced concurrency | SPEC-005 T007–T008, SPEC-013 concurrency experiment | Compare subprocess streams, exit codes and cleanup with cooperative interruption. Use a tightly scoped Phaser, StampedLock or VarHandle experiment when a testable question warrants it. Explain why preview structured concurrency belongs outside the production build. [JEP 505](https://openjdk.org/jeps/505) · [Java 25 API](https://docs.oracle.com/en/java/javase/25/docs/api/index.html) |
-| Relational modeling, storage and isolation | SPEC-006 T001–T003, T006 | Read Alex Petrov's *Database Internals* on page-based storage, B-trees and WAL. Read *Designing Data-Intensive Applications* on storage and transactions. Identify which anomaly requires a database invariant and what indexing changes on the write path. [PostgreSQL isolation](https://www.postgresql.org/docs/18/transaction-iso.html) · [Indexes](https://www.postgresql.org/docs/18/indexes.html) |
-| Persistence boundaries and Spring transactions | SPEC-006 T003–T005, SPEC-008 T002–T003 | Read *Patterns of Enterprise Application Architecture* on Repository, Unit of Work and Service Layer. Which transaction owns a JDBC connection after a proxy call, self-invocation or thread hop? Explain both rollback and dependency injection lifecycle evidence. [Fowler's catalog](https://martinfowler.com/eaaCatalog/) · [Spring transactions](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) |
-| Resource isolation, database queue and weighted capacity | SPEC-007 T001–T005, SPEC-008 T004 | Read *Release It!* on bulkheads and timeouts and *Enterprise Integration Patterns* on competing consumers. Contrast work identity exclusion with weighted capacity. When can priority and lock skipping starve an eligible large task? [PostgreSQL locking](https://www.postgresql.org/docs/18/explicit-locking.html) · [Integration pattern catalog](https://www.enterpriseintegrationpatterns.com/patterns/messaging/) |
-| Partial failure, leases and redelivery | SPEC-006 T004, SPEC-007 T004, SPEC-008 T005–T007 | Read *Designing Data-Intensive Applications* on distributed failure, ordering and consistency. Draw a lost-ack timeline and explain the limits of the lease and downstream effect fence. Reconcile two histories that look identical to the caller. [Chubby paper](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/) |
-| Replication, lag and partitioning | SPEC-007 T005, SPEC-008 T005, SPEC-013 database experiment | Read *Designing Data-Intensive Applications* on replication, partitioning and consistency. Explain why a lagging observer cannot authorize a claim and what recovery requires if an acknowledged epoch is missing. Compare partitioning history for maintenance with distributing authority. [PostgreSQL warm standby](https://www.postgresql.org/docs/18/warm-standby.html) · [PostgreSQL partitioning](https://www.postgresql.org/docs/18/ddl-partitioning.html) |
-| Calendar time, version and backfill | SPEC-009 | Compare cron, fixed intervals and calendar semantics. Use deterministic Clock-driven observations to derive a repeatable fall-back and spring-forward example. Explain which version a historical run selects. [Java time](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/package-summary.html) · [Airflow source research](research/AIRFLOW_ARCHITECTURE.md) |
-| Batch, mapping, aggregation and derived state | SPEC-003 T004, SPEC-010, SPEC-013 | Read *Designing Data-Intensive Applications* on batch processing and derived data. Compare bounded fan-out and resumable materialization with distributed data-processing systems. Which exact membership makes an aggregate final during partial retry? [MapReduce paper](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/) |
-| Durable waits and correlation | SPEC-011 | Read *Enterprise Integration Patterns* on correlation and idempotent receiving. What happens when the task is durably deferred and the triggerer restarts before registering the signal? [Messaging pattern catalog](https://www.enterpriseintegrationpatterns.com/patterns/messaging/) · [Airflow source research](research/AIRFLOW_ARCHITECTURE.md) |
-| Streaming I/O, artifact identity and consistency | SPEC-012 | Read about Claim Check and Java NIO. What can readers see after an interrupted publish, and what evidence protects a reachable artifact during cleanup? Compare buffered I/O/streaming transformations, compression, checksums and heap usage. [FileChannel](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/FileChannel.html) · [Claim Check](https://www.enterpriseintegrationpatterns.com/patterns/messaging/StoreInLibrary.html) |
-| Evidence-driven performance and runtime diagnosis | SPEC-005 T006, SPEC-006 T006, SPEC-007 T005, SPEC-013 | Read Scott Oaks's *Java Performance* on profiling, allocation, GC and measurement. Explain confounders, tail latency, saturation, different correctness requirements of JCStress versus JMH, JFR signals, query plans and recovery budgets. [JFR API](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/module-summary.html) · [JMH](https://github.com/openjdk/jmh) · [JCStress](https://github.com/openjdk/jcstress) |
-| Optional stream and cache economics | SPEC-014 | Read *Designing Data-Intensive Applications* on stream processing and derived state, and *Enterprise Integration Patterns* on durable delivery and idempotent receiving. Which measured constraint requires a new service, and which failure modes increase total cost? [DDIA author site](https://dataintensive.net/) · [ADR 0006](adr/0006-defer-redis-and-kafka.md) |
+| Value objects, encapsulation | Aliased mutable state | SPEC-002 T001 |
+| Visitor versus sealed + switch versus polymorphism | Adding a task kind | SPEC-002 T005 |
+| State (or table-driven state machine) | Meaningless boolean combinations | SPEC-005 T001 |
+| Strategy, Specification | Trigger rules that genuinely vary | SPEC-005 T005 |
+| Observer | Slow listener stalls the scheduler | SPEC-004 T007 |
+| Ports and Adapters, Dependency Inversion | Scheduler knows which execution environment it uses | SPEC-006 T006 |
+| Repository, Data Mapper | Hand-written JDBC mapping | SPEC-008 T003 |
+| Dependency injection, Proxy, AOP | Wiring boilerplate, transaction demarcation | SPEC-010 T001–T002 |
+| Circuit Breaker, Bulkhead | Cascading failure | SPEC-012 T005 |
+| Outbox, Idempotent Receiver, Saga | Dual writes, duplicates, partial failure across services | SPEC-012 T003–T006 |
+| Claim Check | Large payloads in metadata | SPEC-014 T001, T003 |
 
-## Pattern decision prompts
+For every pattern you adopt, record the concrete problem, the simpler
+alternative, the coupling removed, the new cost and the removal condition.
 
-In SPEC-002, evaluate Builder, Factory and validation chains only if authoring,
-construction or multiple validation rules justify them. A Composite needs
-demonstrated hierarchical workflows. In SPEC-003/004 a Specification, Strategy,
-State, Command or Observer can clarify eligibility, policy and observers when
-there is real variation. In SPEC-005 compare Adapter and Decorator against direct
-composition. In SPEC-006–008 compare Repository/Unit of Work, bulkheads and
-circuit breaking against plain boundaries. In SPEC-012 test what Claim Check
-achieves. In SPEC-014 an outbox or idempotent consumer is contingent on
-demonstrated delivery need. For each considered pattern record the concrete
-problem, simpler alternative, coupling reduced, new cost and removal condition.
+## 5. Spring Boot
+
+| Topic | Task | Question |
+| --- | --- | --- |
+| IoC container, bean lifecycle | SPEC-010 T001, T003 | What did auto-configuration decide for you? |
+| Proxies and AOP | SPEC-010 T002 | Why does self-invocation bypass advice? |
+| Transactions and propagation | SPEC-010 T005 | Where does each request's transaction begin and end? |
+| REST, validation, Problem Details | SPEC-010 T004 | What does a client learn from each error? |
+| Actuator, Micrometer, graceful shutdown | SPEC-010 T003, T006 | Liveness versus readiness? |
+| Testing: slices, Testcontainers | SPEC-010 T004–T005 | What does a slice test hide? |
+| A second service | SPEC-012 T001 | What does the ledger own that FlowEngine must never touch? |
+
+## 6. Database internals
+
+| Topic | First problem | Build | Revisit | Question |
+| --- | --- | --- | --- | --- |
+| WAL, `fsync`, torn writes, recovery | SPEC-007 T001–T002 | SPEC-007 | SPEC-008 (PostgreSQL WAL) | What did you promise on acknowledgement? |
+| Event sourcing, compaction | SPEC-007 T003, T005 | SPEC-007 | SPEC-018 T006 | Why must replay be deterministic? |
+| Isolation levels and anomalies | SPEC-008 T001 | SPEC-008 T004 | SPEC-009 T003 (write skew on pools) | Which anomaly does each operation need prevented? |
+| MVCC, vacuum, HOT, bloat | SPEC-008 T002 | SPEC-008 T007 | SPEC-017 T005 | Why does a hot row grow a table? |
+| B-tree indexes, plans, pagination | SPEC-008 T007 | SPEC-008 T007 | SPEC-015 T003 | What does each index cost on the write path? |
+| Locks: row, advisory, `SKIP LOCKED`, deadlocks | SPEC-009 T002–T003 | SPEC-009 | SPEC-012 T003 (outbox relay) | What does `SKIP LOCKED` deliberately show inconsistently? |
+| Connection pools and timeouts | SPEC-008 T006 | SPEC-008 T006 | SPEC-010 T005 | Why is a bigger pool often slower? |
+| Partitioning and retention | SPEC-017 T005 | SPEC-017 T005 | — | Detach or delete? |
+
+Reading: Alex Petrov, *Database Internals*. *DDIA* ch. 3 and 7. The PostgreSQL manual chapters linked in SPEC-008.
+
+## 7. Distributed systems
+
+| Topic | First problem | Build | Revisit | Question |
+| --- | --- | --- | --- | --- |
+| Shared-state coordination across processes | SPEC-009 T001 | SPEC-009 T002–T003 | — | Which invariant needs database authority? |
+| Heartbeats, failure detection | SPEC-009 T005 | SPEC-009 T005 | SPEC-011 T003 | Is a missed heartbeat proof of death? |
+| Leader election versus leaderless | SPEC-009 T006 | SPEC-009 T006 | SPEC-018 T006 | What happens when the old leader wakes up? |
+| Leases, clocks | SPEC-011 T003 | SPEC-011 T003 | — | Whose clock decides expiry? |
+| Fencing tokens | SPEC-011 T004 (`SIGSTOP`) | SPEC-011 T004 | SPEC-012 T002 | Who checks the token? |
+| Idempotency, lost replies | SPEC-011 T005 | SPEC-011 T005 | SPEC-012 T001 | How long does your guarantee last? |
+| Fault injection, history checking | SPEC-011 T006–T007 | SPEC-011 | SPEC-017 T006 | What does an `info` operation mean? |
+| Partitioning, sharded ownership | SPEC-017 T004 | SPEC-018 T006 | — | What happens to global limits? |
+
+Reading: *DDIA* ch. 5–9. Kleppmann on distributed locking. Gray & Cheriton on leases. The Chubby paper. Jepsen analyses.
+
+## 8. Microservices
+
+| Topic | Task | Question |
+| --- | --- | --- |
+| Service boundaries and data ownership | SPEC-012 T001, ADR 0009 | What data does each service own? |
+| API contracts and versioning | SPEC-010 T004, SPEC-011 T001 | How does an old worker talk to a new server? |
+| Dual writes and the outbox | SPEC-012 T003 | Why is no write order safe? |
+| Idempotent consumers | SPEC-012 T004 | Where does the dedupe record commit? |
+| Timeouts, retries, deadlines, circuit breakers | SPEC-005 T002, SPEC-012 T005 | Which single layer retries? |
+| Sagas and compensation | SPEC-012 T006 | What can a concurrent reader observe mid-saga? |
+| Reconciliation | SPEC-012 T007 | What still needs a human? |
+| Distributed tracing | SPEC-017 T002 | How does context cross an asynchronous hop? |
+
+## 9. Designing Data-Intensive Applications, chapter by chapter
+
+| DDIA chapter | Where you build it |
+| --- | --- |
+| 1 Reliable, scalable, maintainable | SPEC-017 (SLOs, load, capacity) |
+| 2 Data models | SPEC-002, SPEC-008 T003 |
+| 3 Storage and retrieval | SPEC-007, SPEC-008 T002 and T007 |
+| 4 Encoding and evolution | SPEC-008 T003 (definition format), SPEC-011 T001 (API versions) |
+| 5 Replication | SPEC-018 (evaluation), [failure model](architecture/FAILURE_MODEL.md) |
+| 6 Partitioning | SPEC-017 T005, SPEC-018 T006 |
+| 7 Transactions | SPEC-008 T001 and T004, SPEC-009 T003 |
+| 8 Trouble with distributed systems | SPEC-009 T005–T006, SPEC-011 |
+| 9 Consistency and consensus | SPEC-009 T006, SPEC-011 T004 and T007 |
+| 10 Batch processing | SPEC-014, SPEC-015 |
+| 11 Stream processing | SPEC-012 T003–T004, SPEC-016, SPEC-018 |
+| 12 Future of data systems | SPEC-012 T007 (reconciliation), SPEC-017 |

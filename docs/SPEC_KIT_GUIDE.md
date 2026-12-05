@@ -1,9 +1,18 @@
 # Dùng GitHub Spec Kit trong FlowEngine
 
-FlowEngine dùng Spec Kit **1.4.7** với Codex skills. Mở
+FlowEngine dùng Spec Kit **1.4.7** với Codex và Claude Code skills. Mở
 [START_HERE.md](../START_HERE.md) để chọn bài tập và
 [danh mục task](MASTER_TASK_INDEX.md) để tra điều kiện tiên quyết. Các đặc tả
 đã được chuẩn bị đến bước phân tích. Bạn tự thiết kế, viết mã và test.
+
+## Thay đổi lộ trình ngày 2026-12-05
+
+Lộ trình được tái cấu trúc thành 18 đặc tả. Các thư mục từ 003 trở đi đã được
+đánh số lại và có bốn đặc tả mới: 003 (phòng thí nghiệm JVM), 007 (nhật ký
+ghi trước), 010 (Spring Boot) và 012 (hiệu ứng bên ngoài, outbox). Xem
+[đánh giá chương trình học](CURRICULUM_REVIEW.md). Mỗi task giờ theo
+[vòng lặp kỹ thuật](learning/ENGINEERING_LOOP.md): tái hiện lỗi → hiểu cơ chế →
+thiết kế → xây dựng → chứng minh bằng test → đánh giá đánh đổi.
 
 ## Thiết lập sau khi clone
 
@@ -16,6 +25,22 @@ Chỉ cài CLI nếu bạn cần dùng các lệnh quản lý Spec Kit. Với `u
 uv tool install specify-cli --from 'git+https://github.com/github/spec-kit.git@v1.4.7'
 specify version
 ```
+
+### Tích hợp Claude Code và Codex
+
+Repo đã cài đồng thời hai integration bằng Spec Kit 1.4.7. Codex là mặc định
+và dùng skills trong `.agents/skills/`; Claude Code có bộ skills riêng trong
+`.claude/skills/`. `CLAUDE.md` import `AGENTS.md` để phiên bản Claude Code cũ
+hơn 2.1.277 cũng đọc được luật dự án. Xem trạng thái bằng:
+
+```sh
+specify integration status
+```
+
+Các file integration mới được nạp khi agent mở project/phiên làm việc. Không
+cần restart máy; nếu agent đang chạy mà chưa thấy skill mới, mở phiên sau sẽ
+nhận cấu hình. Với FlowEngine, luôn theo `AGENTS.md`: chỉ phân tích đến
+`$speckit-analyze`, không chạy `$speckit-implement`.
 
 Chọn đặc tả đang làm theo [đồ thị phụ thuộc](SPEC_DEPENDENCIES.md).
 Ví dụ sau lưu lựa chọn cho checkout hiện tại để cả Codex Desktop và CLI

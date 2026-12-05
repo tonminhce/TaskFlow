@@ -1,6 +1,6 @@
 # ADR 0005 — PostgreSQL-first persistence and coordination
 
-**Status** Accepted direction for SPEC-006 through SPEC-008 · **Date** 2026-12-03
+**Status** Accepted direction for SPEC-008 through SPEC-011 · **Date** 2026-12-03
 
 ## Context
 
@@ -28,7 +28,7 @@ A PostgreSQL-backed work queue keeps the first design within one durable store.
 
 Use PostgreSQL as the initial durable state store and distributed work queue.
 Evaluate its transaction and locking behavior against the exact invariants in
-SPEC-006 and SPEC-007.
+SPEC-008 and SPEC-009.
 
 ## Rationale
 

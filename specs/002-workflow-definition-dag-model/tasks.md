@@ -2,104 +2,149 @@
 
 **Feature** `SPEC-002`
 
-**Input** [Requirements](spec.md), [plan](plan.md), [research](research.md), and [quickstart](quickstart.md). Task IDs are feature-local. Choose production and test filenames as part of the exercise.
+**Input** [Requirements](spec.md), [plan](plan.md), [research](research.md),
+[data model](data-model.md), [quickstart](quickstart.md). Task IDs are
+feature-local. Choose production and test filenames as part of the exercise.
+Each task follows the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
 
-## Phase 1 — Setup and foundations
+Production code goes in `flow-domain/src/main/java/io/flowengine/domain/` and
+tests in `flow-domain/src/test/java/io/flowengine/domain/`.
 
-Verify Java 25 and confirm the plan's prerequisites against the actual preceding implementation. Read the associated requirements before designing a concrete API.
+## Phase 1 — Setup
+
+Verify Java 25 with the [quickstart](quickstart.md). Re-read SPEC-001 T011 on
+safe publication: an immutable snapshot is also how you will share definitions
+across scheduler threads.
 
 ## Phase 2 — User Story 1 (P1)
 
-Freeze two versions from equivalent authored content, then mutate caller-owned inputs while inspecting both snapshots.
+### T001 — Define identity and freeze a definition
 
-### T001 — Define identity and freeze a minimal definition
-
-- [ ] T001 [US1] Define identity and freeze a minimal definition (`flow-domain/src/main/java/io/flowengine/domain/`).
-  - **Dependencies** Java 25 bootstrap. SPEC-001 is a learning-order prerequisite only.
-  - **Context and reason** Two report versions share names but need distinct stable identities when passed to a caller.
-  - **Learning objectives** Model logical identity, value comparison, nested immutability and version boundaries.
-  - **Constraints and invariants** FR-001, FR-002, INV-001. Observe the definitions in [data-model.md](data-model.md).
-  - **Expected behavior and acceptance** Freeze a nonempty definition with one or more tasks. Revisions leave accepted snapshots intact, and invalid identifiers produce attributable errors.
-  - **Required test and failure scenarios** Inspect a prior snapshot after revising the draft, changing nested caller-owned values, and retrieving views. Compare equal content under different identities and distinct content under different versions.
-  - **Design questions** Which operations compare logical identity and which compare structure? Which nested values can escape the snapshot? Would records, sealed interfaces or pattern matching solve a concrete representation or handling problem?
-  - **Primary reading** [JLS records](https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10) and [Map](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html).
-  - **Review focus** Check observable immutability rather than a read-only outer collection. Check explicit normalization and version semantics.
-  - **Definition of Done** Explain identity and copying decisions, show the human tests, and obtain review.
+- [ ] T001 [US1] Model workflow, version and task identity and freeze an immutable definition.
+  - **Dependencies** Java 25 bootstrap. SPEC-001 precedes this in learning order.
+  - **Reproduce** Build a definition from a caller's mutable list or map, freeze
+    it, mutate the caller's collection, and observe the change. Repeat with a
+    record whose component is a `List`, and with a getter that returns an internal collection.
+  - **Understand** Explain the difference between an unmodifiable *view* and an
+    immutable *copy*. Explain why `final` fields give safe publication (JLS §17.5)
+    only if the referenced objects are never mutated.
+  - **Design** Decide which types have logical identity (workflow, version) and
+    which are values (configuration). Decide what `equals` means for each, and
+    whether two versions with identical content are equal. Write it down before coding.
+  - **Build** Freeze a nonempty definition and expose identities, tasks,
+    configuration and dependencies (FR-001, FR-002, INV-001).
+  - **Prove** Mutate every caller-owned input and every returned view after
+    freezing. Compare equal content under different identities, and different content under one identity.
+  - **Evaluate** Count the copies you make per freeze, and note the cost for a
+    100,000-task graph. SPEC-003 measures it.
+  - **Read** *Effective Java* items on minimizing mutability, defensive copies
+    and `equals`/`hashCode`. [JLS §8.10 records](https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10),
+    [JLS §17.5 final fields](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5).
+  - **Done when** Identity and copying decisions are documented, the tests pass, and review is requested.
 
 ## Phase 3 — User Story 2 (P2)
 
-Build independent graphs containing disconnected components, a diamond, self and multi-node cycles, and dangling edges.
+### T002 — Report every structural error deterministically
 
-### T002 — Reject invalid declarations and edges
-
-- [ ] T002 [US2] Reject invalid declarations and edges (`flow-domain/src/main/java/io/flowengine/domain/`).
+- [ ] T002 [US2] Reject malformed declarations with complete, ordered diagnostics.
   - **Dependencies** T001.
-  - **Context and reason** A draft with schema mistakes should be rejected for the actual graph error before it is submitted as an executable definition.
-  - **Learning objectives** Define validation boundaries, collect useful diagnostics, and distinguish repeated declarations from distinct entities.
-  - **Constraints and invariants** FR-001, FR-003, INV-002. Observe Task Definition and Task Dependency identity rules in [data-model.md](data-model.md).
-  - **Expected behavior and acceptance** Expose deterministic diagnostics and no accepted graph for malformed task or dependency declarations.
-  - **Required test and failure scenarios** Try an empty graph, duplicate task ID, edge to a missing node, repeated directed edge, and self-edge. Show that valid disconnected pieces still survive inspection.
-  - **Design questions** Is partial creation observable? Where is the error boundary between a draft, an import, and a published version?
-  - **Primary reading** [Java Collections](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html).
-  - **Review focus** Review failures for attribution, declaration-order variability and loopholes that admit invalid references.
-  - **Definition of Done** Report malformed data outcomes for all fixtures and obtain review.
+  - **Reproduce** Write a fail-fast validator that throws on the first problem.
+    Feed it a draft with three independent errors and count how many fix-and-retry
+    cycles a user needs. Then iterate a `HashMap` to report errors and rename one
+    task to change the order.
+  - **Understand** Explain why hash iteration order is unspecified, and why
+    nondeterministic diagnostics make tests and reviews unreliable.
+  - **Design** Choose the diagnostic model (identifiers, kind, ordering) and the
+    boundary between a mutable draft and an accepted version. Decide whether partial results are ever observable.
+  - **Build** Reject an empty graph, a duplicate task ID, a missing endpoint, a
+    duplicate edge and a self-edge, reporting all problems (FR-003, INV-002).
+  - **Prove** One fixture per error, one with several errors, and declaration
+    permutations that must yield identical diagnostics.
+  - **Evaluate** Compare exception-per-error, a result object and an error
+    collector for ergonomics and testability.
+  - **Read** [Collections Framework](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/doc-files/coll-overview.html), *Effective Java* on exceptions.
+  - **Done when** Diagnostics are complete and stable under permutation, and review is requested.
 
-### T003 — Validate acyclicity and inspect stable topology
+### T003 — Detect cycles and produce a stable topological order
 
-- [ ] T003 [US2] Validate acyclicity and inspect stable topology (`flow-domain/src/main/java/io/flowengine/domain/`).
+- [ ] T003 [US2] Validate acyclicity and expose a deterministic topological view.
   - **Dependencies** T002.
-  - **Context and reason** The scheduler needs an accepted graph with meaningful direct relationships. A reviewer needs reproducible order for comparisons and diagnostics.
-  - **Learning objectives** Compare graph representations, cycle detection strategies, partial ordering, deterministic presentation and time/space complexity.
-  - **Constraints and invariants** FR-003, FR-004, NFR-001, INV-002 and INV-003.
-  - **Expected behavior and acceptance** Reject every cycle; list each valid task exactly once with every prerequisite earlier than its dependent. Equivalent declarations follow the stated ordering policy.
-  - **Required test and failure scenarios** Use diamond, deep chain, wide fan-out, disconnected root, cycle in a disconnected component, and declaration permutations. Compare storage and traversal assumptions before measuring.
-  - **Design questions** How are two valid orders resolved? Can a deep DAG exhaust a stack? Which query shape dominates later scheduler use?
-  - **Primary reading** [NASA's account of using Kahn's technique](https://ntrs.nasa.gov/api/citations/19660001272/downloads/19660001272.pdf#page=80) and [MIT depth-first search and topological sort lecture](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-14-depth-first-search-dfs-topological-sort/). Read the problem and discussion before selecting a representation.
-  - **Review focus** Inspect graph diagnostics and ordering claims, with small counterexamples and recorded dimensions for larger cases.
-  - **Definition of Done** Show structural test evidence and compare representation costs. Obtain review.
+  - **Reproduce** Implement cycle detection with recursive DFS. Run it on a
+    100,000-task chain and capture the `StackOverflowError`. Try `-Xss` and explain
+    why raising it is not a fix.
+  - **Understand** Compare Kahn's algorithm with iterative DFS: which reports
+    *where* the cycle is, which gives a natural tie-break, and what each costs in memory.
+  - **Design** Choose a tie-break that makes the order reproducible (for example
+    lexical by task ID among ready nodes) and the cycle diagnostic content.
+  - **Build** Reject every cycle with the cycle path. List each task once with
+    prerequisites first (FR-003, FR-004, INV-002, INV-003).
+  - **Prove** Diamond, deep chain, wide fan-out, disconnected root, a cycle
+    hidden in a disconnected component, and permutations.
+  - **Evaluate** Record time and memory for deep, wide and sparse fixtures.
+  - **Read** [MIT 6.006 lecture 14](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-14-depth-first-search-dfs-topological-sort/),
+    Kahn (1962) via the [NASA report](https://ntrs.nasa.gov/api/citations/19660001272/downloads/19660001272.pdf#page=80).
+  - **Done when** Structural evidence and measurements are recorded, and review is requested.
 
 ## Phase 4 — User Story 3 (P3)
 
-Round-trip a validated small graph and compare the semantic identity, configuration, and dependency content.
+### T004 — Design the scheduler's read model
 
-### T004 — Design typed authoring and validation boundaries
-
-- [ ] T004 [US3] Design typed authoring and validation boundaries (`flow-domain/src/main/java/io/flowengine/domain/`).
+- [ ] T004 [US3] Answer upstream, downstream, roots, leaves and descendants efficiently.
   - **Dependencies** T003.
-  - **Context and reason** A reconciliation task cannot consume an incompatible upstream result simply because both tasks can be connected structurally.
-  - **Learning objectives** Practice generics, composition, Builder trade-offs, and validation at the erasure boundary.
-  - **Constraints and invariants** FR-005, NFR-002, INV-001. Preserve Task Dependency membership in [data-model.md](data-model.md).
-  - **Expected behavior and acceptance** Define the supported typed wiring subset and surface incompatible pairs before producing the accepted definition. Keep the declaration and execution surfaces separate.
-  - **Required test and failure scenarios** Compare compatible wires, an incompatible scalar/collection wire, missing declared output, and a bad manifest descriptor. Identify which checks occur at authoring rather than compile time assumptions.
-  - **Design questions** What can the compiler enforce? When is a descriptor needed? What information would make a reflective typing abstraction unnecessary?
-  - **Primary reading** [JLS type variables and erasure](https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6).
-  - **Review focus** Verify no unchecked cast masquerades as a verified authored contract. Compare simple construction with a fluent draft.
-  - **Definition of Done** Present the supported/unsupported wiring boundary and human test evidence.
+  - **Reproduce** Answer "direct downstreams of X" by scanning the edge list. On
+    a 100,000-task fan-out, call it for every task as a scheduler would and observe quadratic time.
+  - **Understand** Explain adjacency lists, edge lists and index-based compact
+    representations (task IDs mapped to `int` indices, neighbours in arrays).
+    Explain what each does for memory, cache locality and query cost.
+  - **Design** Decide which indexes the frozen snapshot precomputes and which are
+    computed on demand. Keep the public model independent of the internal representation.
+  - **Build** The queries in FR-005, with no recursion proportional to depth.
+  - **Prove** Generate random DAGs and compare every query with a brute-force oracle (INV-004).
+  - **Evaluate** Record memory per task for two representations. SPEC-003 T001
+    revisits this with JOL.
+  - **Read** *Algorithms* (Sedgewick & Wayne) on digraphs. Airflow's
+    [`DAG` task relationship methods](https://github.com/apache/airflow/blob/619a787ac81e8b7c8a9102fc78e3f0b00625d04e/airflow-core/src/airflow/serialization/definitions/dag.py) for comparison.
+  - **Done when** Oracle agreement, complexity notes and measurements are recorded, and review is requested.
 
-### T005 — Round-trip versioned declarative snapshots
+## Phase 5 — User Story 4 (P4)
 
-- [ ] T005 [US3] Round-trip versioned declarative snapshots (`flow-domain/src/main/java/io/flowengine/domain/`).
-  - **Dependencies** T004.
-  - **Context and reason** A later run needs to consume a definition captured earlier. Incompatible format revisions and malformed imports should fail predictably.
-  - **Learning objectives** Separate semantic version identity, data compatibility, and manifest validation.
-  - **Constraints and invariants** FR-006, NFR-002, INV-004. Observe the Manifest revision boundary in [data-model.md](data-model.md).
-  - **Expected behavior and acceptance** A supported round-trip preserves identity, configuration, graph and typed declarations. Unsupported revisions and malformed data never produce a partly validated definition.
-  - **Required test and failure scenarios** Round-trip from the report and a disconnected graph. Try invalid graph data disguised as a manifest, unknown format revision, and a necessarily unsupported type descriptor.
-  - **Design questions** Which information is canonical in exchange form? How can later optional metadata evolve without silently reinterpreting old snapshots?
-  - **Primary reading** [JLS type erasure](https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6) and [Airflow research](../../docs/research/AIRFLOW_ARCHITECTURE.md).
-  - **Review focus** Check round-trip equivalence rather than serialized bytes, explicit failure policy, and absence of execution effects during import.
-  - **Definition of Done** Provide examples and validation results, run targeted and reactor checks, and obtain review.
+### T005 — Model task kinds and confront the expression problem
+
+- [ ] T005 [US4] Represent task kinds with kind-specific validation and evaluate dispatch techniques.
+  - **Dependencies** T002.
+  - **Reproduce** Implement kind-specific validation with `instanceof` chains or
+    string type tags. Add a new kind and list every place you had to change, and
+    which of them the compiler pointed out.
+  - **Understand** Explain the expression problem: object-oriented polymorphism
+    makes new kinds easy and new operations hard, while sealed types with
+    exhaustive `switch` (JEP 441) or a Visitor do the reverse.
+  - **Design** Choose between a sealed hierarchy with pattern matching,
+    polymorphic methods on each kind, and a Visitor. Expect more operations later
+    (validation, serialization in SPEC-008, execution in SPEC-006). Record why.
+  - **Build** Kind-specific configuration and validation (FR-006).
+  - **Prove** Invalid configuration for each kind. Add a throwaway kind on a branch
+    and show the compiler errors or the failing test that guards exhaustiveness.
+  - **Evaluate** Note which future operations will be easy or hard with your choice.
+  - **Read** [JEP 409 sealed classes](https://openjdk.org/jeps/409), [JEP 441 pattern matching for switch](https://openjdk.org/jeps/441),
+    *Design Patterns* on Visitor.
+  - **Done when** The dispatch choice is justified with the add-a-kind experiment, and review is requested.
 
 ## Dependencies & Execution Order
 
-Follow the explicitly listed task prerequisites. Runtime tests depend on the relevant ownership, policy and lifetime contracts. Keep each review scoped to a task and its observed evidence.
+```text
+T001 → T002 → T003 → T004
+          └──→ T005
+```
 
 | Success criterion | Task evidence |
 | --- | --- |
-| SC-001 | T001–T003 freeze the report graph and document attributable diagnostics for malformed declarations and cycles. |
-| SC-002 | T001 and T003 prove prior-version preservation and deterministic topology across declaration permutations. |
-| SC-003 | T004 and T005 demonstrate typed compatibility, a semantic manifest round-trip, and malformed and unsupported inputs. |
+| SC-001 | T002, T003 |
+| SC-002 | T001, T003 |
+| SC-003 | T003, T004 |
+| SC-004 | T005 |
 
 ## Implementation Strategy
 
-Deliver the first user story as a narrow local slice, then expand to later stories. Build only the selected task. The maintainer writes the code and tests, requests review, and approves completed task status.
+Deliver US1 as a narrow slice, then validation, then the read model. T005 can run
+after T002 if you want a change of pace. The maintainer writes the code and
+tests, requests review, and approves task status.

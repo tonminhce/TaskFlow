@@ -8,9 +8,20 @@ before choosing process and storage boundaries.
 | --- | --- | --- |
 | `flow-concurrency` | Standalone learning primitives for bounded work and worker lifecycle. | JDK only. |
 | `flow-domain` | Workflow definitions, graph validation, and domain rules when SPEC-002 is active. | JDK only. |
-| `flow-core` | Dependency readiness, local execution orchestration, and lifecycle policy when SPEC-003 and SPEC-004 are active. | Core may depend on domain. Executor reuse is a decision for the active execution specification. |
+| `flow-core` | Dependency readiness, local execution orchestration, and lifecycle policy when SPEC-004 and SPEC-005 are active. | Core may depend on domain. Executor reuse is a decision for the active execution specification. |
 | `flow-app` | Java entry point and future assembly of the runtime as features are activated. | Depends on concurrency, domain, and core. |
 | Future adapters | Expose execution or storage through boundaries demanded by approved features. | Adapters point toward core and domain. |
+
+### Planned modules (created at activation of the named feature)
+
+| Module | Feature | Role | Allowed dependencies |
+| --- | --- | --- | --- |
+| `flow-bench` | SPEC-003 | JMH benchmarks and JOL measurements | Any project module. Nothing depends on it. |
+| `flow-journal` | SPEC-007 | Write-ahead journal laboratory (ADR 0007) | JDK, domain and core event types |
+| `flow-persistence` | SPEC-008 | JDBC adapter, SQL, migrations, definition codec | Domain, core, JDBC, HikariCP, Flyway. No Spring. |
+| `flow-server` | SPEC-010 | Spring Boot control plane: operator API, scheduler host, execution API (SPEC-011) | Core, persistence, Spring Boot |
+| `flow-worker` | SPEC-011 | Worker process with the SPEC-006 supervisor | Core execution port, HTTP client. Spring optional. |
+| `ledger-service` | SPEC-012 | Downstream service with its own database (ADR 0009) | Spring Boot, its own persistence. No FlowEngine modules. |
 
 ```mermaid
 flowchart LR
@@ -19,12 +30,12 @@ flowchart LR
     App --> Concurrency["flow-concurrency"]
     Adapters["Future adapters"] --> Core["flow-core"]
     Core --> Domain["flow-domain"]
-    Core -. "reuse evaluated in SPEC-003" .-> Concurrency["flow-concurrency"]
+    Core -. "reuse evaluated in SPEC-004" .-> Concurrency["flow-concurrency"]
 ```
 
 The app-to-library dependencies are declared in Maven. The core-to-domain and
 adapter dependencies are planned. The dotted arrow marks a reuse decision
-for SPEC-003.
+for SPEC-004.
 
 Airflow separates workflow preparation from scheduling and execution. It also
 uses its metadata database for coordination among schedulers. FlowEngine will

@@ -1,196 +1,262 @@
 # FlowEngine master task index
 
-**90 unchecked tasks** across 14 specifications, including 7 optional exercises.
+Generated from the `tasks.md` files on 2026-12-05 after the [curriculum review](CURRICULUM_REVIEW.md).
+Open a task for its Reproduce → Understand → Design → Build → Prove → Evaluate steps
+([engineering loop](learning/ENGINEERING_LOOP.md)). Prerequisites are the incoming edges
+of each feature's task graph. Unqualified task IDs refer to the same feature. Feature
+handoffs are in the [dependency graph](SPEC_DEPENDENCIES.md).
 
-Open the linked task for context, expected behavior, constraints, invariant,
-human-authored tests and review evidence. Prerequisites are the incoming
-edges of each local task graph. Unqualified task IDs refer to the same feature.
-Feature handoffs are in the [dependency graph](SPEC_DEPENDENCIES.md).
+**127 tasks** across 18 specifications: 1 complete, 8 optional.
 
 ## SPEC-001 — Java Concurrency Primitives
 
-[Specification](../specs/001-java-concurrency-primitives/spec.md) · [Plan](../specs/001-java-concurrency-primitives/plan.md) · [Quickstart](../specs/001-java-concurrency-primitives/quickstart.md)
+[Specification](../specs/001-java-concurrency-primitives/spec.md) · [Plan](../specs/001-java-concurrency-primitives/plan.md) · [Tasks](../specs/001-java-concurrency-primitives/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Establish the bounded FIFO contract](../specs/001-java-concurrency-primitives/tasks.md#t001--establish-the-bounded-fifo-contract) | Bootstrap. | Choose the minimal typed queue API and establish item accounting and capacity boundaries. |
-| [T002 — Coordinate producers and consumers](../specs/001-java-concurrency-primitives/tasks.md#t002--coordinate-producers-and-consumers) | T001. | Coordinate producers and consumers with state-dependent blocking and atomic transfers. |
-| [T003 — Preserve queue interruption and visibility](../specs/001-java-concurrency-primitives/tasks.md#t003--preserve-queue-interruption-and-visibility) | T002. | Identify the happens-before edge and handle an interrupt that races with a transfer. |
-| [T004 — Establish worker ownership and reuse](../specs/001-java-concurrency-primitives/tasks.md#t004--establish-worker-ownership-and-reuse) | T003. | Define how work belongs to the pool and when its resource lifetimes begin and end. |
-| [T005 — Enforce bounded admission](../specs/001-java-concurrency-primitives/tasks.md#t005--enforce-bounded-admission) | T004. | Make caller-visible backpressure predictable under load. |
-| [T006 — Publish results and task failures](../specs/001-java-concurrency-primitives/tasks.md#t006--publish-results-and-task-failures) | T005. | Design ownership and publication of a result across threads. |
-| [T007 — Cancel work before execution](../specs/001-java-concurrency-primitives/tasks.md#t007--cancel-work-before-execution) | T006. | Reconcile pending task ownership, result outcomes, and backlog capacity. |
-| [T008 — Contain running cancellation and interrupts](../specs/001-java-concurrency-primitives/tasks.md#t008--contain-running-cancellation-and-interrupts) | T007. | Separate task result lifetime from execution lifetime and reason about interrupt ownership. |
-| [T009 — Finish graceful closure and bounded termination observation](../specs/001-java-concurrency-primitives/tasks.md#t009--finish-graceful-closure-and-bounded-termination-observation) | T008. | Make admission closure, drain, and stable termination observable under races. |
-| [T010 — Review integrated safety and progress evidence](../specs/001-java-concurrency-primitives/tasks.md#t010--review-integrated-safety-and-progress-evidence) | T003, T006, T008, T009. | Validate the feature across boundaries and communicate which concurrency claims are established by reasoning and which are exercised by tests. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Establish the bounded FIFO contract](../specs/001-java-concurrency-primitives/tasks.md#t001--establish-the-bounded-fifo-contract) | done | Bootstrap. | Choose the minimal typed queue API and establish item accounting and capacity boundaries. |
+| [T002 — Coordinate producers and consumers](../specs/001-java-concurrency-primitives/tasks.md#t002--coordinate-producers-and-consumers) | open | T001. | Coordinate producers and consumers with state-dependent blocking and atomic transfers. |
+| [T003 — Preserve queue interruption and visibility](../specs/001-java-concurrency-primitives/tasks.md#t003--preserve-queue-interruption-and-visibility) | open | T002. | Identify the happens-before edge and handle an interrupt that races with a transfer. |
+| [T004 — Establish worker ownership and reuse](../specs/001-java-concurrency-primitives/tasks.md#t004--establish-worker-ownership-and-reuse) | open | T003. | Define how work belongs to the pool and when its resource lifetimes begin and end. |
+| [T005 — Enforce bounded admission](../specs/001-java-concurrency-primitives/tasks.md#t005--enforce-bounded-admission) | open | T004. | Make caller-visible backpressure predictable under load. |
+| [T006 — Publish results and task failures](../specs/001-java-concurrency-primitives/tasks.md#t006--publish-results-and-task-failures) | open | T005. | Design ownership and publication of a result across threads. |
+| [T007 — Cancel work before execution](../specs/001-java-concurrency-primitives/tasks.md#t007--cancel-work-before-execution) | open | T006. | Reconcile pending task ownership, result outcomes, and backlog capacity. |
+| [T008 — Contain running cancellation and interrupts](../specs/001-java-concurrency-primitives/tasks.md#t008--contain-running-cancellation-and-interrupts) | open | T007. | Separate task result lifetime from execution lifetime and reason about interrupt ownership. |
+| [T009 — Finish graceful closure and bounded termination observation](../specs/001-java-concurrency-primitives/tasks.md#t009--finish-graceful-closure-and-bounded-termination-observation) | open | T008. | Make admission closure, drain, and stable termination observable under races. |
+| [T010 — Review integrated safety and progress evidence](../specs/001-java-concurrency-primitives/tasks.md#t010--review-integrated-safety-and-progress-evidence) | open | T003, T006, T008, T009, and labs T011–T014. | Validate the feature across boundaries and communicate which concurrency claims are established by reasoning and which are exercised by tests. |
+| [T011 — Lab: reproduce races and visibility failures](../specs/001-java-concurrency-primitives/tasks.md#t011--lab-reproduce-races-and-visibility-failures) | open | T002. Do it before T003. | Explain (a) as a non-atomic read-modify-write and (b) as a legal compiler transformation (loop-invariant hoisting) under JLS §17.4. |
+| [T012 — Lab: first JCStress experiment](../specs/001-java-concurrency-primitives/tasks.md#t012--lab-first-jcstress-experiment) | open | T003. | Explain JCStress outcome classes (ACCEPTABLE, FORBIDDEN, ACCEPTABLE_INTERESTING) and why a FORBIDDEN outcome that never appears is still not a proof. |
+| [T013 — Lab: deadlock and liveness diagnosis](../specs/001-java-concurrency-primitives/tasks.md#t013--lab-deadlock-and-liveness-diagnosis) | open | T006. Do it before T007. | Capture `jcmd <pid> Thread.print` and a JFR recording for (a) and (b). |
+| [T014 — Read the JDK: compare with `ArrayBlockingQueue` and `ThreadPoolExecutor`](../specs/001-java-concurrency-primitives/tasks.md#t014--read-the-jdk-compare-with-arrayblockingqueue-and-threadpoolexecutor) | open | T009. | In `ThreadPoolExecutor`, explain how `ctl` packs run state and worker count into one `AtomicInteger`, why `Worker` extends `AbstractQueuedSynchronizer`, and wha |
+| [T015 — Optional lab: lock-free stack and the ABA problem](../specs/001-java-concurrency-primitives/tasks.md#t015--optional-lab-lock-free-stack-and-the-aba-problem) (optional) | open | T012. | Explain why garbage collection normally prevents ABA in Java and what `AtomicStampedReference` adds. |
 
 ## SPEC-002 — Workflow Definition and DAG Model
 
-[Specification](../specs/002-workflow-definition-dag-model/spec.md) · [Plan](../specs/002-workflow-definition-dag-model/plan.md) · [Quickstart](../specs/002-workflow-definition-dag-model/quickstart.md)
+[Specification](../specs/002-workflow-definition-dag-model/spec.md) · [Plan](../specs/002-workflow-definition-dag-model/plan.md) · [Tasks](../specs/002-workflow-definition-dag-model/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Define identity and freeze a minimal definition](../specs/002-workflow-definition-dag-model/tasks.md#t001--define-identity-and-freeze-a-minimal-definition) | Java 25 bootstrap. SPEC-001 is a learning-order prerequisite only. | Model logical identity, value comparison, nested immutability and version boundaries. |
-| [T002 — Reject invalid declarations and edges](../specs/002-workflow-definition-dag-model/tasks.md#t002--reject-invalid-declarations-and-edges) | T001. | Define validation boundaries, collect useful diagnostics, and distinguish repeated declarations from distinct entities. |
-| [T003 — Validate acyclicity and inspect stable topology](../specs/002-workflow-definition-dag-model/tasks.md#t003--validate-acyclicity-and-inspect-stable-topology) | T002. | Compare graph representations, cycle detection strategies, partial ordering, deterministic presentation and time/space complexity. |
-| [T004 — Design typed authoring and validation boundaries](../specs/002-workflow-definition-dag-model/tasks.md#t004--design-typed-authoring-and-validation-boundaries) | T003. | Practice generics, composition, Builder trade-offs, and validation at the erasure boundary. |
-| [T005 — Round-trip versioned declarative snapshots](../specs/002-workflow-definition-dag-model/tasks.md#t005--round-trip-versioned-declarative-snapshots) | T004. | Separate semantic version identity, data compatibility, and manifest validation. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Define identity and freeze a definition](../specs/002-workflow-definition-dag-model/tasks.md#t001--define-identity-and-freeze-a-definition) | open | Java 25 bootstrap. SPEC-001 precedes this in learning order. | Explain the difference between an unmodifiable *view* and an immutable *copy*. |
+| [T002 — Report every structural error deterministically](../specs/002-workflow-definition-dag-model/tasks.md#t002--report-every-structural-error-deterministically) | open | T001. | Explain why hash iteration order is unspecified, and why nondeterministic diagnostics make tests and reviews unreliable. |
+| [T003 — Detect cycles and produce a stable topological order](../specs/002-workflow-definition-dag-model/tasks.md#t003--detect-cycles-and-produce-a-stable-topological-order) | open | T002. | Compare Kahn's algorithm with iterative DFS: which reports *where* the cycle is, which gives a natural tie-break, and what each costs in memory. |
+| [T004 — Design the scheduler's read model](../specs/002-workflow-definition-dag-model/tasks.md#t004--design-the-schedulers-read-model) | open | T003. | Explain adjacency lists, edge lists and index-based compact representations (task IDs mapped to `int` indices, neighbours in arrays). |
+| [T005 — Model task kinds and confront the expression problem](../specs/002-workflow-definition-dag-model/tasks.md#t005--model-task-kinds-and-confront-the-expression-problem) | open | T002. | Explain the expression problem: object-oriented polymorphism makes new kinds easy and new operations hard, while sealed types with exhaustive `switch` (JEP 441) |
 
-## SPEC-003 — Local Workflow Execution Engine
+## SPEC-003 — JVM Runtime Laboratory
 
-[Specification](../specs/003-local-workflow-execution/spec.md) · [Plan](../specs/003-local-workflow-execution/plan.md) · [Quickstart](../specs/003-local-workflow-execution/quickstart.md)
+[Specification](../specs/003-jvm-runtime-laboratory/spec.md) · [Plan](../specs/003-jvm-runtime-laboratory/plan.md) · [Tasks](../specs/003-jvm-runtime-laboratory/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Create isolated runs pinned to accepted versions](../specs/003-local-workflow-execution/tasks.md#t001--create-isolated-runs-pinned-to-accepted-versions) | SPEC-001, SPEC-002. | Model local run identity, Task Instance ownership, state views and version pinning. |
-| [T002 — Evaluate dependency readiness and impossible prerequisites](../specs/003-local-workflow-execution/tasks.md#t002--evaluate-dependency-readiness-and-impossible-prerequisites) | T001. | Evaluate three-way eligibility, compare scanning versus completion-driven evaluation, and reason about dependent progress. |
-| [T003 — Establish bounded dispatch and explicit refusal](../specs/003-local-workflow-execution/tasks.md#t003--establish-bounded-dispatch-and-explicit-refusal) | T002. | Model backpressure across coordination and execution, and explicit ownership transfer. |
-| [T004 — Account for fast and duplicate outcome observations](../specs/003-local-workflow-execution/tasks.md#t004--account-for-fast-and-duplicate-outcome-observations) | T003. | Reason about publication, ownership, duplicate evidence and causal ordering. |
-| [T005 — Publish bounded diagnostics and explicit run outcomes](../specs/003-local-workflow-execution/tasks.md#t005--publish-bounded-diagnostics-and-explicit-run-outcomes) | T004. | Practice outcome aggregation, bounded observability, and separating observer from authority. |
-| [T006 — Close and drain the local runtime](../specs/003-local-workflow-execution/tasks.md#t006--close-and-drain-the-local-runtime) | T005. | Reason about graceful closure, finite observer waits, actual termination and limits of in-memory recovery. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Predict and measure object footprint](../specs/003-jvm-runtime-laboratory/tasks.md#t001--predict-and-measure-object-footprint) | open | SPEC-002 T004. | Draw the layout of one task: object header (mark word and class pointer), fields, padding, references, the `String` and its `byte[]`, collection entries, and bo |
+| [T002 — Write benchmarks that survive the JIT](../specs/003-jvm-runtime-laboratory/tasks.md#t002--write-benchmarks-that-survive-the-jit) | open | T001, SPEC-001 T011. | Explain dead-code elimination, constant folding, on-stack replacement, profile pollution across benchmarks in one JVM (why forks matter), and what `Blackhole` a |
+| [T003 — Observe tiered compilation, inlining and megamorphic dispatch](../specs/003-jvm-runtime-laboratory/tasks.md#t003--observe-tiered-compilation-inlining-and-megamorphic-dispatch) | open | T002, SPEC-002 T005. | Explain interpreter, C1 and C2 tiers, inline caches (monomorphic, bimorphic, megamorphic), why inlining enables other optimizations, and how escape analysis can |
+| [T004 — Compare garbage collectors on your own workload](../specs/003-jvm-runtime-laboratory/tasks.md#t004--compare-garbage-collectors-on-your-own-workload) | open | T001. | Explain generational collection, G1 regions and humongous objects, ZGC's concurrent relocation with load barriers, and Shenandoah. |
+| [T005 — Reproduce false sharing and lock contention](../specs/003-jvm-runtime-laboratory/tasks.md#t005--reproduce-false-sharing-and-lock-contention) | open | T002. | Explain cache lines, MESI-style coherence traffic and why independent variables can interfere. |
+| [T006 — Load versioned code and leak a class loader](../specs/003-jvm-runtime-laboratory/tasks.md#t006--load-versioned-code-and-leak-a-class-loader) | open | T001. | Explain parent delegation, class identity (name plus defining loader), why a class loader is unloadable only when every class and instance it defined is unreach |
 
-## SPEC-004 — Task Lifecycle and Failure Handling
+## SPEC-004 — Local Workflow Execution Engine
 
-[Specification](../specs/004-task-lifecycle-failure-handling/spec.md) · [Plan](../specs/004-task-lifecycle-failure-handling/plan.md) · [Quickstart](../specs/004-task-lifecycle-failure-handling/quickstart.md)
+[Specification](../specs/004-local-workflow-execution/spec.md) · [Plan](../specs/004-local-workflow-execution/plan.md) · [Tasks](../specs/004-local-workflow-execution/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Define legal lifecycle and immutable attempt history](../specs/004-task-lifecycle-failure-handling/tasks.md#t001--define-legal-lifecycle-and-immutable-attempt-history) | SPEC-003. | Separate attempt records, Task Instance state, elapsed time information, authority and lifetime. |
-| [T002 — Bound retries and preserve their timing evidence](../specs/004-task-lifecycle-failure-handling/tasks.md#t002--bound-retries-and-preserve-their-timing-evidence) | T001. | Model policy, bounded retry history, an explicit time boundary and recovery assumptions. |
-| [T003 — Decide timeouts against competing completions](../specs/004-task-lifecycle-failure-handling/tasks.md#t003--decide-timeouts-against-competing-completions) | T002. | Distinguish elapsed duration from wall clocks, arbitrate conflicting observations, and reason about delayed events. |
-| [T004 — Cancel at task and run boundaries](../specs/004-task-lifecycle-failure-handling/tasks.md#t004--cancel-at-task-and-run-boundaries) | T003. | Specify cancellation linearization, cooperative interruption, and queued versus running resource lifecycles. |
-| [T005 — Add branching and distinguish terminal trigger outcomes](../specs/004-task-lifecycle-failure-handling/tasks.md#t005--add-branching-and-distinguish-terminal-trigger-outcomes) | T004. | Practice three-way eligibility, declared branch control, policy compatibility and explicit final evidence. |
-| [T006 — Verify run aggregation and trace lifecycle evidence](../specs/004-task-lifecycle-failure-handling/tasks.md#t006--verify-run-aggregation-and-trace-lifecycle-evidence) | T005. | Practice aggregate final-state reasoning and bounded diagnostic design. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Create isolated runs pinned to accepted versions](../specs/004-local-workflow-execution/tasks.md#t001--create-isolated-runs-pinned-to-accepted-versions) | open | SPEC-001, SPEC-002. | Explain the identity dimensions: workflow, version, run, task instance, attempt. |
+| [T002 — Evaluate readiness: level-triggered versus edge-triggered](../specs/004-local-workflow-execution/tasks.md#t002--evaluate-readiness-level-triggered-versus-edge-triggered) | open | T001. | Contrast edge-triggered (react to each event) and level-triggered (recompute from current state) designs. |
+| [T003 — Make the coordinator deterministically testable](../specs/004-local-workflow-execution/tasks.md#t003--make-the-coordinator-deterministically-testable) | open | T002. | Explain how FoundationDB-style simulation works: one thread, a virtual clock, every source of nondeterminism (time, scheduling order, randomness) supplied by th |
+| [T004 — Establish bounded dispatch and explicit refusal](../specs/004-local-workflow-execution/tasks.md#t004--establish-bounded-dispatch-and-explicit-refusal) | open | T003. | Explain why eligibility, admission and executor acceptance are three facts, and where acceptance becomes authoritative. |
+| [T005 — Account for fast and duplicate outcome observations](../specs/004-local-workflow-execution/tasks.md#t005--account-for-fast-and-duplicate-outcome-observations) | open | T004. | Explain the publication and ownership problem, and why a `CompletableFuture` callback may run on the completing thread or the registering thread. |
+| [T006 — Prioritize without starving](../specs/004-local-workflow-execution/tasks.md#t006--prioritize-without-starving) | open | T005. | Explain strict priority, aging, weighted fair queueing and deficit round robin. |
+| [T007 — Publish bounded diagnostics and explicit run outcomes](../specs/004-local-workflow-execution/tasks.md#t007--publish-bounded-diagnostics-and-explicit-run-outcomes) | open | T005. | Explain why observers must not be authorities, and the trade-offs of dropping, sampling or blocking when an observer falls behind. |
+| [T008 — Close and drain the local runtime](../specs/004-local-workflow-execution/tasks.md#t008--close-and-drain-the-local-runtime) | open | T007. | Explain why internal admission must continue for accepted runs while external run admission stops. |
 
-## SPEC-005 — Pluggable Executors and Java 25 Concurrency
+## SPEC-005 — Task Lifecycle and Failure Handling
 
-[Specification](../specs/005-pluggable-executors-java25/spec.md) · [Plan](../specs/005-pluggable-executors-java25/plan.md) · [Quickstart](../specs/005-pluggable-executors-java25/quickstart.md)
+[Specification](../specs/005-task-lifecycle-failure-handling/spec.md) · [Plan](../specs/005-task-lifecycle-failure-handling/plan.md) · [Tasks](../specs/005-task-lifecycle-failure-handling/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Extract the portable execution boundary](../specs/005-pluggable-executors-java25/tasks.md#t001--extract-the-portable-execution-boundary) | SPEC-004. | Use Dependency Inversion, Adapter and interface segregation when behavior actually varies. |
-| [T002 — Adopt standard platform execution with explicit limits](../specs/005-pluggable-executors-java25/tasks.md#t002--adopt-standard-platform-execution-with-explicit-limits) | T001. | Compare standard versus educational execution, bounded queue policy, reusable platform threads and shutdown obligations. |
-| [T003 — Use virtual threads with explicit downstream admission](../specs/005-pluggable-executors-java25/tasks.md#t003--use-virtual-threads-with-explicit-downstream-admission) | T002. | Study virtual threads and carrier behavior, backpressure, explicitly owned quotas, and local saturation evidence. |
-| [T004 — Compare CPU-focused ForkJoin execution](../specs/005-pluggable-executors-java25/tasks.md#t004--compare-cpu-focused-forkjoin-execution) | T002. | Study work stealing, task granularity, locality, oversubscription and owned execution resources. |
-| [T005 — Verify scoped context and shared adapter conformance](../specs/005-pluggable-executors-java25/tasks.md#t005--verify-scoped-context-and-shared-adapter-conformance) | T003, T004. | Practice explicit context and ScopedValue, safe publication, portability and cancellation ownership. |
-| [T006 — Measure workloads under equivalent correctness constraints](../specs/005-pluggable-executors-java25/tasks.md#t006--measure-workloads-under-equivalent-correctness-constraints) | T005. | Practice experiment design, latency quantiles, profile interpretation, and controlled selection under uncertainty. |
-| [T007 — Optional — Explore subprocess supervision](../specs/005-pluggable-executors-java25/tasks.md#t007--optional--explore-subprocess-supervision) | T005. | Study ProcessBuilder, ProcessHandle, IPC streams, exit status and resource ownership. |
-| [T008 — Optional — Explore preview composition and advanced coordination](../specs/005-pluggable-executors-java25/tasks.md#t008--optional--explore-preview-composition-and-advanced-coordination) | T005. | Compare Structured Concurrency to explicit local task lifetimes and explore Phaser, StampedLock or VarHandle semantics in an isolated case. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Make the lifecycle an explicit state machine with immutable history](../specs/005-task-lifecycle-failure-handling/tasks.md#t001--make-the-lifecycle-an-explicit-state-machine-with-immutable-history) | open | SPEC-004. | Explain why a task instance's logical state and each attempt's outcome are different state machines. |
+| [T002 — Retry with exponential backoff, jitter and a budget](../specs/005-task-lifecycle-failure-handling/tasks.md#t002--retry-with-exponential-backoff-jitter-and-a-budget) | open | T001. | Explain why jitter breaks synchronization. |
+| [T003 — Decide timeouts against competing completions](../specs/005-task-lifecycle-failure-handling/tasks.md#t003--decide-timeouts-against-competing-completions) | open | T002. | Explain monotonic versus wall-clock time (`System.nanoTime`, `Clock`, `InstantSource`), and why the deadline starts at body start, not at readiness. |
+| [T004 — Cancel at task and run boundaries](../specs/005-task-lifecycle-failure-handling/tasks.md#t004--cancel-at-task-and-run-boundaries) | open | T003. | Explain the linearization point of cancellation, and why a cooperative interrupt is a request, not an outcome. |
+| [T005 — Add branching and trigger rules](../specs/005-task-lifecycle-failure-handling/tasks.md#t005--add-branching-and-trigger-rules) | open | T004. | Read Airflow's trigger-rule dependency and explain how `all_success`, `all_done`, `one_success`, `one_failed` and `none_failed_min_one_success` treat skipped an |
+| [T006 — Verify run aggregation and the lifecycle trace](../specs/005-task-lifecycle-failure-handling/tasks.md#t006--verify-run-aggregation-and-the-lifecycle-trace) | open | T005. | Explain why the run outcome needs its own rule, separate from trigger rules. |
 
-## SPEC-006 — Persistent Workflow Runtime
+## SPEC-006 — Execution Isolation and Process Supervision
 
-[Specification](../specs/006-persistent-workflow-runtime/spec.md) · [Plan](../specs/006-persistent-workflow-runtime/plan.md) · [Quickstart](../specs/006-persistent-workflow-runtime/quickstart.md)
+[Specification](../specs/006-execution-isolation-supervision/spec.md) · [Plan](../specs/006-execution-isolation-supervision/plan.md) · [Tasks](../specs/006-execution-isolation-supervision/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Reproduce database concurrency anomalies](../specs/006-persistent-workflow-runtime/tasks.md#t001--reproduce-database-concurrency-anomalies) | SPEC-005. | ACID, MVCC, lost updates, non-repeatable reads, write skew and transaction replay. |
-| [T002 — Persist workflow identity and history](../specs/006-persistent-workflow-runtime/tasks.md#t002--persist-workflow-identity-and-history) | T001. | Relational modeling, key design, JDBC mapping and backward compatibility. |
-| [T003 — Make transitions atomic and replayable](../specs/006-persistent-workflow-runtime/tasks.md#t003--make-transitions-atomic-and-replayable) | T002. | Transaction boundaries, optimistic and pessimistic choices, operation identity. |
-| [T004 — Restore schedulable work after process failure](../specs/006-persistent-workflow-runtime/tasks.md#t004--restore-schedulable-work-after-process-failure) | T003. | WAL durability assumptions, reconciliation, external effect uncertainty and the limits of future chains. |
-| [T005 — Bound connection ownership](../specs/006-persistent-workflow-runtime/tasks.md#t005--bound-connection-ownership) | T003. | Connection pooling, transaction timeout scope, rollback and resource recovery. |
-| [T006 — Measure execution history at representative sizes](../specs/006-persistent-workflow-runtime/tasks.md#t006--measure-execution-history-at-representative-sizes) | T004, T005. | Selectivity, composite and partial indexes, keyset pagination, plans and write amplification. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Adopt a standard bounded platform pool](../specs/006-execution-isolation-supervision/tasks.md#t001--adopt-a-standard-bounded-platform-pool) | open | SPEC-005. | Explain `ThreadPoolExecutor` core/max sizes, queue choice and rejection policy, and how they map to your SPEC-001 contract (SPEC-001 T014). |
+| [T002 — Use virtual threads with explicit resource admission](../specs/006-execution-isolation-supervision/tasks.md#t002--use-virtual-threads-with-explicit-resource-admission) | open | T001. | Explain carriers, mounting and unmounting, the default scheduler (a ForkJoinPool), and why a virtual thread is a unit of waiting, not of CPU or connections. |
+| [T003 — Isolate CPU-bound work on ForkJoin](../specs/006-execution-isolation-supervision/tasks.md#t003--isolate-cpu-bound-work-on-forkjoin) | open | T002. | Explain work stealing, deque-per-worker, why `ForkJoinPool.commonPool()` is shared JVM-wide (including parallel streams), and granularity trade-offs. |
+| [T004 — Scope execution context and stop leakage](../specs/006-execution-isolation-supervision/tasks.md#t004--scope-execution-context-and-stop-leakage) | open | T003. | Explain why `ThreadLocal` is risky with pooling and costly with millions of virtual threads, and how `ScopedValue` (JEP 506, final in Java 25) bounds lifetime b |
+| [T005 — Supervise tasks in child processes](../specs/006-execution-isolation-supervision/tasks.md#t005--supervise-tasks-in-child-processes) | open | T001. It can run in parallel with T002–T004. | Explain pipes and their kernel buffers, why output must be drained concurrently or redirected, SIGTERM versus SIGKILL (`destroy` versus `destroyForcibly`), `Pro |
+| [T006 — Extract the execution port and run one conformance suite](../specs/006-execution-isolation-supervision/tasks.md#t006--extract-the-execution-port-and-run-one-conformance-suite) | open | T004, T005. | Explain Ports and Adapters and Dependency Inversion. |
+| [T007 — Measure strategies and choose defaults](../specs/006-execution-isolation-supervision/tasks.md#t007--measure-strategies-and-choose-defaults) | open | T006, SPEC-003 T002. | Explain workload equivalence, offered load versus throughput, and queue time versus service time. |
+| [T008 — Optional: Structured Concurrency preview laboratory](../specs/006-execution-isolation-supervision/tasks.md#t008--optional-structured-concurrency-preview-laboratory) (optional) | open | T004. | Explain structured concurrency's lifetime rule and how JEP 505 (fifth preview) changed the API to static factories. |
 
-## SPEC-007 — High Availability Scheduler
+## SPEC-007 — Durability Laboratory: a Write-Ahead Journal
 
-[Specification](../specs/007-high-availability-scheduler/spec.md) · [Plan](../specs/007-high-availability-scheduler/plan.md) · [Quickstart](../specs/007-high-availability-scheduler/quickstart.md)
+[Specification](../specs/007-durability-write-ahead-journal/spec.md) · [Plan](../specs/007-durability-write-ahead-journal/plan.md) · [Tasks](../specs/007-durability-write-ahead-journal/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Reproduce the thread-to-process coordination gap](../specs/007-high-availability-scheduler/tasks.md#t001--reproduce-the-thread-to-process-coordination-gap) | SPEC-006. | Local lock authority, cross-process interleavings, shared-resource invariants. |
-| [T002 — Design and validate weighted admission](../specs/007-high-availability-scheduler/tasks.md#t002--design-and-validate-weighted-admission) | T001. | Atomic reservation, weighted multi-pool limits, transaction interleavings and deadlock. |
-| [T003 — Claim work through bounded discovery](../specs/007-high-availability-scheduler/tasks.md#t003--claim-work-through-bounded-discovery) | T002. | Queue discovery, delayed eligibility, priority, conflicting claims and delivery gaps. |
-| [T004 — Reconcile capacity and abandoned work](../specs/007-high-availability-scheduler/tasks.md#t004--reconcile-capacity-and-abandoned-work) | T003. | Release ownership, bounded retries, operation identity and ambiguous outcomes. |
-| [T005 — Explain scheduler contention and progress](../specs/007-high-availability-scheduler/tasks.md#t005--explain-scheduler-contention-and-progress) | T004. | Batching, lock waits, database connection pressure, starvation and experiment controls. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Separate process crashes from OS crashes](../specs/007-durability-write-ahead-journal/tasks.md#t001--separate-process-crashes-from-os-crashes) | open | SPEC-006 T005, SPEC-005 T006. | Explain user-space buffers, the kernel page cache, `write` versus `fsync`/`fdatasync`, `FileChannel.force(boolean metadata)`, disk write caches, and what macOS  |
+| [T002 — Frame and checksum records, survive torn writes](../specs/007-durability-write-ahead-journal/tasks.md#t002--frame-and-checksum-records-survive-torn-writes) | open | T001. | Explain why sector writes are atomic only up to some size, why a length prefix alone is unsafe, and what CRC32C detects and does not detect. |
+| [T003 — Rebuild run state by replay](../specs/007-durability-write-ahead-journal/tasks.md#t003--rebuild-run-state-by-replay) | open | T002. | Explain event sourcing, why replay must be deterministic (no wall clock, randomness or iteration-order dependence during apply), and why Temporal requires deter |
+| [T004 — Group commit](../specs/007-durability-write-ahead-journal/tasks.md#t004--group-commit) | open | T001. | Explain the leader/follower group-commit design: one thread forces on behalf of all writes appended so far, and each writer waits until the forced position cove |
+| [T005 — Snapshot and compact safely](../specs/007-durability-write-ahead-journal/tasks.md#t005--snapshot-and-compact-safely) | open | T003. | Explain atomic rename, why the directory entry needs its own `force`, and the snapshot-then-truncate ordering. |
+| [T006 — Run the crash harness and compare with a database](../specs/007-durability-write-ahead-journal/tasks.md#t006--run-the-crash-harness-and-compare-with-a-database) | open | T004, T005. | Explain why random crash points find bugs that hand-picked points miss, and the limits of a simulated disk. |
 
-## SPEC-008 — Distributed Workers and Execution API
+## SPEC-008 — PostgreSQL Workflow Runtime
 
-[Specification](../specs/008-distributed-workers-execution-api/spec.md) · [Plan](../specs/008-distributed-workers-execution-api/plan.md) · [Quickstart](../specs/008-distributed-workers-execution-api/quickstart.md)
+[Specification](../specs/008-postgresql-workflow-runtime/spec.md) · [Plan](../specs/008-postgresql-workflow-runtime/plan.md) · [Tasks](../specs/008-postgresql-workflow-runtime/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Design the worker authorization and observation contract](../specs/008-distributed-workers-execution-api/tasks.md#t001--design-the-worker-authorization-and-observation-contract) | SPEC-007. | Explicit authority, API identity/versioning, validation and partial failure semantics. |
-| [T002 — Compose and operate the Spring adapters](../specs/008-distributed-workers-execution-api/tasks.md#t002--compose-and-operate-the-spring-adapters) | T001. | Constructor injection, typed properties, conditional configuration, HTTP lifecycle, validation, exception translation, health and graceful shutdown. |
-| [T003 — Compare Spring and manual JDBC transaction ownership](../specs/008-distributed-workers-execution-api/tasks.md#t003--compare-spring-and-manual-jdbc-transaction-ownership) | T002. | Propagation, physical versus logical transactions, proxy advice, self-invocation, thread hops and connection pressure. |
-| [T004 — Exercise durable dispatch from independent workers](../specs/008-distributed-workers-execution-api/tasks.md#t004--exercise-durable-dispatch-from-independent-workers) | T001, T002, T003. | Pull versus push, bounded backpressure, partial acknowledgement and worker supervision. |
-| [T005 — Prove lease renewal and stale-owner exclusion](../specs/008-distributed-workers-execution-api/tasks.md#t005--prove-lease-renewal-and-stale-owner-exclusion) | T004. | Leases, epoch scope, pauses, clock assumptions, fenced operations and handoff races. |
-| [T006 — Reconcile repeated completion and release reports](../specs/008-distributed-workers-execution-api/tasks.md#t006--reconcile-repeated-completion-and-release-reports) | T005. | Logical request identity, conflicting intent, idempotency and lost commit replies. |
-| [T007 — Compare metadata and effect guarantees](../specs/008-distributed-workers-execution-api/tasks.md#t007--compare-metadata-and-effect-guarantees) | T006. | At-least-once attempts, ambiguous effects, downstream idempotency and reconciliation. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Reproduce isolation anomalies](../specs/008-postgresql-workflow-runtime/tasks.md#t001--reproduce-isolation-anomalies) | open | SPEC-007 T006. | Explain snapshot isolation, why PostgreSQL's REPEATABLE READ prevents lost update by aborting (serialization failure) but permits write skew, and how SERIALIZAB |
+| [T002 — Watch MVCC, vacuum and HOT at work](../specs/008-postgresql-workflow-runtime/tasks.md#t002--watch-mvcc-vacuum-and-hot-at-work) | open | T001. | Explain tuple visibility rules, why every UPDATE writes a new tuple, HOT updates (no indexed column changed, room on the page), `fillfactor`, vacuum versus `VAC |
+| [T003 — Persist definitions, runs and history with migrations](../specs/008-postgresql-workflow-runtime/tasks.md#t003--persist-definitions-runs-and-history-with-migrations) | open | T002, SPEC-002. | Explain normalization versus storing the serialized definition as a document (`jsonb`), and how Airflow separates `serialized_dag` from runs. |
+| [T004 — Make transitions atomic, conditional and replayable](../specs/008-postgresql-workflow-runtime/tasks.md#t004--make-transitions-atomic-conditional-and-replayable) | open | T003, T001. | Explain `UPDATE ... |
+| [T005 — Recover after restart from committed facts](../specs/008-postgresql-workflow-runtime/tasks.md#t005--recover-after-restart-from-committed-facts) | open | T004, SPEC-004 T002. | Explain why your level-triggered readiness path (SPEC-004 T002) makes recovery simple, and what to do with attempts that were RUNNING when the scheduler died. |
+| [T006 — Bound connections and avoid pool deadlock](../specs/008-postgresql-workflow-runtime/tasks.md#t006--bound-connections-and-avoid-pool-deadlock) | open | T004. | Explain HikariCP `maximumPoolSize`, `connectionTimeout`, PostgreSQL `statement_timeout`, `lock_timeout` and `idle_in_transaction_session_timeout`. |
+| [T007 — Index and query history at scale](../specs/008-postgresql-workflow-runtime/tasks.md#t007--index-and-query-history-at-scale) | open | T005, T002. | Explain B-tree structure, selectivity, composite index column order, partial indexes (for example only active states), index-only scans and the visibility map,  |
 
-## SPEC-009 — Timetables, Scheduling, and Backfill
+## SPEC-009 — Multi-Scheduler Coordination
 
-[Specification](../specs/009-timetables-scheduling-backfill/spec.md) · [Plan](../specs/009-timetables-scheduling-backfill/plan.md) · [Quickstart](../specs/009-timetables-scheduling-backfill/quickstart.md)
+[Specification](../specs/009-multi-scheduler-coordination/spec.md) · [Plan](../specs/009-multi-scheduler-coordination/plan.md) · [Tasks](../specs/009-multi-scheduler-coordination/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Model deterministic timeline boundaries](../specs/009-timetables-scheduling-backfill/tasks.md#t001--model-deterministic-timeline-boundaries) | SPEC-007 prerequisite gate. | Civil time, offset ambiguity, half-open intervals, controlled clocks. |
-| [T002 — Create run identity and pin the definition version](../specs/009-timetables-scheduling-backfill/tasks.md#t002--create-run-identity-and-pin-the-definition-version) | T001. | Transaction visibility, idempotent creation, effective-dated versions. |
-| [T003 — Resume discovery according to the catch-up policy](../specs/009-timetables-scheduling-backfill/tasks.md#t003--resume-discovery-according-to-the-catch-up-policy) | T002. | Watermarks, derived progress, reconciliation, measurable liveness. |
-| [T004 — Make a historical request replayable](../specs/009-timetables-scheduling-backfill/tasks.md#t004--make-a-historical-request-replayable) | T003. | Stable intent identity, read-only previews, version compatibility, lifecycle history. |
-| [T005 — Limit backfill work and retain live service](../specs/009-timetables-scheduling-backfill/tasks.md#t005--limit-backfill-work-and-retain-live-service) | T004. | Backpressure, contention, bounded work and differentiated capacity. |
-| [T006 — Validate effective schedule revisions and restricted cron](../specs/009-timetables-scheduling-backfill/tasks.md#t006--validate-effective-schedule-revisions-and-restricted-cron) | T005. | Temporal versioning, compatibility, declarative validation, cron versus calendar semantics. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Reproduce the thread-to-process coordination gap](../specs/009-multi-scheduler-coordination/tasks.md#t001--reproduce-the-thread-to-process-coordination-gap) | open | SPEC-008. | Explain why a JVM lock protects nothing across processes, and which invariants now need database authority. |
+| [T002 — Claim work exactly once](../specs/009-multi-scheduler-coordination/tasks.md#t002--claim-work-exactly-once) | open | T001. | Explain `SELECT ... |
+| [T003 — Enforce weighted multi-pool limits globally](../specs/009-multi-scheduler-coordination/tasks.md#t003--enforce-weighted-multi-pool-limits-globally) | open | T002, SPEC-008 T001. | Explain why claim locks on task rows do not protect a pool total. |
+| [T004 — Select candidates without starvation](../specs/009-multi-scheduler-coordination/tasks.md#t004--select-candidates-without-starvation) | open | T003. | Read Airflow's `_select_task_instances_to_queue` loop and explain how it grows starved sets and re-queries, and when it stops. |
+| [T005 — Detect dead schedulers and recover their work](../specs/009-multi-scheduler-coordination/tasks.md#t005--detect-dead-schedulers-and-recover-their-work) | open | T003. | Explain why a missed heartbeat is only *suspicion*, and what the paused-then-resumed scheduler can still do. |
+| [T006 — Build a leader-elected variant](../specs/009-multi-scheduler-coordination/tasks.md#t006--build-a-leader-elected-variant) | open | T005. | Explain why leadership tied to a connection or a time-based lease can be lost without the old leader noticing (GC pause, network delay), and why every leader ac |
+| [T007 — Explain contention and scaling limits](../specs/009-multi-scheduler-coordination/tasks.md#t007--explain-contention-and-scaling-limits) | open | T004, T006. | Use `pg_locks`, `pg_stat_activity.wait_event` and `pg_stat_statements` to explain where time goes. |
 
-## SPEC-010 — Dynamic Task Mapping
+## SPEC-010 — Spring Boot Control Plane
 
-[Specification](../specs/010-dynamic-task-mapping/spec.md) · [Plan](../specs/010-dynamic-task-mapping/plan.md) · [Quickstart](../specs/010-dynamic-task-mapping/quickstart.md)
+[Specification](../specs/010-spring-boot-control-plane/spec.md) · [Plan](../specs/010-spring-boot-control-plane/plan.md) · [Tasks](../specs/010-spring-boot-control-plane/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Freeze run-scoped mapping membership](../specs/010-dynamic-task-mapping/tasks.md#t001--freeze-run-scoped-mapping-membership) | SPEC-008, SPEC-009 prerequisite gate. | Deterministic identity, immutability, typed descriptor boundaries, input validation. |
-| [T002 — Recover staged expansion and publish exact membership](../specs/010-dynamic-task-mapping/tasks.md#t002--recover-staged-expansion-and-publish-exact-membership) | T001. | Chunked persistence, authoritative progress, uncertain commit, concurrency-safe publication. |
-| [T003 — Admit large mappings under existing limits](../specs/010-dynamic-task-mapping/tasks.md#t003--admit-large-mappings-under-existing-limits) | T002. | Backpressure, admission fairness, keyset pagination, bounded runtime overhead. |
-| [T004 — Retry mapped items with independent attempt histories](../specs/010-dynamic-task-mapping/tasks.md#t004--retry-mapped-items-with-independent-attempt-histories) | T003. | Attempt lineage, stale ownership, idempotent completion, cancellation propagation. |
-| [T005 — Evaluate reduction with bounded result access](../specs/010-dynamic-task-mapping/tasks.md#t005--evaluate-reduction-with-bounded-result-access) | T004. | Fan-in, derived counts, bounded aggregation, deterministic output. |
-| [T006 — Verify mapping across historical runs and traceability](../specs/010-dynamic-task-mapping/tasks.md#t006--verify-mapping-across-historical-runs-and-traceability) | T005. | Run isolation, workload observability, diagnostic cardinality, cross-feature validation. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Build a miniature dependency-injection container](../specs/010-spring-boot-control-plane/tasks.md#t001--build-a-miniature-dependency-injection-container) | open | SPEC-009. | Explain inversion of control, constructor injection, the dependency graph (and its cycle detection, as in SPEC-002 T003), singleton versus prototype scope, and  |
+| [T002 — Build a transaction proxy and break it](../specs/010-spring-boot-control-plane/tasks.md#t002--build-a-transaction-proxy-and-break-it) | open | T001, SPEC-008 T004. | Explain JDK dynamic proxies (interfaces only) versus subclass proxies (CGLIB/ByteBuddy, used by Spring for classes), why `this` calls bypass both, and how the c |
+| [T003 — Compose the control plane on Spring Boot](../specs/010-spring-boot-control-plane/tasks.md#t003--compose-the-control-plane-on-spring-boot) | open | T002. | Explain the application context lifecycle, `SmartLifecycle` phases, `@ConfigurationProperties` binding and validation, and auto-configuration with conditions. |
+| [T004 — Design the operator REST API](../specs/010-spring-boot-control-plane/tasks.md#t004--design-the-operator-rest-api) | open | T003. | Explain resource modeling, idempotent versus non-idempotent HTTP methods, status codes for conflicts and validation, Problem Details, pagination with keyset cur |
+| [T005 — Reproduce Spring's transaction pitfalls](../specs/010-spring-boot-control-plane/tasks.md#t005--reproduce-springs-transaction-pitfalls) | open | T004. | Explain physical versus logical transactions, propagation behaviors, default rollback rules, and why transaction scope should not include network calls. |
+| [T006 — Make the service operable](../specs/010-spring-boot-control-plane/tasks.md#t006--make-the-service-operable) | open | T005. | Explain liveness versus readiness, why a liveness check must not depend on the database, and metric cardinality. |
 
-## SPEC-011 — Deferrable Tasks and Trigger Engine
+## SPEC-011 — Remote Workers, Leases and Fencing
 
-[Specification](../specs/011-deferrable-tasks-trigger-engine/spec.md) · [Plan](../specs/011-deferrable-tasks-trigger-engine/plan.md) · [Quickstart](../specs/011-deferrable-tasks-trigger-engine/quickstart.md)
+[Specification](../specs/011-remote-workers-leases-fencing/spec.md) · [Plan](../specs/011-remote-workers-leases-fencing/plan.md) · [Tasks](../specs/011-remote-workers-leases-fencing/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Define durable deferral and capacity relinquishment](../specs/011-deferrable-tasks-trigger-engine/tasks.md#t001--define-durable-deferral-and-capacity-relinquishment) | SPEC-008, SPEC-010 prerequisite gate. | Durable intent, resource lifetime, lost acknowledgement, state ownership. |
-| [T002 — Recover registrations independently of process lifetime](../specs/011-deferrable-tasks-trigger-engine/tasks.md#t002--recover-registrations-independently-of-process-lifetime) | T001. | Reconciliation, retryable lookup, durable liveness, stale observations. |
-| [T003 — Arbitrate wake timeout and cancellation](../specs/011-deferrable-tasks-trigger-engine/tasks.md#t003--arbitrate-wake-timeout-and-cancellation) | T002. | Event correlation, authority, concurrency interleavings, idempotent replay. |
-| [T004 — Readmit resumed mapped work](../specs/011-deferrable-tasks-trigger-engine/tasks.md#t004--readmit-resumed-mapped-work) | T003. | Lifecycle lineage, admission versus eligibility, weighted release, independent siblings. |
-| [T005 — Bound external observation independently of execution](../specs/011-deferrable-tasks-trigger-engine/tasks.md#t005--bound-external-observation-independently-of-execution) | T004. | Explicit resource admission, virtual threads, request timing, fair progress under saturation. |
-| [T006 — Validate two trigger sources and operator visibility](../specs/011-deferrable-tasks-trigger-engine/tasks.md#t006--validate-two-trigger-sources-and-operator-visibility) | T005. | Typed event correlation, provider failure boundaries, latency decomposition, saturation diagnosis. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Design the execution API contract](../specs/011-remote-workers-leases-fencing/tasks.md#t001--design-the-execution-api-contract) | open | SPEC-010. | Explain why each operation needs explicit outcomes: refused, conflict, retryable and acknowledged. |
+| [T002 — Pull work with backpressure and drain](../specs/011-remote-workers-leases-fencing/tasks.md#t002--pull-work-with-backpressure-and-drain) | open | T001, SPEC-006 T005. | Explain push versus pull, short polling versus long polling, and how pull provides natural backpressure (competing consumers). |
+| [T003 — Grant leases on one clock](../specs/011-remote-workers-leases-fencing/tasks.md#t003--grant-leases-on-one-clock) | open | T002. | Explain why leases depend on bounded clock drift, why one authority should decide expiry, and why the worker must still stop *before* its lease ends by its own  |
+| [T004 — Fence stale owners](../specs/011-remote-workers-leases-fencing/tasks.md#t004--fence-stale-owners) | open | T003. | Explain why a lease alone cannot prevent this (A cannot know it was paused), and why a fencing token works only where it is checked. |
+| [T005 — Make worker operations idempotent across lost replies](../specs/011-remote-workers-leases-fencing/tasks.md#t005--make-worker-operations-idempotent-across-lost-replies) | open | T004. | Explain why the client cannot distinguish "not applied" from "applied, reply lost", and how a stored operation identity and result make retries safe. |
+| [T006 — Inject network faults and bound every wait](../specs/011-remote-workers-leases-fencing/tasks.md#t006--inject-network-faults-and-bound-every-wait) | open | T005. | Explain connect, read and overall timeouts, retry budgets, and why a timeout says nothing about whether the server applied the request. |
+| [T007 — Check recorded histories against invariants](../specs/011-remote-workers-leases-fencing/tasks.md#t007--check-recorded-histories-against-invariants) | open | T006. | Explain operation histories (invoke, ok, fail, info for unknown outcomes), why "info" operations must be treated as possibly applied, and what Jepsen and Elle c |
 
-## SPEC-012 — Artifact Storage and Data Processing
+## SPEC-012 — External Effects, Idempotency and the Outbox
 
-[Specification](../specs/012-artifact-storage-data-processing/spec.md) · [Plan](../specs/012-artifact-storage-data-processing/plan.md) · [Quickstart](../specs/012-artifact-storage-data-processing/quickstart.md)
+[Specification](../specs/012-external-effects-idempotency-outbox/spec.md) · [Plan](../specs/012-external-effects-idempotency-outbox/plan.md) · [Tasks](../specs/012-external-effects-idempotency-outbox/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Define bounded metadata and scoped references](../specs/012-artifact-storage-data-processing/tasks.md#t001--define-bounded-metadata-and-scoped-references) | SPEC-008 prerequisite gate. | Claim Check, identity and scope, immutability, media and digest semantics. |
-| [T002 — Bound streaming transfer and verify integrity](../specs/012-artifact-storage-data-processing/tasks.md#t002--bound-streaming-transfer-and-verify-integrity) | T001. | Java NIO, byte-oriented verification, interruption, file resource ownership. |
-| [T003 — Bind immutable bytes to an authorized output](../specs/012-artifact-storage-data-processing/tasks.md#t003--bind-immutable-bytes-to-an-authorized-output) | T002. | Unknown outcomes, release/epoch safety, data publication and transaction boundaries. |
-| [T004 — Resolve authorized artifact references across workers](../specs/012-artifact-storage-data-processing/tasks.md#t004--resolve-authorized-artifact-references-across-workers) | T003. | Logical authority versus availability, portable reference semantics, read failure and compatibility. |
-| [T005 — Reconcile abandoned storage safely](../specs/012-artifact-storage-data-processing/tasks.md#t005--reconcile-abandoned-storage-safely) | T004. | Retention invariants, reconciliation, reader/writer protection, restartable maintenance. |
-| [T006 — Validate large streaming processing and diagnostics](../specs/012-artifact-storage-data-processing/tasks.md#t006--validate-large-streaming-processing-and-diagnostics) | T005. | Streaming transformation, workload equivalence, compression trade-offs, reproducible resource measurement. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Build the ledger service and make postings idempotent](../specs/012-external-effects-idempotency-outbox/tasks.md#t001--build-the-ledger-service-and-make-postings-idempotent) | open | SPEC-011. | Explain why the sender alone cannot achieve exactly-once, and why the key, the fingerprint, the result and the posting must commit together. |
+| [T002 — Validate fencing tokens at the resource](../specs/012-external-effects-idempotency-outbox/tasks.md#t002--validate-fencing-tokens-at-the-resource) | open | T001, SPEC-011 T004. | Explain why the token must be checked by the system that applies the effect, and why idempotency keys alone do not stop a stale owner with a different request. |
+| [T003 — Reproduce the dual-write problem and build an outbox](../specs/012-external-effects-idempotency-outbox/tasks.md#t003--reproduce-the-dual-write-problem-and-build-an-outbox) | open | T001, SPEC-010. | Explain why no ordering of two independent writes is safe, the outbox pattern, why the relay gives at-least-once delivery, and how per-run ordering interacts wi |
+| [T004 — Consume idempotently](../specs/012-external-effects-idempotency-outbox/tasks.md#t004--consume-idempotently) | open | T003. | Explain the inbox pattern, and why the dedupe record must commit with the consumer's effect. |
+| [T005 — Propagate deadlines, budget retries and break circuits](../specs/012-external-effects-idempotency-outbox/tasks.md#t005--propagate-deadlines-budget-retries-and-break-circuits) | open | T002. | Explain retry amplification, deadline propagation (the remaining time travels with the request), retry budgets (a ratio of retries to requests), the circuit bre |
+| [T006 — Orchestrate a saga with compensations](../specs/012-external-effects-idempotency-outbox/tasks.md#t006--orchestrate-a-saga-with-compensations) | open | T002, SPEC-005 T005. | Explain sagas, compensating transactions (semantic undo, not rollback), orchestration versus choreography, and why compensations must be idempotent and retryabl |
+| [T007 — Reconcile uncertain effects](../specs/012-external-effects-idempotency-outbox/tasks.md#t007--reconcile-uncertain-effects) | open | T006. | Explain why reconciliation (asking the source of truth) is the final safety net, and why it needs a lookup by idempotency key or business reference. |
 
-## SPEC-013 — Observability and Performance Engineering
+## SPEC-013 — Timetables, Scheduling, and Backfill
 
-[Specification](../specs/013-observability-performance-engineering/spec.md) · [Plan](../specs/013-observability-performance-engineering/plan.md) · [Quickstart](../specs/013-observability-performance-engineering/quickstart.md)
+[Specification](../specs/013-timetables-scheduling-backfill/spec.md) · [Plan](../specs/013-timetables-scheduling-backfill/plan.md) · [Tasks](../specs/013-timetables-scheduling-backfill/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Define measurement and workload evidence](../specs/013-observability-performance-engineering/tasks.md#t001--define-measurement-and-workload-evidence) | SPEC-008, SPEC-009, SPEC-010, SPEC-011, SPEC-012 prerequisite gate. | Clock domains, offered load, outcome denominators, percentiles, experimental controls. |
-| [T002 — Expose observable lifecycle and capacity signals](../specs/013-observability-performance-engineering/tasks.md#t002--expose-observable-lifecycle-and-capacity-signals) | T001. | Structured events, cardinality, observability health, queue delay analysis. |
-| [T003 — Measure an equivalent JVM microbenchmark](../specs/013-observability-performance-engineering/tasks.md#t003--measure-an-equivalent-jvm-microbenchmark) | T002. | JMH, warmup, forks, independent samples, contention, semantic equivalence. |
-| [T004 — Evaluate a concurrent outcome with JCStress](../specs/013-observability-performance-engineering/tasks.md#t004--evaluate-a-concurrent-outcome-with-jcstress) | T003. | Java Memory Model, happens-before, stress-test outcome classifications and evidence limits. |
-| [T005 — Profile execution models under bounded resources](../specs/013-observability-performance-engineering/tasks.md#t005--profile-execution-models-under-bounded-resources) | T002. | JFR, scheduling, allocation, carrier and platform threads, I/O saturation. |
-| [T006 — Compare database and multi-scheduler costs](../specs/013-observability-performance-engineering/tasks.md#t006--compare-database-and-multi-scheduler-costs) | T002. | Explain plans, composite or partial indexes, lock waits, connection saturation, bloat, maintenance and transaction duration. |
-| [T007 — Exercise mixed workloads and recover from faults](../specs/013-observability-performance-engineering/tasks.md#t007--exercise-mixed-workloads-and-recover-from-faults) | T004, T005, T006. | End-to-end design evidence, fault timing, throughput and tail behavior, recovery measurement. |
-| [T008 — Defend an optimization or retain the baseline](../specs/013-observability-performance-engineering/tasks.md#t008--defend-an-optimization-or-retain-the-baseline) | T007. | Evidence-driven ADRs, causal skepticism, regression gates, scope of claims. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Model deterministic timeline boundaries](../specs/013-timetables-scheduling-backfill/tasks.md#t001--model-deterministic-timeline-boundaries) | open | SPEC-009 prerequisite gate. | Civil time, offset ambiguity, half-open intervals, controlled clocks. |
+| [T002 — Create run identity and pin the definition version](../specs/013-timetables-scheduling-backfill/tasks.md#t002--create-run-identity-and-pin-the-definition-version) | open | T001. | Transaction visibility, idempotent creation, effective-dated versions. |
+| [T003 — Resume discovery according to the catch-up policy](../specs/013-timetables-scheduling-backfill/tasks.md#t003--resume-discovery-according-to-the-catch-up-policy) | open | T002. | Watermarks, derived progress, reconciliation, measurable liveness. |
+| [T004 — Make a historical request replayable](../specs/013-timetables-scheduling-backfill/tasks.md#t004--make-a-historical-request-replayable) | open | T003. | Stable intent identity, read-only previews, version compatibility, lifecycle history. |
+| [T005 — Limit backfill work and retain live service](../specs/013-timetables-scheduling-backfill/tasks.md#t005--limit-backfill-work-and-retain-live-service) | open | T004. | Backpressure, contention, bounded work and differentiated capacity. |
+| [T006 — Validate effective schedule revisions and restricted cron](../specs/013-timetables-scheduling-backfill/tasks.md#t006--validate-effective-schedule-revisions-and-restricted-cron) | open | T005. | Temporal versioning, compatibility, declarative validation, cron versus calendar semantics. |
 
-## SPEC-014 — Optional Event Streaming and Caching Evaluation
+## SPEC-014 — Task Data Passing and Artifact Storage
 
-[Specification](../specs/014-optional-streaming-caching/spec.md) · [Plan](../specs/014-optional-streaming-caching/plan.md) · [Quickstart](../specs/014-optional-streaming-caching/quickstart.md)
+[Specification](../specs/014-task-data-artifact-storage/spec.md) · [Plan](../specs/014-task-data-artifact-storage/plan.md) · [Tasks](../specs/014-task-data-artifact-storage/tasks.md)
 
-| Task | Prerequisites | Learning objectives |
-| --- | --- | --- |
-| [T001 — Qualify an evidence-backed optional requirement (optional)](../specs/014-optional-streaming-caching/tasks.md#t001--qualify-an-evidence-backed-optional-requirement) | SPEC-013 prerequisite gate. | Outcome definitions, measurement design, requirement falsifiability, cost of change. |
-| [T002 — Model lifecycle streaming and non-atomic delivery (optional)](../specs/014-optional-streaming-caching/tasks.md#t002--model-lifecycle-streaming-and-non-atomic-delivery) | T001. | Partitions, order scope, consumer groups, offsets, reassignment, outbox, backpressure and poison events. |
-| [T003 — Model bounded dashboard caching and fallback (optional)](../specs/014-optional-streaming-caching/tasks.md#t003--model-bounded-dashboard-caching-and-fallback) | T001. | Cache-aside, TTL and eviction, atomic update scope, invalidation, stampede and degraded fallback. |
-| [T004 — Compare operation failure and rollback costs (optional)](../specs/014-optional-streaming-caching/tasks.md#t004--compare-operation-failure-and-rollback-costs) | T002, T003. | Failure modeling, compatibility, independent consumer recovery, progressive engineering decisions. |
-| [T005 — Record a defer retain or propose-adoption recommendation (optional)](../specs/014-optional-streaming-caching/tasks.md#t005--record-a-defer-retain-or-propose-adoption-recommendation) | T004. | Evidence-based ADRs, compatibility constraints, operational trade-offs and decision maintenance. |
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Pass small outputs between tasks](../specs/014-task-data-artifact-storage/tasks.md#t001--pass-small-outputs-between-tasks) | open | SPEC-011 prerequisite gate. | Explain why Airflow documents XCom for small values only, how a large row is stored out of line by TOAST, and why output size must not affect scheduling cost. |
+| [T002 — Type the wiring at the erasure boundary](../specs/014-task-data-artifact-storage/tasks.md#t002--type-the-wiring-at-the-erasure-boundary) | open | T001, SPEC-002 T005. | Explain generics and type erasure (JLS §4.6), why `Class<T>` tokens cannot express `List<String>`, super-type tokens, and what must be checked when values cross |
+| [T003 — Define bounded metadata and scoped references](../specs/014-task-data-artifact-storage/tasks.md#t003--define-bounded-metadata-and-scoped-references) | open | T002. | Claim Check, identity and scope, immutability, media and digest semantics. |
+| [T004 — Bound streaming transfer and verify integrity](../specs/014-task-data-artifact-storage/tasks.md#t004--bound-streaming-transfer-and-verify-integrity) | open | T003. | Java NIO, byte-oriented verification, interruption, file resource ownership. |
+| [T005 — Bind immutable bytes to an authorized output](../specs/014-task-data-artifact-storage/tasks.md#t005--bind-immutable-bytes-to-an-authorized-output) | open | T004. | Unknown outcomes, release/epoch safety, data publication and transaction boundaries. |
+| [T006 — Resolve authorized artifact references across workers](../specs/014-task-data-artifact-storage/tasks.md#t006--resolve-authorized-artifact-references-across-workers) | open | T005. | Logical authority versus availability, portable reference semantics, read failure and compatibility. |
+| [T007 — Reconcile abandoned storage safely](../specs/014-task-data-artifact-storage/tasks.md#t007--reconcile-abandoned-storage-safely) | open | T006. | Retention invariants, reconciliation, reader/writer protection, restartable maintenance. |
+| [T008 — Validate large streaming processing and diagnostics](../specs/014-task-data-artifact-storage/tasks.md#t008--validate-large-streaming-processing-and-diagnostics) | open | T007. | Streaming transformation, workload equivalence, compression trade-offs, reproducible resource measurement. |
+
+## SPEC-015 — Dynamic Task Mapping
+
+[Specification](../specs/015-dynamic-task-mapping/spec.md) · [Plan](../specs/015-dynamic-task-mapping/plan.md) · [Tasks](../specs/015-dynamic-task-mapping/tasks.md)
+
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Freeze run-scoped mapping membership](../specs/015-dynamic-task-mapping/tasks.md#t001--freeze-run-scoped-mapping-membership) | open | SPEC-014 T002 (typed outputs), SPEC-011, SPEC-013 prerequisite gate. | Deterministic identity, immutability, typed descriptor boundaries, input validation. |
+| [T002 — Recover staged expansion and publish exact membership](../specs/015-dynamic-task-mapping/tasks.md#t002--recover-staged-expansion-and-publish-exact-membership) | open | T001. | Chunked persistence, authoritative progress, uncertain commit, concurrency-safe publication. |
+| [T003 — Admit large mappings under existing limits](../specs/015-dynamic-task-mapping/tasks.md#t003--admit-large-mappings-under-existing-limits) | open | T002. | Backpressure, admission fairness, keyset pagination, bounded runtime overhead. |
+| [T004 — Retry mapped items with independent attempt histories](../specs/015-dynamic-task-mapping/tasks.md#t004--retry-mapped-items-with-independent-attempt-histories) | open | T003. | Attempt lineage, stale ownership, idempotent completion, cancellation propagation. |
+| [T005 — Evaluate reduction with bounded result access](../specs/015-dynamic-task-mapping/tasks.md#t005--evaluate-reduction-with-bounded-result-access) | open | T004. | Fan-in, derived counts, bounded aggregation, deterministic output. |
+| [T006 — Verify mapping across historical runs and traceability](../specs/015-dynamic-task-mapping/tasks.md#t006--verify-mapping-across-historical-runs-and-traceability) | open | T005. | Run isolation, workload observability, diagnostic cardinality, cross-feature validation. |
+
+## SPEC-016 — Deferrable Tasks and Trigger Engine
+
+[Specification](../specs/016-deferrable-tasks-trigger-engine/spec.md) · [Plan](../specs/016-deferrable-tasks-trigger-engine/plan.md) · [Tasks](../specs/016-deferrable-tasks-trigger-engine/tasks.md)
+
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Define durable deferral and capacity relinquishment](../specs/016-deferrable-tasks-trigger-engine/tasks.md#t001--define-durable-deferral-and-capacity-relinquishment) | open | SPEC-011, SPEC-015 prerequisite gate. | Durable intent, resource lifetime, lost acknowledgement, state ownership. |
+| [T002 — Recover registrations independently of process lifetime](../specs/016-deferrable-tasks-trigger-engine/tasks.md#t002--recover-registrations-independently-of-process-lifetime) | open | T001. | Reconciliation, retryable lookup, durable liveness, stale observations. |
+| [T003 — Arbitrate wake timeout and cancellation](../specs/016-deferrable-tasks-trigger-engine/tasks.md#t003--arbitrate-wake-timeout-and-cancellation) | open | T002. | Event correlation, authority, concurrency interleavings, idempotent replay. |
+| [T004 — Readmit resumed mapped work](../specs/016-deferrable-tasks-trigger-engine/tasks.md#t004--readmit-resumed-mapped-work) | open | T003. | Lifecycle lineage, admission versus eligibility, weighted release, independent siblings. |
+| [T005 — Bound external observation independently of execution](../specs/016-deferrable-tasks-trigger-engine/tasks.md#t005--bound-external-observation-independently-of-execution) | open | T004. | Explicit resource admission, virtual threads, request timing, fair progress under saturation. |
+| [T006 — Validate two trigger sources and operator visibility](../specs/016-deferrable-tasks-trigger-engine/tasks.md#t006--validate-two-trigger-sources-and-operator-visibility) | open | T005. | Typed event correlation, provider failure boundaries, latency decomposition, saturation diagnosis. |
+
+## SPEC-017 — Observability and Capacity Engineering
+
+[Specification](../specs/017-observability-capacity-engineering/spec.md) · [Plan](../specs/017-observability-capacity-engineering/plan.md) · [Tasks](../specs/017-observability-capacity-engineering/tasks.md)
+
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Define SLIs, SLOs and bounded metrics](../specs/017-observability-capacity-engineering/tasks.md#t001--define-slis-slos-and-bounded-metrics) | open | SPEC-012–SPEC-016. | Explain RED versus USE, histograms versus summaries (why percentiles cannot be averaged), cardinality, SLIs, SLOs, error budgets and multi-window burn-rate aler |
+| [T002 — Trace one run across every process](../specs/017-observability-capacity-engineering/tasks.md#t002--trace-one-run-across-every-process) | open | T001. | Explain spans, context propagation (W3C `traceparent`), sampling, why a trace must survive a process boundary and an asynchronous hop (outbox, triggerer), and w |
+| [T003 — Build a load generator that does not lie](../specs/017-observability-capacity-engineering/tasks.md#t003--build-a-load-generator-that-does-not-lie) | open | T001. | Explain coordinated omission, intended versus actual start time, and HdrHistogram. |
+| [T004 — Model the system as queues and find the knee](../specs/017-observability-capacity-engineering/tasks.md#t004--model-the-system-as-queues-and-find-the-knee) | open | T003. | Explain Little's law (L = λW), utilization, why waiting time grows as 1/(1−ρ) in simple queues, and the Universal Scalability Law for adding schedulers (SPEC-00 |
+| [T005 — Partition history and retain it cheaply](../specs/017-observability-capacity-engineering/tasks.md#t005--partition-history-and-retain-it-cheaply) | open | T001, SPEC-008 T007. | Explain declarative partitioning, partition pruning, the cost of cross-partition unique constraints, and detaching versus deleting. |
+| [T006 — Run the mixed workload with scheduled faults](../specs/017-observability-capacity-engineering/tasks.md#t006--run-the-mixed-workload-with-scheduled-faults) | open | T002, T004, T005, SPEC-011 T007. | Explain why faults must be scheduled and recorded to be reproducible, and what "steady state" means before injecting. |
+| [T007 — Write a capacity plan or defend the baseline](../specs/017-observability-capacity-engineering/tasks.md#t007--write-a-capacity-plan-or-defend-the-baseline) | open | T006. | Explain why a change that improves one stage can hurt fairness, correctness or another stage. |
+
+## SPEC-018 — Optional: Partitioning, Streaming and Caching Evaluation
+
+[Specification](../specs/018-optional-streaming-caching-partitioning/spec.md) · [Plan](../specs/018-optional-streaming-caching-partitioning/plan.md) · [Tasks](../specs/018-optional-streaming-caching-partitioning/tasks.md)
+
+| Task | Status | Prerequisites | Focus |
+| --- | --- | --- | --- |
+| [T001 — Qualify an evidence-backed optional requirement](../specs/018-optional-streaming-caching-partitioning/tasks.md#t001--qualify-an-evidence-backed-optional-requirement) (optional) | open | SPEC-017 prerequisite gate. | Outcome definitions, measurement design, requirement falsifiability, cost of change. |
+| [T002 — Model lifecycle streaming and non-atomic delivery](../specs/018-optional-streaming-caching-partitioning/tasks.md#t002--model-lifecycle-streaming-and-non-atomic-delivery) (optional) | open | T001. | Partitions, order scope, consumer groups, offsets, reassignment, outbox, backpressure and poison events. |
+| [T003 — Model bounded dashboard caching and fallback](../specs/018-optional-streaming-caching-partitioning/tasks.md#t003--model-bounded-dashboard-caching-and-fallback) (optional) | open | T001. | Cache-aside, TTL and eviction, atomic update scope, invalidation, stampede and degraded fallback. |
+| [T004 — Compare operation failure and rollback costs](../specs/018-optional-streaming-caching-partitioning/tasks.md#t004--compare-operation-failure-and-rollback-costs) (optional) | open | T002, T003. | Failure modeling, compatibility, independent consumer recovery, progressive engineering decisions. |
+| [T005 — Record a defer retain or propose-adoption recommendation](../specs/018-optional-streaming-caching-partitioning/tasks.md#t005--record-a-defer-retain-or-propose-adoption-recommendation) (optional) | open | T004. | Evidence-based ADRs, compatibility constraints, operational trade-offs and decision maintenance. |
+| [T006 — Optional: Prototype partitioned scheduler ownership](../specs/018-optional-streaming-caching-partitioning/tasks.md#t006--optional-prototype-partitioned-scheduler-ownership) (optional) | open | T001 showing the SPEC-009 critical section as the measured bottleneck. | Explain hash and range partitioning, consistent hashing, rebalancing, shard leases with fencing (Temporal `RangeID`), and why global limits (pools) become cross |

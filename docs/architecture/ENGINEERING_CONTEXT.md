@@ -38,16 +38,16 @@ effects. [Pinned research](../research/AIRFLOW_ARCHITECTURE.md).
 ```mermaid
 flowchart LR
     Definitions["Versioned definitions"] --> Scheduler["Scheduler"]
-    Scheduler <--> Authority["PostgreSQL authority (SPEC-006+)"]
+    Scheduler <--> Authority["PostgreSQL authority (SPEC-008+)"]
     Scheduler --> Executor["Executor / execution adapter"]
     Executor --> Worker["Worker JVM or local execution"]
     Worker --> Supervisor["Supervisor and reports"]
     Supervisor --> Scheduler
-    Trigger["Triggerer (SPEC-011)"] --> Scheduler
-    Worker --> Artifacts["Artifact storage (SPEC-012)"]
+    Trigger["Triggerer (SPEC-016)"] --> Scheduler
+    Worker --> Artifacts["Artifact storage (SPEC-014)"]
 ```
 
-The arrows show conceptual interactions across planned stages. SPEC-008 worker
+The arrows show conceptual interactions across planned stages. SPEC-011 worker
 operations go through an explicit execution API. The worker does not become a
 general metadata database client. PostgreSQL is service and storage authority
 for committed metadata. It does not execute task bodies or automatically fence
@@ -57,12 +57,12 @@ external effects.
 
 | Control | Measure and example | First relevant exercise |
 | --- | --- | --- |
-| Queue capacity | Items or bytes awaiting worker pickup | SPEC-001, then online dispatch in SPEC-003 |
-| Worker concurrency | Bodies concurrently running on one executor, including work that has been cancelled but is still exiting | SPEC-001 and SPEC-005 |
-| Workflow and per-task concurrency | Active runs or active instances for a workflow or task scope | SPEC-003, global reconciliation in SPEC-007 |
-| Pool capacity | Logical weighted reservations, for example multiple ledger-work units per job | SPEC-007 |
-| Physical I/O and CPU | Connections, file descriptors, heap or CPU budget at the resource that can enforce it | SPEC-005, SPEC-006, SPEC-008 and SPEC-012 |
-| Request rate limit | Calls per time interval and permitted burst at a boundary | Downstream admission in SPEC-005, remote pressure in SPEC-008, optional cache evaluation in SPEC-014 |
+| Queue capacity | Items or bytes awaiting worker pickup | SPEC-001, then online dispatch in SPEC-004 |
+| Worker concurrency | Bodies concurrently running on one executor, including work that has been cancelled but is still exiting | SPEC-001 and SPEC-006 |
+| Workflow and per-task concurrency | Active runs or active instances for a workflow or task scope | SPEC-004, global reconciliation in SPEC-009 |
+| Pool capacity | Logical weighted reservations, for example multiple ledger-work units per job | SPEC-009 |
+| Physical I/O and CPU | Connections, file descriptors, heap or CPU budget at the resource that can enforce it | SPEC-006, SPEC-008, SPEC-011 and SPEC-014 |
+| Request rate limit | Calls per time interval and permitted burst at a boundary | Downstream admission in SPEC-006, remote pressure in SPEC-011, optional cache evaluation in SPEC-018 |
 
 Measure wait time and overload separately from work service time. Compare
 priority and head-of-line blocking under a hot pool before claiming fairness.

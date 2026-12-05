@@ -51,5 +51,5 @@ direct evidence about body/process exit. [Invariants](INVARIANTS.md).
 | Data object written before metadata commit | Ready metadata follows the publication and integrity contract. | Storage integrity and conditional publication behavior, if selected. | Distinguish an orphan from a reachable artifact before cleanup. |
 | Completion reply missing | The authoritative transition can be queried or replayed under the same operation identity. | Caller retains request identity; report API compares intent. | Retry may observe a prior result or a conflict. It cannot establish whether arbitrary external effects occurred. |
 
-Use synthetic effects for validation. See SPEC-006–008 for precise failure tasks and
+Use synthetic effects for validation. See SPEC-008, SPEC-011 and SPEC-012 for precise failure tasks and
 the [review protocol](../reviews/README.md) for evidence expectations.

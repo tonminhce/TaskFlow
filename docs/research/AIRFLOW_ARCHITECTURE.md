@@ -194,6 +194,94 @@ outcomes. [Trigger rule source](https://github.com/apache/airflow/blob/619a787ac
   tests. Runtime memory and database cost depend on the workload, so compare on
   wide fan-out and fan-in as well as small graphs. [Mapped readiness pass](https://github.com/apache/airflow/blob/619a787ac81e8b7c8a9102fc78e3f0b00625d04e/airflow-core/src/airflow/models/dagrun.py#L1720).
 
+## Scheduler internals deep dive (added 2026-12-05)
+
+This section was re-read from the same pinned commit for the curriculum review.
+Function names are from `scheduler_job_runner.py` ([source](https://github.com/apache/airflow/blob/619a787ac81e8b7c8a9102fc78e3f0b00625d04e/airflow-core/src/airflow/jobs/scheduler_job_runner.py)).
+
+### The loop
+
+`_run_scheduler_loop` repeatedly runs `_do_scheduling`, executor heartbeats,
+`_process_executor_events`, and timed housekeeping, then sleeps when idle. The
+design is **level-triggered**: each pass re-reads DagRuns and task instances
+from the database instead of trusting in-memory events. This is why FlowEngine
+asks you to keep a recomputable readiness path in SPEC-004 T002.
+
+### Admission and the starvation loop
+
+`_critical_section_enqueue_task_instances` computes `max_tis` from
+`max_tis_per_query` and free executor slots, then calls
+`_select_task_instances_to_queue`. On PostgreSQL, `_acquire_pool_capacity`
+first takes `pg_try_advisory_xact_lock` and locks pool rows. The selection loop:
+
+1. Build the candidate query (`_build_schedulable_tis_query`), excluding
+   everything already in `starved_pools`, `starved_dags`, `starved_tasks` and
+   `starved_tasks_task_dagrun_concurrency`. Order by `priority_weight`
+   (descending), then logical date, with a per-DagRun row-number cap for
+   `max_active_tasks`. Fetch up to `max_tis` rows with `SKIP LOCKED`.
+2. For each candidate, check in order: pool exists, pool has open slots (else
+   the pool is starved), `pool_slots` fits the pool at all and fits the open
+   slots (else the *task* is starved, so lower-priority tasks can still fit),
+   DAG `max_active_tasks`, task-level concurrency, and executor slots. Accepted
+   candidates decrement local counters immediately.
+3. Stop when something was found, when the query returned fewer than `max_tis`
+   rows, or when no new starved entries were added. Otherwise re-query with the
+   larger exclusion sets.
+
+**Lesson.** Batching with `LIMIT` plus priority ordering starves admissible work
+behind inadmissible work. The exclusion-set loop is Airflow's fix. It still does
+not guarantee that a heavy task behind a stream of light tasks in the same pool
+ever runs. SPEC-004 T006 and SPEC-009 T004 build on this.
+
+### Recovery timers
+
+| Function | Detects | Action |
+| --- | --- | --- |
+| `adopt_or_reset_orphaned_tasks` | Scheduler jobs whose heartbeat exceeded `scheduler_health_check_threshold` are marked failed. Their queued or running TIs (rows locked with `SKIP LOCKED`) are candidates. | The executor tries to adopt them. The rest get a new try through `prepare_db_for_next_try`. |
+| `_handle_tasks_stuck_in_queued` | TIs queued by this scheduler for longer than `task_queued_timeout`. | Revoke from the executor, then reschedule up to a configured count (from task log events), and fail after that. |
+| `_find_and_purge_task_instances_without_heartbeats` | Running TIs whose `last_heartbeat_at` is older than the heartbeat timeout (formerly "zombies"). Locks DagRuns and TIs with `SKIP LOCKED` and re-checks state. | Handle as failure, which leads to retry or failed. |
+
+**Lesson.** Three independent, timer-driven, idempotent reconciliation passes,
+each re-checking state under lock, are more robust than one clever recovery
+path. See SPEC-008 T005 and SPEC-009 T005.
+
+### The removed mini-scheduler
+
+Airflow 2 had `schedule_after_task_execution`: after a task finished, its own
+process tried to schedule downstream tasks of the same DagRun immediately (an
+edge-triggered fast path). A maintainer explained that Airflow 3 removes it
+because it caused excessive database locking when many tasks completed at once,
+and because it was only an optimization the main loop already covered
+([discussion #45540](https://github.com/apache/airflow/discussions/45540)). It
+was also implicated in premature mapped-task expansion (issue #27449).
+
+**Lesson.** An edge-triggered optimization on top of a level-triggered system
+must be optional, and its contention cost must be measured. See SPEC-004 T002
+and SPEC-015.
+
+### DagRun creation
+
+`_create_dagruns_for_dags` queries `DagModel.dags_needing_dagruns`, skips DAGs
+at their maximum active runs, checks for an existing run at `(dag_id,
+next_dagrun)`, creates a `QUEUED` run, and advances `next_dagrun` and
+`next_dagrun_create_after` through `calculate_dagrun_date_fields`. Uniqueness
+of a run per interval is what SPEC-013 T002 asks you to enforce.
+
+### Mapping to the revised curriculum
+
+| Airflow mechanism | FlowEngine task |
+| --- | --- |
+| Level-triggered loop, removed mini-scheduler | SPEC-004 T002 |
+| `priority_weight` ordering and starvation loop | SPEC-004 T006, SPEC-009 T004 |
+| Advisory lock plus pool row locks plus `SKIP LOCKED` | SPEC-009 T002, T003 |
+| Orphan adoption, stuck queued, heartbeat timeout | SPEC-008 T005, SPEC-009 T005 |
+| Supervisor subprocess, Execution API, scoped tokens | SPEC-006 T005, SPEC-011 T001 |
+| Serialized DAG, DAG versions, bundles | SPEC-002, SPEC-003 T006, SPEC-008 T003 |
+| XCom and object-storage backend | SPEC-014 T001 |
+| Triggerer, deferral | SPEC-016 |
+
+See [other systems](OTHER_SYSTEMS.md) for complementary designs.
+
 ## FlowEngine design takeaways
 
 | Decision for the curriculum | Behavior to investigate by hand |
