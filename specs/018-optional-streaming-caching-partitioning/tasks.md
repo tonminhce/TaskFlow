@@ -6,6 +6,8 @@
 
 **Paths** Write decision evidence near this specification and a proposed ADR following the existing repository convention. Exact future adapter boundaries remain deferred. Evidence belongs with the task review. Existing module boundaries and filenames are revalidated upon activation.
 
+**Engineering loop** These tasks keep their original field names. Read them as: **Reproduce** → *Problem and context*; **Understand** → *Learning objectives* and *Design questions*; **Design** → *Constraints and invariants*; **Build** → *Expected behavior*; **Prove** → *Acceptance criteria* and *Required test scenarios*; **Evaluate** → the *Evaluate* bullet. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
+
 ## Phase 1 — Setup and foundation
 
 Confirm [SPEC-017](../017-observability-capacity-engineering/spec.md) against actual contracts. Verify JDK 25 and the current wrapper. The implementation task list starts with T001.
@@ -17,6 +19,8 @@ Identify one primary workload and evaluate documented baseline performance and a
 ### T001 — Qualify an evidence-backed optional requirement
 - [ ] T001 [US1] Document a concrete streaming or caching problem and compare it with simpler PostgreSQL-centered alternatives.
   - **Dependencies** SPEC-017 prerequisite gate.
+  - **Reproduce** Take the bottleneck or missing capability SPEC-017 recorded and reproduce it on the PostgreSQL baseline with the SPEC-017 load generator.
+  - **Evaluate** Record the threshold at which the simplest PostgreSQL-only fix (index, batch size, read replica, materialized view) stops being enough.
   - **Problem and context** New infrastructure can look desirable before any application needs replay or faster read projections.
   - **Learning objectives** Outcome definitions, measurement design, requirement falsifiability, cost of change.
   - **Constraints and invariants** Prefer existing measurement evidence or explicit observable required functionality as the gate. (INV-001, INV-003).
@@ -36,8 +40,10 @@ Trace representative commit, read, failure and recovery timelines without requir
 ### T002 — Model lifecycle streaming and non-atomic delivery
 - [ ] T002 [US2] Evaluate a hypothetical Kafka event-feed design against simpler alternatives and trace broker and consumer failure windows.
   - **Dependencies** T001.
+  - **Reproduce** Replay the SPEC-012 outbox relay with a consumer that needs independent replay from an arbitrary point in history, and show what the webhook design cannot provide.
+  - **Evaluate** Compare per-run ordering, retention and replay cost of the existing outbox relay with an outbox relay publishing to Kafka.
   - **Problem and context** A durable transition can commit without successful publication, and replays can duplicate delivery or downstream effects.
-  - **Learning objectives** Partitions, order scope, consumer groups, offsets, reassignment, outbox, backpressure and poison events.
+  - **Learning objectives** Partitions, order scope, consumer groups, offsets, reassignment, relaying the SPEC-012 outbox to a broker, backpressure and poison events.
   - **Constraints and invariants** PostgreSQL authority remains unchanged. An application DB commit and broker acceptance carry different guarantees. (INV-001, INV-002, INV-004).
   - **Expected behavior** An ordering, retention and effect model explains delay, replay, duplicate delivery and invalid-message handling.
   - **Acceptance criteria** Compare one lifecycle event trace across PostgreSQL-only and Kafka alternatives, including an uncertain acknowledgement and consumer reassignment.
@@ -51,6 +57,8 @@ Trace representative commit, read, failure and recovery timelines without requir
 ### T003 — Model bounded dashboard caching and fallback
 - [ ] T003 [US2] Evaluate a hypothetical Redis read view for a measured hotspot and document its failure/freshness envelope.
   - **Dependencies** T001.
+  - **Reproduce** Load the operator dashboard queries from SPEC-010 at the measured hot rate and observe primary database load; then simulate simultaneous expiry of cached entries (a stampede) in a tabletop timeline.
+  - **Evaluate** Compare an indexed or materialized PostgreSQL view with a cache-aside design for freshness, load and failure behaviour.
   - **Problem and context** Derived dashboard data can go stale or drive a flood of source-of-truth queries when cache entries disappear.
   - **Learning objectives** Cache-aside, TTL and eviction, atomic update scope, invalidation, stampede and degraded fallback.
   - **Constraints and invariants** A stale or unavailable projection cannot authorize scheduling, leasing, or task state changes. (INV-001, INV-002, INV-004).
@@ -70,6 +78,8 @@ Review the measured baseline, semantics and failure comparison and record one ca
 ### T004 — Compare operation failure and rollback costs
 - [ ] T004 [US3] Compare candidate outage effects, replay/rebuild procedures, security, operating load, and rollback conditions.
   - **Dependencies** T002, T003.
+  - **Reproduce** Walk through a tabletop outage of each candidate: broker down for an hour, cache flushed at peak.
+  - **Evaluate** Estimate operating cost (on-call, upgrades, monitoring) against the measured benefit.
   - **Problem and context** A derived path may improve user-facing latency or delivery while increasing recovery complexity and support cost.
   - **Learning objectives** Failure modeling, compatibility, independent consumer recovery, progressive engineering decisions.
   - **Constraints and invariants** Preserve authoritative baseline and label hypothetical observations distinctly. (INV-001, INV-002, INV-003, INV-004).
@@ -85,6 +95,8 @@ Review the measured baseline, semantics and failure comparison and record one ca
 ### T005 — Record a defer retain or propose-adoption recommendation
 - [ ] T005 [US3] Write the decision evidence and prepare a separate proposed ADR only if an adoption recommendation passes the gate.
   - **Dependencies** T004.
+  - **Reproduce** Revisit the T001 threshold with the latest evidence and confirm it still holds.
+  - **Evaluate** State what evidence would reverse your decision and when to re-check it.
   - **Problem and context** An unreviewed candidate can become an accidental production assumption.
   - **Learning objectives** Evidence-based ADRs, compatibility constraints, operational trade-offs and decision maintenance.
   - **Constraints and invariants** Evaluation is optional and yields no automatic implementation or approval. (INV-001, INV-003, INV-004).

@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Platform versus virtual | Same controlled file or loopback blocking-I/O workload, useful bytes or successful results verified, and equivalent downstream occupancy, accepted backlog and offered load. | Offered versus completed count, rejection, p50/p95/p99 latency, queue wait, execution latency, CPU, allocation, active resources and observed carrier behavior. |
 | Platform versus ForkJoin-backed CPU | Same finite record checksum or settlement calculation, same useful work, same effective worker parallelism policy, separate warm-up and recorded decomposition granularity. | Throughput, latency, CPU saturation, allocation trends and effects of locality or decomposition. |
+| Subprocess versus in-process | Same short and long task bodies run in-process and in a supervised child, with and without the JDK AOT cache. | Startup latency distribution per attempt, total latency, CPU and memory per attempt, and the task duration at which subprocess overhead becomes acceptable. |
 | Custom versus standard bounded coordination | Same workload and the common behavioral subset. Record differences in rejection, queue, interruption and cancellation before comparing. | Evidence that operations are comparable, correctness, occupancy and variability; describe excluded cases. |
 
 ## Reproducible run record

@@ -6,6 +6,8 @@
 
 **Paths** Work in the existing FlowEngine domain/core paths and the scheduler/persistence boundary selected by SPEC-009. Evidence belongs with the task review. Existing module boundaries and filenames are revalidated upon activation.
 
+**Engineering loop** These tasks keep their original field names. Read them as: **Reproduce** → *Problem and context*; **Understand** → *Learning objectives* and *Design questions*; **Design** → *Constraints and invariants*; **Build** → *Expected behavior*; **Prove** → *Acceptance criteria* and *Required test scenarios*; **Evaluate** → the *Evaluate* bullet. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
+
 ## Phase 1 — Setup and foundation
 
 Confirm [SPEC-009](../009-multi-scheduler-coordination/spec.md) against actual contracts. Verify JDK 25 and the current wrapper. The implementation task list starts with T001.
@@ -17,7 +19,7 @@ Advance a controlled clock around a UTC and a local-zone boundary, then inspect 
 ### T001 — Model deterministic timeline boundaries
 - [ ] T001 [US1] Define and manually implement timetable evaluation for the interval contract in this feature.
   - **Dependencies** SPEC-009 prerequisite gate.
-  - **Reproduce** Compute "next day" as `instant.plus(Duration.ofHours(24))` in a zone with DST and run it across the spring gap and autumn overlap. Record the drifted and duplicated boundaries.
+  - **Reproduce** (a) Compute the next daily boundary as `instant.plus(Duration.ofHours(24))` across both DST transitions in `America/New_York`, and observe the local boundary shift to 23:00 or 01:00. (b) Resolve a local time inside the autumn overlap (for example 01:30) with `ZonedDateTime.of` and observe two valid offsets, which can create two runs for one label if your identity uses local time.
   - **Evaluate** Compare `Duration` and `Period` arithmetic and document which one each schedule type uses.
   - **Problem and context** Daily ledger days and fixed-duration feeds have different elapsed-time behavior at DST transitions.
   - **Learning objectives** Civil time, offset ambiguity, half-open intervals, controlled clocks.

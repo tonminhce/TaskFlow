@@ -4,6 +4,14 @@
 
 JFR profiles JVM behavior. JMH benchmarks narrowly scoped Java operations. JCStress explores relevant concurrency outcome classes. PostgreSQL query plans and independent end-to-end measurements answer different questions.
 
+## Added 2026-12-05: capacity-engineering topics
+
+- **Coordinated omission** Closed-loop generators wait for slow responses and stop sending, hiding the tail. Record intended start times (Gil Tene; [HdrHistogram](https://github.com/HdrHistogram/HdrHistogram)).
+- **Queueing** Little's law (L = λW) and the 1/(1−ρ) growth of waiting time explain the latency knee; the Universal Scalability Law explains why adding schedulers can reduce throughput.
+- **Tracing** OpenTelemetry with W3C Trace Context propagates across HTTP; context must be carried explicitly across the outbox, the triggerer and subprocess tasks ([OpenTelemetry Java](https://opentelemetry.io/docs/languages/java/)).
+- **Partitioning** Declarative partitioning with partition pruning makes retention a `DETACH`/`DROP` instead of a large `DELETE` ([PostgreSQL partitioning](https://www.postgresql.org/docs/current/ddl-partitioning.html)).
+- JMH and JCStress material below is background from the former SPEC-013; their exercises now live in SPEC-001 T012 and SPEC-003.
+
 ## Event boundaries and clock provenance
 
 **Decision** Define timing boundaries in domain terms and export only bounded-dimensional metrics plus useful structured diagnostics.

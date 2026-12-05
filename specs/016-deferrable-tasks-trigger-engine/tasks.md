@@ -6,6 +6,8 @@
 
 **Paths** Use existing domain/core and execution API boundaries from SPEC-011 and coordinator/persistence adapters selected by predecessors. Provider probes remain in adapters. Evidence belongs with the task review. Existing module boundaries and filenames are revalidated upon activation.
 
+**Engineering loop** These tasks keep their original field names. Read them as: **Reproduce** → *Problem and context*; **Understand** → *Learning objectives* and *Design questions*; **Design** → *Constraints and invariants*; **Build** → *Expected behavior*; **Prove** → *Acceptance criteria* and *Required test scenarios*; **Evaluate** → the *Evaluate* bullet. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
+
 ## Phase 1 — Setup and foundation
 
 Confirm [SPEC-011](../011-remote-workers-leases-fencing/spec.md), [SPEC-015](../015-dynamic-task-mapping/spec.md) against actual contracts. Verify JDK 25 and the current wrapper. The implementation task list starts with T001.
@@ -21,7 +23,7 @@ Pause a controlled run at deferral, restart all execution and trigger processes,
   - **Evaluate** Measure slot usage before and after durable deferral.
   - **Problem and context** A worker carrying a pending result can restart before the triggerer ever sees the wait.
   - **Learning objectives** Durable intent, resource lifetime, lost acknowledgement, state ownership.
-  - **Constraints and invariants** Accepted deferral ends old authority and releases weight once. Actual old code may stop later. (INV-001, INV-003, INV-004).
+  - **Constraints and invariants** Extend the SPEC-005 lifecycle state machine with a `DEFERRED` state and its legal transitions rather than adding a side flag. Accepted deferral ends old authority and releases weight once. Actual old code may stop later. (INV-001, INV-003, INV-004).
   - **Expected behavior** Authorized deferral has one recoverable accepted result including correlation, deadline and release observation.
   - **Acceptance criteria** A repeated deferral after acknowledgement loss yields one accepted wait and one resource release.
   - **Required test scenarios** Reject stale owner, retry a deferral, interrupt before and after durable commit, check worker and weighted capacity separately. Failure cases FS-001.
@@ -110,7 +112,7 @@ Use a fake time source or controlled test endpoint with a bounded number of conc
 ### T006 — Validate two trigger sources and operator visibility
 - [ ] T006 [US3] Demonstrate one scheduled wake and one repeatably observable external condition with bounded diagnostics.
   - **Dependencies** T005.
-  - **Reproduce** Receive the same external approval twice, plus one approval for a superseded wait, and observe the stale one reviving a task.
+  - **Reproduce** Slow down one stage at a time (registration scan, provider response, re-admission under a full pool) and try to tell which one is delaying a workflow using only task states. Record how long it takes and what was ambiguous.
   - **Evaluate** Decompose wait-to-observe and observe-to-resume latency and identify the dominant term.
   - **Problem and context** An operator needs to know whether registration, readiness or worker re-admission is delaying a workflow.
   - **Learning objectives** Typed event correlation, provider failure boundaries, latency decomposition, saturation diagnosis.

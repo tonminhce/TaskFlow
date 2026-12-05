@@ -6,6 +6,8 @@
 
 **Paths** Use existing core/worker and persistence boundaries selected by SPEC-011. Keep file-specific behavior in the reviewed storage adapter boundary. Evidence belongs with the task review. Existing module boundaries and filenames are revalidated upon activation.
 
+**Engineering loop** These tasks keep their original field names. Read them as: **Reproduce** → *Problem and context*; **Understand** → *Learning objectives* and *Design questions*; **Design** → *Constraints and invariants*; **Build** → *Expected behavior*; **Prove** → *Acceptance criteria* and *Required test scenarios*; **Evaluate** → the *Evaluate* bullet. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
+
 ## Phase 1 — Setup and foundation
 
 Confirm [SPEC-011](../011-remote-workers-leases-fencing/spec.md) against actual contracts. Verify JDK 25 and the current wrapper. The implementation task list starts with T003.
@@ -52,6 +54,8 @@ Transfer a known synthetic multi-gigabyte fixture under a measured bounded heap,
 ### T003 — Define bounded metadata and scoped references
 - [ ] T003 [US3] Design the reference and small metadata contract for one run-level task output and its authorized consumers.
   - **Dependencies** T002.
+  - **Reproduce** Pass a file path string as a task output, then move or overwrite the file before the consumer reads it. The consumer silently reads the wrong bytes or fails with no attributable cause.
+  - **Evaluate** Compare location-addressed and content-addressed references for identity, deduplication and cleanup.
   - **Problem and context** The scheduler should move output identities without moving large application bytes.
   - **Learning objectives** Claim Check, identity and scope, immutability, media and digest semantics.
   - **Constraints and invariants** Reference identity retains unique visibility and small metadata bounds. (INV-001, INV-003, INV-004).
@@ -67,6 +71,8 @@ Transfer a known synthetic multi-gigabyte fixture under a measured bounded heap,
 ### T004 — Bound streaming transfer and verify integrity
 - [ ] T004 [US3] Implement streaming ingestion and retrieval with explicit integrity and buffered resource limits.
   - **Dependencies** T003.
+  - **Reproduce** Read a 2 GiB input with `Files.readAllBytes` under `-Xmx512m` and capture the `OutOfMemoryError`. Then forget to close streams in a loop and hit the file-descriptor limit (`ulimit -n`).
+  - **Evaluate** Sweep buffer sizes and compare stream copy with `FileChannel.transferTo`, using SPEC-003 methods. Record heap, throughput and open descriptors.
   - **Problem and context** Large files and compressed inputs can exhaust heap, disk or descriptors while leaving incomplete bytes.
   - **Learning objectives** Java NIO, byte-oriented verification, interruption, file resource ownership.
   - **Constraints and invariants** Advertise the difference between bytes transferred, validated bytes and logical publication. (INV-001, INV-004).
@@ -86,6 +92,8 @@ Publish a small artifact from one worker and resolve from another sharing the de
 ### T005 — Bind immutable bytes to an authorized output
 - [ ] T005 [US4] Establish separate physical and logical publication with current ownership and repeat-request handling.
   - **Dependencies** T004.
+  - **Reproduce** Write the artifact directly at its final path, kill the writer halfway, and let a consumer read the partial file.
+  - **Evaluate** Compare temp file + `force` + atomic rename + directory `force` (SPEC-007 T005) with content-addressed naming, for crash safety and stale-writer protection.
   - **Problem and context** A writer can finalize bytes then lose its metadata response, or an old worker can outlive its authority.
   - **Learning objectives** Unknown outcomes, release/epoch safety, data publication and transaction boundaries.
   - **Constraints and invariants** Logical commit requires validated available physical bytes and current owner. Binding remains immutable. (INV-001, INV-002, INV-005).
@@ -101,6 +109,8 @@ Publish a small artifact from one worker and resolve from another sharing the de
 ### T006 — Resolve authorized artifact references across workers
 - [ ] T006 [US4] Make published references accessible via authorized streaming and explicit storage-scope rules.
   - **Dependencies** T005.
+  - **Reproduce** Resolve a reference from a second worker that mounts the storage root at a different path or not at all, and observe a missing or wrong file reported as success.
+  - **Evaluate** Write down what your shared filesystem actually guarantees (for NFS, close-to-open consistency), and when an object store would change the contract.
   - **Problem and context** Different worker JVMs may see different storage or lose access after a reference commits.
   - **Learning objectives** Logical authority versus availability, portable reference semantics, read failure and compatibility.
   - **Constraints and invariants** Authorized resolution uses an allowed scope and never grants access to staging or mutable identities. (INV-001, INV-002, INV-003).
@@ -120,6 +130,8 @@ Stop the writer at storage and metadata boundaries, reopen artifact access and i
 ### T007 — Reconcile abandoned storage safely
 - [ ] T007 [US5] Differentiate partial, unbound, active and retired artifact states and validate bounded cleanup.
   - **Dependencies** T006.
+  - **Reproduce** Delete files older than N minutes and run it while a slow publication is still committing its binding and a reader is streaming an old artifact.
+  - **Evaluate** Compare grace-period mark-and-sweep with reference tracking for safety, cost and restart behaviour.
   - **Problem and context** Concurrent retirements, readers and uncertain publication outcomes can otherwise delete live bytes.
   - **Learning objectives** Retention invariants, reconciliation, reader/writer protection, restartable maintenance.
   - **Constraints and invariants** Cleanup cannot treat physical old age alone as proof of no protected use. (INV-001, INV-003, INV-005).
@@ -135,6 +147,8 @@ Stop the writer at storage and metadata boundaries, reopen artifact access and i
 ### T008 — Validate large streaming processing and diagnostics
 - [ ] T008 [US5] Run a representative transform against successfully published inputs and compare resource and integrity evidence.
   - **Dependencies** T007.
+  - **Reproduce** Implement the transform by collecting lines into a `List<String>`, and feed it a highly compressible input (a small "zip bomb") with no decoded-size limit.
+  - **Evaluate** Measure throughput, heap and CPU for buffer sizes and compression levels, and record the compression ratio versus CPU trade-off.
   - **Problem and context** Small fixtures can hide whole-file buffering, compression amplification and slow consumer resource leaks.
   - **Learning objectives** Streaming transformation, workload equivalence, compression trade-offs, reproducible resource measurement.
   - **Constraints and invariants** Report input/output byte sizes, limits and status; keep event content and raw storage identifiers out of metrics. (INV-001, INV-003, INV-004).

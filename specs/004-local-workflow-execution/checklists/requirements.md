@@ -12,6 +12,8 @@
 - [ ] CHK006 Are closure, observer expiry and actual worker drain distinguished? [FR-006, INV-004]
 - [ ] CHK007 Are diagnostic identity and retention bounded? [FR-007]
 - [ ] CHK008 Are in-memory failure assumptions clear? [NFR-002, Assumptions]
+- [ ] CHK009 Is deterministic simulation stated as replaceable time and work hand-off, without prescribing an abstraction? [FR-008]
+- [ ] CHK010 Is the starvation guarantee stated as a measurable bound? [FR-009, INV-005]
 
 ## Review scope
 

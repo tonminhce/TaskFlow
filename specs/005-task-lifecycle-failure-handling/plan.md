@@ -4,7 +4,7 @@
 
 ## Summary
 
-Add retained execution history and explicit time, cancellation and trigger semantics while preserving the local runtime's admission and coordination boundaries. See [spec.md](spec.md).
+Make the lifecycle an explicit state machine, add retained execution history, retries with capped exponential backoff and jitter, and explicit time, cancellation and trigger semantics, while preserving the local runtime's admission and coordination boundaries. Time-dependent scenarios use the SPEC-004 simulation harness (revised 2026-12-05). See [spec.md](spec.md).
 
 ## Technical Context
 

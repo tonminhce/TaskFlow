@@ -12,7 +12,7 @@ Freeze membership, validate exact child identity, and distinguish preparation fr
 | --- | --- |
 | Language | Java 25 where code is in scope. The domain and core remain framework-independent. |
 | System boundary | Expansion coordination belongs to the scheduler. Definitions remain immutable. Workers execute ordinary Task Instances that carry stable mapped identity. |
-| Prerequisites | [SPEC-011](../011-remote-workers-leases-fencing/spec.md), [SPEC-013](../013-timetables-scheduling-backfill/spec.md) |
+| Prerequisites | [SPEC-014](../014-task-data-artifact-storage/spec.md) (task outputs), [SPEC-011](../011-remote-workers-leases-fencing/spec.md), [SPEC-013](../013-timetables-scheduling-backfill/spec.md) |
 | Storage and authority | PostgreSQL stores accepted manifest identity, materialization progress, published membership and durable task or attempt observations. Execution claims continue to follow SPEC-011. |
 | Testing | Use predecessor integration infrastructure, two schedulers, deterministic manifests, controlled interruption at storage boundaries, and a recorded heap budget. Separate count correctness, scheduling boundedness, and heap evidence. |
 | Workload and limits | Discover 10,000 file descriptors over two history runs, admit workers under a configurable weighted pool, retry independent failures, and reduce to aggregate counts or checksums over bounded metadata. |

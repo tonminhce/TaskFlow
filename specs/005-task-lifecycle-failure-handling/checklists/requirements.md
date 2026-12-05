@@ -5,7 +5,7 @@
 ## Requirement clarity
 
 - [ ] CHK001 Does permitted transition wording distinguish Task Instance history, attempt outcome and body activity? [FR-001, FR-005]
-- [ ] CHK002 Do retry and deadline rules state the boundary, negative controls and limit? [FR-002, FR-003]
+- [ ] CHK002 Do retry and deadline rules state the boundary, negative controls, limit, backoff cap and jitter? [FR-002, FR-003]
 - [ ] CHK003 Does run cancellation bar new starts and retries without rewriting earlier decisions? [FR-004, INV-003]
 - [ ] CHK004 Is release tied to actual exit or proven never-started? [FR-005, INV-002]
 - [ ] CHK005 Are skip, failure, cancellation and a nonterminal retry distinguishable in trigger cases? [FR-006, contracts/trigger-rules.md]

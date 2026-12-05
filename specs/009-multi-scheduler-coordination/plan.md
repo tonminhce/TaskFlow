@@ -4,7 +4,7 @@
 
 ## Summary
 
-Move admission and work claims to a shared transaction authority. First establish the distinct invariants for same-item exclusion and weighted capacity, then exercise competing processes and crash windows.
+Move admission and work claims to a shared transaction authority. First establish the distinct invariants for same-item exclusion and weighted capacity, then fix batch starvation, add heartbeats and orphan recovery, and finally compare the leaderless design with a leader-elected variant under the same workload (revised 2026-12-05).
 
 ## Technical Context
 

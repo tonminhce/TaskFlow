@@ -6,6 +6,8 @@
 
 **Paths** Use the existing domain/core surface and the scheduler/persistence or worker protocol boundaries selected by SPEC-009 and SPEC-011. Evidence belongs with the task review. Existing module boundaries and filenames are revalidated upon activation.
 
+**Engineering loop** These tasks keep their original field names. Read them as: **Reproduce** → *Problem and context*; **Understand** → *Learning objectives* and *Design questions*; **Design** → *Constraints and invariants*; **Build** → *Expected behavior*; **Prove** → *Acceptance criteria* and *Required test scenarios*; **Evaluate** → the *Evaluate* bullet. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.md).
+
 ## Phase 1 — Setup and foundation
 
 Confirm [SPEC-011](../011-remote-workers-leases-fencing/spec.md), [SPEC-013](../013-timetables-scheduling-backfill/spec.md) against actual contracts. Verify JDK 25 and the current wrapper. The implementation task list starts with T001.
@@ -17,7 +19,7 @@ Use a small manifest fixture, reorder input enumeration, and compare membership 
 ### T001 — Freeze run-scoped mapping membership
 - [ ] T001 [US1] Design and implement a bounded manifest acceptance contract for runtime mapping membership.
   - **Dependencies** SPEC-014 T002 (typed outputs), SPEC-011, SPEC-013 prerequisite gate.
-  - **Reproduce** Expand mapped tasks from an unordered upstream collection twice and get different index-to-input assignments.
+  - **Reproduce** Make the upstream discovery task list a directory (`Files.list` order is unspecified), retry it, and expand by position. Observe the same map index referring to different files across attempts.
   - **Evaluate** Compare positional indexes with stable content-derived keys for retry and audit.
   - **Problem and context** Current file discovery may vary in input order or content across retries and historical runs.
   - **Learning objectives** Deterministic identity, immutability, typed descriptor boundaries, input validation.
@@ -128,7 +130,7 @@ Compare empty, fully successful, and terminal partial-failure manifests with a r
 
 | Task | Prerequisites | Coverage |
 | --- | --- | --- |
-| T001 | SPEC-011, SPEC-013 | FR-001, INV-001, FS-001 |
+| T001 | SPEC-014, SPEC-011, SPEC-013 | FR-001, INV-001, FS-001 |
 | T002 | T001 | FR-002, NFR-001, INV-002, INV-003, INV-005, SC-001, FS-002 |
 | T003 | T002 | FR-003, NFR-001, INV-004, INV-005, SC-002, FS-003 |
 | T004 | T003 | FR-004, INV-003, INV-004, SC-003, FS-004 |
@@ -137,4 +139,4 @@ Compare empty, fully successful, and terminal partial-failure manifests with a r
 
 ## Implementation Strategy
 
-Finish frozen membership and partial recovery first. Validate ordinary resource and attempt semantics before exposing reduction. Use real storage evidence at scale and keep file payload handling in the later artifact feature. Run the feature evidence and review before the maintainer approves the task. Report hypotheses and measurements separately.
+Finish frozen membership and partial recovery first. Validate ordinary resource and attempt semantics before exposing reduction. Use real storage evidence at scale. File payloads stay behind SPEC-014 artifact references; the mapped collection itself is a SPEC-014 task output. Run the feature evidence and review before the maintainer approves the task. Report hypotheses and measurements separately.

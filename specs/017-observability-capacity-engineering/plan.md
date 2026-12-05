@@ -4,7 +4,7 @@
 
 ## Summary
 
-Define reliable stage metrics, isolate reasoning tools, then run comparative experiments from JVM internals through PostgreSQL and mixed distributed workloads. Use the results to accept or reject explicit optimization hypotheses.
+Define SLIs, SLOs and bounded metrics, trace runs across services, build a load generator free of coordinated omission, model the system as queues, partition history for cheap retention, then run the mixed workload under scheduled faults and write a capacity plan. JVM microbenchmarks and JCStress were moved to SPEC-001 and SPEC-003 and are only revisited here when a profile points at them (revised 2026-12-05).
 
 ## Technical Context
 
@@ -12,7 +12,7 @@ Define reliable stage metrics, isolate reasoning tools, then run comparative exp
 | --- | --- |
 | Language | Java 25 where code is in scope. The domain and core remain framework-independent. |
 | System boundary | Metrics and diagnostics observe the orchestration and adapter boundaries. Human-authored harnesses and profilers run against disposable workloads. |
-| Prerequisites | [SPEC-011](../011-remote-workers-leases-fencing/spec.md), [SPEC-013](../013-timetables-scheduling-backfill/spec.md), [SPEC-015](../015-dynamic-task-mapping/spec.md), [SPEC-016](../016-deferrable-tasks-trigger-engine/spec.md), [SPEC-014](../014-task-data-artifact-storage/spec.md) |
+| Prerequisites | [SPEC-012](../012-external-effects-idempotency-outbox/spec.md), [SPEC-013](../013-timetables-scheduling-backfill/spec.md), [SPEC-014](../014-task-data-artifact-storage/spec.md), [SPEC-015](../015-dynamic-task-mapping/spec.md), [SPEC-016](../016-deferrable-tasks-trigger-engine/spec.md) |
 | Storage and authority | Durable authoritative events come from the installed runtime's trusted lifecycle and database observations. Counters, profiles and derived summaries are evidence only. |
 | Testing | Collect independent contract evidence before each benchmark and following any changes. Use controlled local JVM experiments, disposable database fixtures, repeated load trials, perturbation measurements and process-/network-level failure evidence. |
 | Workload and limits | Exercise a CPU fixture, blocked I/O, one and multiple schedulers, 365 historical reporting intervals, 10,000 mapped files, many concurrent waits, and a 3 GiB artifact stream. Record parameters and measured saturation responses. |
@@ -39,14 +39,15 @@ Start from existing flow-concurrency and runtime boundaries introduced by comple
 
 ## Phase 0 — Outline and Research
 
-JFR profiles JVM behavior. JMH benchmarks narrowly scoped Java operations. JCStress explores relevant concurrency outcome classes. PostgreSQL query plans and independent end-to-end measurements answer different questions. See [research.md](research.md).
+SLIs and burn-rate alerting, distributed tracing (OpenTelemetry, W3C Trace Context), open versus closed load models and coordinated omission, Little's law and the Universal Scalability Law, and PostgreSQL partitioning. JFR, JMH and JCStress are tools you already used in SPEC-001 and SPEC-003. See [research.md](research.md).
 
 ## Phase 1 — Design and Contracts
 
 1. Inventory metrics and baseline evidence retained by earlier specifications and define units, clock domains, outcomes, and acceptable label sets.
-2. Run JVM correctness and microbenchmark experiments with clear alternatives and independently equivalent scenarios.
-3. Profile platform and virtual threading and compare scheduler/database choices with scoped repeated measurements.
-4. Run mixed scale and failure tests. Report deviations, reliability results and a rollback or revisit decision.
+2. Add cross-service tracing and validate it on a deliberately slowed run.
+3. Build the load generator, model the queues, and compare predicted with measured saturation.
+4. Partition history and measure retention cost.
+5. Run mixed scale and failure tests, then write the capacity plan with rollback or revisit decisions.
 
 Review [failures](failure-scenarios.md) and [requirements quality](checklists/requirements.md) before starting the [manual backlog](tasks.md).
 

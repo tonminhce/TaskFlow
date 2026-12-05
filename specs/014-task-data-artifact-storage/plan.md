@@ -4,7 +4,7 @@
 
 ## Summary
 
-Start with bounded metadata and streaming transfer. Keep physical availability and authority to publish distinct, then prove recovery and cleanup while reading through immutable references.
+Start with small typed task outputs and wiring validation (T001–T002), then bounded metadata and streaming transfer. Keep physical availability and authority to publish distinct, then prove recovery and cleanup while reading through immutable references.
 
 ## Technical Context
 

@@ -4,14 +4,14 @@
 
 ## Summary
 
-Start with evidence intake and a baseline comparison. Research bounded Kafka and Redis use cases separately, test the decision with failure timelines and capture the trade-off in a recommendation.
+Start with evidence intake and a baseline comparison. Research bounded Kafka and Redis use cases and, optionally, partitioned scheduler ownership (T006 prototype on PostgreSQL only) separately, test each decision with failure timelines and capture the trade-off in a recommendation.
 
 ## Technical Context
 
 | Area | Constraint |
 | --- | --- |
 | Language | Java 25 where code is in scope. The domain and core remain framework-independent. |
-| System boundary | Decision and research are in scope. Optional runtime or adapter changes need a later approved ADR and specification. |
+| System boundary | Decision and research are in scope. Optional runtime or adapter changes need a later approved ADR and specification. The T006 partitioning prototype is the only code exception (NFR-002). |
 | Prerequisites | [SPEC-017](../017-observability-capacity-engineering/spec.md) |
 | Storage and authority | Existing PostgreSQL remains authoritative. Downstream views, subscriptions and notification signals are derived, advisory, and independently recoverable where retention permits. |
 | Testing | Use SPEC-017 reproductions or falsifiable functional acceptance, tabletop timings, explicit limits and independent contract checks. Label any projected value or proposed follow-up experiment as such. |

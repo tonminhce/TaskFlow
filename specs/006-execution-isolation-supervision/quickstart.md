@@ -8,7 +8,7 @@ Complete SPEC-005 and confirm the local cancellation, outcome and exit guarantee
 
 ## Workload
 
-Run the identical record-checksum workflow under platform and CPU strategies, and a controlled blocking-file or loopback-I/O workload under platform and virtual strategies. Include consistent work output totals, bounded admission, and saturated resource controls. Follow the benchmark plan for repeatability.
+Run the identical record-checksum workflow under platform and CPU strategies, and a controlled blocking-file or loopback-I/O workload under platform and virtual strategies. Run the interrupt-ignoring task from SPEC-005 under the subprocess strategy and confirm the process tree is gone after timeout. Include consistent work output totals, bounded admission, and saturated resource controls. Follow the benchmark plan for repeatability.
 
 ## Validate after manual implementation
 
