@@ -16,7 +16,7 @@
 | SPEC-010 · Spring Boot Control Plane | **New** (split from old 008), needs ADR 0009 | 0 / 6 |
 | SPEC-011 · Remote Workers, Leases and Fencing | Revised (was 008) | 0 / 7 |
 | SPEC-012 · External Effects, Idempotency and the Outbox | **New** (from old 008 T007 and 014), needs ADR 0009 | 0 / 7 |
-| SPEC-013 · Timetables, Scheduling and Backfill | Renumbered (was 009), reproduction steps added | 0 / 6 |
+| SPEC-013 · Timetables, Scheduling and Backfill | Renumbered (was 009), reproduction steps added, optional asset scheduling (T007) | 0 / 7 (1 optional) |
 | SPEC-014 · Task Data Passing and Artifact Storage | Revised (was 012): small typed outputs added | 0 / 8 |
 | SPEC-015 · Dynamic Task Mapping | Renumbered (was 010), now depends on SPEC-014 | 0 / 6 |
 | SPEC-016 · Deferrable Tasks and Trigger Engine | Renumbered (was 011), reproduction steps added | 0 / 6 |
@@ -25,7 +25,7 @@
 | SPEC-019 · Delivery Engineering (track) | **New** track, activated with anchors, needs ADR 0010 | 0 / 7 |
 | SPEC-020 · Security Fundamentals (track) | **New** track, activated with anchors, needs ADR 0010 | 0 / 7 |
 
-**Total** 141 tasks, 1 complete, including 14 track tasks. Interview preparation lives in the [career track](career/README.md). See the [task index](MASTER_TASK_INDEX.md).
+**Total** 142 tasks, 1 complete, including 14 track tasks. The [core path](ROADMAP.md#core-path) covers 77 of them. Interview preparation lives in the [career track](career/README.md). See the [task index](MASTER_TASK_INDEX.md).
 
 ## Evidence collected during preparation
 

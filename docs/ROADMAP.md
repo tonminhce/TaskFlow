@@ -22,6 +22,47 @@ after checking its prerequisites against what you actually built. See the
 | VI — Evidence at scale | 017–018 | Which claims about capacity and architecture can I defend with data? |
 | Tracks | 019–020, career | Can I ship, secure and explain this like a professional engineer? |
 
+## Core path
+
+The full curriculum is large. The core path is the shortest route to a
+**working distributed mini-Airflow**: definitions are scheduled on a timetable,
+run on remote workers, survive crashes, and are coordinated by several
+schedulers over PostgreSQL. Finish it first. Everything else is an extension
+that you choose by interest or by the role you are aiming for. Nothing is
+removed, and the numbered order still applies inside the path.
+
+| Step | Feature | Scope on the core path | You can now… |
+| --- | --- | --- | --- |
+| 1 | SPEC-001 Java Concurrency Primitives | All mandatory tasks | Reason about threads, locks, the memory model and executors |
+| 2 | SPEC-002 Workflow Definition and DAG Model | All | Define and validate a DAG |
+| 3 | SPEC-003 JVM Runtime Laboratory | **T002 only** (benchmarks that survive the JIT) | Measure without fooling yourself; SPEC-006 T007 needs it |
+| 4 | SPEC-004 Local Workflow Execution | All | Run a DAG in one process with bounded concurrency |
+| 5 | SPEC-005 Task Lifecycle and Failure Handling | All | Retry, time out and cancel tasks |
+| 6 | SPEC-006 Execution Isolation and Supervision | All mandatory tasks | Run tasks in supervised child processes |
+| 7 | SPEC-007 Durability Laboratory | **T001–T003**, then write the T006 comparison note without the crash harness | Explain what "committed" means and rebuild state by replay |
+| 8 | SPEC-008 PostgreSQL Workflow Runtime | All | Keep all engine state in PostgreSQL |
+| 9 | SPEC-009 Multi-Scheduler Coordination | All | Run several schedulers safely |
+| 10 | SPEC-010 Spring Boot Control Plane | All | Serve the operator API; SPEC-011 needs this server |
+| 11 | SPEC-011 Remote Workers, Leases and Fencing | All | Run tasks on remote workers that can fail or pause |
+| 12 | SPEC-013 Timetables, Scheduling and Backfill | T001–T006 (T007 is optional) | Schedule runs over time, catch up and backfill |
+
+That is 77 of the 142 tasks. Two shortcuts differ from the full order: SPEC-003
+is reduced to T002, and SPEC-008 T001 may start after SPEC-007 T003 plus the
+comparison note. SPEC-013's learning order normally follows SPEC-012, but its
+technical prerequisite is SPEC-009, so it fits here.
+
+**Extensions** after the core path, in any order that respects
+[dependencies](SPEC_DEPENDENCIES.md):
+
+| Extension | Choose it when you want… |
+| --- | --- |
+| SPEC-003 (rest), SPEC-007 T004–T006 | JVM internals and storage-engine depth (infrastructure and JVM roles) |
+| SPEC-012 External Effects and the Outbox | Microservices, idempotency and sagas (backend and payments roles) |
+| SPEC-014–016 Data passing, mapping, deferrable tasks | The rest of Airflow's feature set |
+| SPEC-017 Observability and Capacity | Performance and SRE evidence |
+| SPEC-018 Partitioning, Streaming, Caching | Kafka and Redis, only with a measured need |
+| SPEC-019 and SPEC-020 tracks | Shipping and security; their early tasks already anchor on core features |
+
 ---
 
 ## Part I — Java and the JVM in one process
@@ -201,6 +242,8 @@ after checking its prerequisites against what you actually built. See the
   and skipped in the spring gap, and a backfill that starves live runs.
 - **Learn** `java.time`, zones and offsets, half-open intervals, watermarks,
   idempotent creation, effective-dated configuration.
+- **Optional** T007 adds asset-triggered runs (Airflow 3 assets): a consumer
+  runs when a producer task updates its data, without losing or duplicating updates.
 
 ### SPEC-014 — Task Data Passing and Artifact Storage
 

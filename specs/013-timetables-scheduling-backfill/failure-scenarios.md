@@ -56,3 +56,14 @@ Scenarios describe proposed behavior and evidence. Use controlled interleavings,
 | Invariant | INV-001, INV-002 |
 | Recovery condition | Schedulers converge on the effective history and continue creation after reconciliation. |
 | Validation | Use cutovers inside a possible interval, at its boundary, and across a DST transition. |
+
+## FS-006 — Asset update lost or doubled (optional, T007)
+
+| Stage | Scenario |
+| --- | --- |
+| Initial state | A producer task declares an output asset that one consumer workflow depends on. Two schedulers are running. |
+| Failure point | A process is killed between the producer's success commit and the creation of the consumer run, and both schedulers observe the pending update. |
+| Observable outcome | The update is durable, and exactly the runs required by the coalescing policy exist, each listing the updates it consumed. |
+| Invariant | INV-002, INV-005 |
+| Recovery condition | Any surviving scheduler creates the missing consumer run on its next pass. |
+| Validation | Inject the kill at each step of the naive and fixed versions and compare update records with consumer runs. |

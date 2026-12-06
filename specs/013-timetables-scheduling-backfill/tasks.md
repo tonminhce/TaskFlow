@@ -126,6 +126,31 @@ Prepare a timetable revision at a defined cutover and compare previews for suppo
   - **Definition of Done** Supply the supported grammar and cutover examples, preserve historic behavior, and request review.
   - **Traceability** FR-006, SC-005.
 
+## Phase 5 — User Story 4 (P4, optional)
+
+A producer task updates an asset, and a consumer workflow runs exactly once per the documented policy.
+
+### T007 — Optional: trigger runs from asset updates
+
+- [ ] T007 [US4] [OPTIONAL] Create consumer runs from durable asset updates without losing or duplicating them.
+  - **Dependencies** T002. SPEC-012 T003 (outbox) is useful background if you have done it.
+  - **Reproduce** Build a naive version on a throwaway branch: mark the producer
+    successful in one transaction and record the asset update in a second.
+    (a) Kill the process between the two and show the consumer never runs.
+    (b) Let two schedulers poll pending updates and show a duplicate consumer run.
+  - **Understand** Explain why this is the dual-write problem again, the
+    difference between time-based and event-based triggers, coalescing versus one
+    run per event, and how Airflow queues consumers and attaches the consumed asset events to each run.
+  - **Design** Define the asset update record, the coalescing policy, AND/OR
+    conditions over several assets (or why you leave them out), and what makes consumer run creation unique.
+  - **Build** Atomic update recording and consumer run creation (FR-007).
+  - **Prove** Both reproductions fail against the fixed version, including a kill at every step and two schedulers (SC-006, FS-006).
+  - **Evaluate** Compare with a timetable that runs "a bit after the producer usually finishes": what breaks, and when is the timetable still the better choice?
+  - **Read** [Airflow asset scheduling](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html),
+    DDIA chapter 11 (stream processing and change data capture).
+  - **Done when** Reproductions, fix and evaluation are reviewed.
+  - **Traceability** FR-007, SC-006.
+
 ## Dependencies & Execution Order
 
 | Task | Prerequisites | Coverage |
@@ -136,6 +161,7 @@ Prepare a timetable revision at a defined cutover and compare previews for suppo
 | T004 | T003 | FR-004, NFR-001, INV-002, INV-003, SC-004, FS-002, FS-004 |
 | T005 | T004 | FR-005, NFR-002, INV-004, INV-005, SC-003, FS-003 |
 | T006 | T005 | FR-006, INV-001, INV-002, SC-005, FS-001, FS-005 |
+| T007 (optional) | T002 | FR-007, INV-002, INV-005, SC-006, FS-006 |
 
 ## Implementation Strategy
 

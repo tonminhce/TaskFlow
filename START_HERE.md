@@ -10,6 +10,10 @@ The curriculum was restructured on 2026-12-05 into 18 features. Read the
 [engineering loop](docs/learning/ENGINEERING_LOOP.md) that every task now follows:
 **reproduce → understand → design → build → prove → evaluate**.
 
+Follow the [core path](docs/ROADMAP.md#core-path) first: 77 tasks across 12
+features that end in a working distributed mini-Airflow. Treat the other
+features as extensions chosen after that.
+
 For role readiness, two cross-cutting tracks (delivery engineering and
 security) run with their anchor features, and a [career track](docs/career/README.md)
 covers algorithms, system design interviews and your story bank. Your first

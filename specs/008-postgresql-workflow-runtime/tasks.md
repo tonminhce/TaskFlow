@@ -21,7 +21,7 @@ JDBC, HikariCP, Flyway and Testcontainers versions verified for Java 25.
 ### T001 — Reproduce isolation anomalies
 
 - [ ] T001 [US3] Reproduce lost update, non-repeatable read, phantom and write skew, and the level that prevents each.
-  - **Dependencies** SPEC-007 T006.
+  - **Dependencies** SPEC-007 T006 (on the roadmap core path: SPEC-007 T003 plus the comparison note).
   - **Reproduce** Use two `psql` sessions or two JDBC connections with explicit
     step ordering. Use FlowEngine-shaped tables: two schedulers updating one
     task's state, and two transactions each checking pool occupancy before inserting a reservation.

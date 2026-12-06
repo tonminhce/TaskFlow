@@ -6,7 +6,7 @@ Open a task for its Reproduce → Understand → Design → Build → Prove → 
 of each feature's task graph. Unqualified task IDs refer to the same feature. Feature
 handoffs are in the [dependency graph](SPEC_DEPENDENCIES.md).
 
-**141 tasks** across 20 specifications: 1 complete, 8 optional.
+**142 tasks** across 20 specifications: 1 complete, 9 optional.
 
 ## SPEC-001 — Java Concurrency Primitives
 
@@ -117,7 +117,7 @@ handoffs are in the [dependency graph](SPEC_DEPENDENCIES.md).
 
 | Task | Status | Prerequisites | Focus |
 | --- | --- | --- | --- |
-| [T001 — Reproduce isolation anomalies](../specs/008-postgresql-workflow-runtime/tasks.md#t001--reproduce-isolation-anomalies) | open | SPEC-007 T006. | Explain snapshot isolation, why PostgreSQL's REPEATABLE READ prevents lost update by aborting (serialization failure) but permits write skew, and how SERIALIZAB |
+| [T001 — Reproduce isolation anomalies](../specs/008-postgresql-workflow-runtime/tasks.md#t001--reproduce-isolation-anomalies) | open | SPEC-007 T006 (on the roadmap core path: SPEC-007 T003 plus the comparison note). | Explain snapshot isolation, why PostgreSQL's REPEATABLE READ prevents lost update by aborting (serialization failure) but permits write skew, and how SERIALIZAB |
 | [T002 — Watch MVCC, vacuum and HOT at work](../specs/008-postgresql-workflow-runtime/tasks.md#t002--watch-mvcc-vacuum-and-hot-at-work) | open | T001. | Explain tuple visibility rules, why every UPDATE writes a new tuple, HOT updates (no indexed column changed, room on the page), `fillfactor`, vacuum versus `VAC |
 | [T003 — Persist definitions, runs and history with migrations](../specs/008-postgresql-workflow-runtime/tasks.md#t003--persist-definitions-runs-and-history-with-migrations) | open | T002, SPEC-002. | Explain normalization versus storing the serialized definition as a document (`jsonb`), and how Airflow separates `serialized_dag` from runs. |
 | [T004 — Make transitions atomic, conditional and replayable](../specs/008-postgresql-workflow-runtime/tasks.md#t004--make-transitions-atomic-conditional-and-replayable) | open | T003, T001. | Explain `UPDATE ... |
@@ -192,6 +192,7 @@ handoffs are in the [dependency graph](SPEC_DEPENDENCIES.md).
 | [T004 — Make a historical request replayable](../specs/013-timetables-scheduling-backfill/tasks.md#t004--make-a-historical-request-replayable) | open | T003. | Stable intent identity, read-only previews, version compatibility, lifecycle history. |
 | [T005 — Limit backfill work and retain live service](../specs/013-timetables-scheduling-backfill/tasks.md#t005--limit-backfill-work-and-retain-live-service) | open | T004. | Backpressure, contention, bounded work and differentiated capacity. |
 | [T006 — Validate effective schedule revisions and restricted cron](../specs/013-timetables-scheduling-backfill/tasks.md#t006--validate-effective-schedule-revisions-and-restricted-cron) | open | T005. | Temporal versioning, compatibility, declarative validation, cron versus calendar semantics. |
+| [T007 — Optional: trigger runs from asset updates](../specs/013-timetables-scheduling-backfill/tasks.md#t007--optional-trigger-runs-from-asset-updates) (optional) | open | T002. SPEC-012 T003 (outbox) is useful background if you have done it. | Explain why this is the dual-write problem again, the difference between time-based and event-based triggers, coalescing versus one run per event, and how Airfl |
 
 ## SPEC-014 — Task Data Passing and Artifact Storage
 
