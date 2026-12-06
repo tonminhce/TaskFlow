@@ -4,7 +4,7 @@ Organized by the maintainer's learning goals. Each row names the tasks where
 the topic is *encountered as a problem*, then *built*, then *revisited at a
 larger scale*. Book topics are edition-independent. Look them up in your
 edition and bring your own examples to review. Revised 2026-12-05
-([curriculum review](CURRICULUM_REVIEW.md)). Task links are in the
+([curriculum review](CURRICULUM_REVIEW.md)) and 2026-12-06 (required labs and Airflow feature tasks). Task links are in the
 [task index](MASTER_TASK_INDEX.md).
 
 ## 1. Java 25 language and APIs
@@ -37,8 +37,9 @@ edition and bring your own examples to review. Revised 2026-12-05
 | JMM, visibility, atomicity | SPEC-001 T011 (lost update, hoisted flag) | SPEC-001 T002–T003 | SPEC-001 T012 (JCStress) | Which happens-before edge does your code rely on? |
 | Locks, conditions, AQS | SPEC-001 T002 (`if` versus `while`) | SPEC-001 T002 | SPEC-001 T014 (JDK source) | Why two conditions and one lock? |
 | Executors, futures, cancellation, shutdown | SPEC-001 T004–T009 | SPEC-001 | SPEC-006 T001 | What does `close()` do that `shutdown()` does not? |
+| Structured concurrency (JEP 505, preview) | SPEC-006 T008 (leaked subtask) | SPEC-006 T008 | — | Which lifetime does the scope own that an executor does not? |
 | Liveness: deadlock, starvation, livelock | SPEC-001 T013 | SPEC-004 T006 (fair admission) | SPEC-009 T004 | What is your starvation bound? |
-| Lock-free and CAS | SPEC-001 T015 (ABA, optional) | SPEC-001 T015 | SPEC-003 T005 (false sharing) | Why does `LongAdder` pad? |
+| Lock-free and CAS | SPEC-001 T015 (ABA) | SPEC-001 T015 | SPEC-003 T005 (false sharing) | Why does `LongAdder` pad? |
 | Deterministic testing of concurrent code | SPEC-004 T003 (flaky sleep test) | SPEC-004 T003 | SPEC-005 T002, SPEC-007 T006 | What can simulation not find? |
 | Group commit as a concurrency design | SPEC-007 T004 | SPEC-007 T004 | SPEC-008 (`commit_delay`) | How does each writer know it is covered? |
 | Work stealing | SPEC-006 T003 | SPEC-006 T003 | — | What granularity makes stealing pay? |
@@ -103,6 +104,9 @@ Reading: Alex Petrov, *Database Internals*. *DDIA* ch. 3 and 7. The PostgreSQL m
 | Idempotency, lost replies | SPEC-011 T005 | SPEC-011 T005 | SPEC-012 T001 | How long does your guarantee last? |
 | Fault injection, history checking | SPEC-011 T006–T007 | SPEC-011 | SPEC-017 T006 | What does an `info` operation mean? |
 | Partitioning, sharded ownership | SPEC-017 T004 | SPEC-018 T006 | — | What happens to global limits? |
+| Check-then-act across processes (pause, per-workflow limits, clear) | SPEC-009 T008 | SPEC-013 T008, SPEC-010 T007 | — | Which commit does the other process's commit have to be ordered against? |
+| Routing and liveness of unserved work | SPEC-011 T008 | SPEC-011 T008 | SPEC-017 | How would you notice a queue nobody consumes? |
+| Event-triggered work (assets) | SPEC-013 T007 | SPEC-013 T007 | SPEC-016 | Is it one run per event, or one per batch of events? |
 
 Reading: *DDIA* ch. 5–9. Kleppmann on distributed locking. Gray & Cheriton on leases. The Chubby paper. Jepsen analyses.
 
@@ -117,6 +121,8 @@ Reading: *DDIA* ch. 5–9. Kleppmann on distributed locking. Gray & Cheriton on 
 | Timeouts, retries, deadlines, circuit breakers | SPEC-005 T002, SPEC-012 T005 | Which single layer retries? |
 | Sagas and compensation | SPEC-012 T006 | What can a concurrent reader observe mid-saga? |
 | Reconciliation | SPEC-012 T007 | What still needs a human? |
+| Callbacks and notifications | SPEC-012 T008 | What keeps a slow receiver out of the scheduler's critical path? |
+| Log shipping and live tails | SPEC-006 T009, SPEC-014 T009 | Who owns a log while the attempt runs, and after? |
 | Distributed tracing | SPEC-017 T002 | How does context cross an asynchronous hop? |
 
 ## 9. Designing Data-Intensive Applications, chapter by chapter
@@ -157,6 +163,7 @@ Reading: *DDIA* ch. 5–9. Kleppmann on distributed locking. Gray & Cheriton on 
 | Machine credentials | SPEC-020 T004 | What can a stolen worker token do, and for how long? |
 | Deserialization, SSRF | SPEC-020 T005 | Which input reaches a network call? |
 | Supply chain | SPEC-020 T006 | What do you ship that you did not write? |
+| Connections, variables and secrets backends | SPEC-020 T008 | What can masking never catch? |
 | Threat modeling | SPEC-020 T007 | Which risks did you accept, and why? |
 
 ## 12. Interview readiness (career track)

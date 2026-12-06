@@ -4,7 +4,8 @@
 
 **Created** 2026-12-03
 
-**Revised** 2026-12-05 — Was SPEC-009. Adds reproduction labs. Technically depends on SPEC-009, and is learned after SPEC-012. Adds optional asset-triggered scheduling (User Story 4, T007).
+**Revised** 2026-12-05 — Was SPEC-009. Adds reproduction labs. Technically depends on SPEC-009, and is learned after SPEC-012. Adds asset-triggered scheduling (User Story 4, T007).
+**Revised** 2026-12-06 — Asset-triggered scheduling is mandatory. Adds operator schedule control: pause, resume and manual runs with parameters (User Story 5, T008).
 **Status** Prepared for manual work after prerequisite review
 
 **Input** [Roadmap SPEC-013](../../docs/ROADMAP.md#spec-013--timetables-scheduling-and-backfill). Generate ordinary and historical Workflow Runs with durable interval identity, version pinning, and bounded admission.
@@ -26,7 +27,7 @@ A reporting team closes its daily transaction ledger at the reporting zone’s d
 
 ## Scope
 
-Versioned schedule definitions with fixed-duration and local-calendar rules, ordinary due-run creation, configurable catch-up, and restartable historical batch creation. The baseline supports daily calendar recurrence and fixed intervals. A restricted cron projection is an explicit final exercise with its own validated syntax subset. An optional exercise adds asset-triggered runs: a consumer workflow runs when assets produced by FlowEngine tasks are updated.
+Versioned schedule definitions with fixed-duration and local-calendar rules, ordinary due-run creation, configurable catch-up, and restartable historical batch creation. The baseline supports daily calendar recurrence and fixed intervals. A restricted cron projection is an explicit final exercise with its own validated syntax subset. Asset-triggered runs let a consumer workflow run when assets produced by FlowEngine tasks are updated. Operators can pause and resume a workflow's scheduling and start a manual run with validated parameters.
 
 ### Non-goals
 
@@ -73,13 +74,13 @@ A maintainer can compare aligned historical expectations before adopting an upda
 1. Given a new schedule revision becomes effective, when old and new candidate intervals overlap, then the explicit cutover policy selects one applicable revision without altering an existing run.
 2. Given unsupported cron syntax or an invalid local schedule rule, when it is submitted, then validation rejects it before discovery begins.
 
-### User Story 4 — Run when upstream data is updated (P4, optional)
+### User Story 4 — Run when upstream data is updated (P4)
 
 A reporting workflow runs when the ledger it reads has been updated, not at a
 fixed time. This is Airflow 3's asset-triggered (data-aware) scheduling.
 
 **Why this priority** It reuses durable run identity from User Story 1 and adds
-a second trigger source. It is optional and unlocks no mandatory work.
+a second trigger source, which Airflow 3 treats as a first-class scheduling mode.
 
 **Independent test** A producer task updates an asset; a consumer workflow that
 depends on it gets exactly one run, even with a crash and two schedulers.
@@ -88,6 +89,25 @@ depends on it gets exactly one run, even with a crash and two schedulers.
 
 1. Given a producer task succeeds and declares an output asset, when the scheduler is killed at any point after the success commit, then the asset update is not lost and the consumer eventually gets a run.
 2. Given several updates arrive before the consumer runs and two schedulers observe them, when runs are created, then the documented policy (coalesce or one run per update) holds with no duplicate run, and each run records which updates it consumed.
+
+### User Story 5 — Pause, resume and start runs by hand (P5)
+
+An operator pauses the daily ledger workflow during an incident, resumes it
+later, and starts one manual run with a parameter that selects a ledger account.
+This is Airflow's pause toggle and "trigger DAG with config".
+
+**Why this priority** It reuses run identity, catch-up and run creation, and adds
+operator intent as a third run source next to the timetable and assets.
+
+**Independent test** Pause while two schedulers are mid-pass, resume after
+several missed intervals, and start a manual run with valid and invalid parameters.
+
+**Acceptance scenarios**
+
+1. Given a workflow is paused while a scheduler is creating runs, when the pause commits, then no ordinary or asset-triggered run is created after the pause point, and runs already created keep running.
+2. Given a workflow resumes after missed intervals, when the scheduler runs, then the catch-up policy from User Story 2 decides which intervals get runs, exactly as after scheduler downtime.
+3. Given a manual run request with parameters, when the parameters fail the workflow's declared schema, then the request is rejected with a reason and no run exists. When they pass, the run records the validated parameters and tasks can read them.
+4. Given the same manual run request is retried after a lost response, then one run exists.
 
 ### Edge cases and failure scenarios
 
@@ -114,7 +134,9 @@ Airflow 3 assets (called datasets before 3.0): a task lists assets as `outlets`.
 - **FR-004** A backfill MUST offer a deterministic read-only preview, classify existing runs, use a stable request identity, and capture applicable interval bounds and version selection policy. Default execution fills missing intervals and converges with ordinary discovery. Explicit replay of eligible terminal intervals MUST create separately identifiable historical runs and preserve prior run and attempt histories.
 - **FR-005** An accepted backfill MUST materialize runs in bounded passes and enforce its persisted active-run limit alongside ordinary global workflow and weighted task pool limits. Available ordinary capacity MUST remain usable while a history request is pending.
 - **FR-006** Schedule revision activation MUST have an explicit non-overlapping ownership policy for interval boundaries around cutover, preserving existing run pins. A restricted cron exercise MUST document and validate its supported subset, zone policy, and rejection of unsupported syntax.
-- **FR-007** (optional) A task's declared asset update MUST be recorded atomically with its success. A consumer run MUST be created at most once per documented trigger condition across schedulers, MUST record the updates it consumed, and MUST follow a documented coalescing policy.
+- **FR-007** A task's declared asset update MUST be recorded atomically with its success. A consumer run MUST be created at most once per documented trigger condition across schedulers, MUST record the updates it consumed, and MUST follow a documented coalescing policy.
+
+- **FR-008** Pausing a workflow MUST stop new ordinary and asset-triggered run creation from a committed pause point across all schedulers, without cancelling existing runs. Resuming MUST apply the configured catch-up policy. A manual run MUST carry a request identity, MUST validate its parameters against a schema declared on the Workflow Definition Version, and MUST store the validated parameters immutably with the run.
 
 ### Non-functional requirements
 
@@ -128,7 +150,9 @@ Airflow 3 assets (called datasets before 3.0): a task lists assets as `outlets`.
 - **Timed occurrence** Data interval, logical date and earliest due instant.
 - **Workflow Run** One realized timed or explicitly replayed execution.
 - **Backfill request** Durable historical intent and its progress.
-- **Asset and asset update** (optional) A named data product, and a durable record that a successful task attempt updated it.
+- **Asset and asset update** A named data product, and a durable record that a successful task attempt updated it.
+- **Pause state** Durable, versioned operator intent that suspends run creation for a workflow.
+- **Run parameters** Validated, immutable key-value input of a run, declared by a parameter schema on the definition version.
 
 See the [conceptual model](data-model.md) and [behavioral contracts](contracts/behavior.md).
 
@@ -159,7 +183,8 @@ See the [conceptual model](data-model.md) and [behavioral contracts](contracts/b
 - **SC-003** Preview then process a 365-day historical request with bounded work and active-run capacity while ordinary work remains serviceable under its configured limits.
 - **SC-004** Replay the same explicit repair request after a simulated lost response and observe one additional run per selected interval, with original history preserved.
 - **SC-005** Demonstrate one schedule cutover with a race and one accepted and rejected restricted cron expression using deterministic fixtures.
-- **SC-006** (optional) With two schedulers and a scheduler kill injected after the producer's success commit, observe no lost asset update and no duplicate consumer run, and show the consumed updates for each run.
+- **SC-006** With two schedulers and a scheduler kill injected after the producer's success commit, observe no lost asset update and no duplicate consumer run, and show the consumed updates for each run.
+- **SC-007** Pause during an active scheduler pass creates no run after the pause point. Resume follows the catch-up policy. A manual run with invalid parameters is rejected, and a retried manual request yields one run.
 
 ## Assumptions and dependencies
 

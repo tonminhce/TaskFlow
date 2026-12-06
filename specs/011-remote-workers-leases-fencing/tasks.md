@@ -125,10 +125,36 @@ Confirm SPEC-010's server, transaction rules and SPEC-009's admission. Choose th
   - **Read** [Jepsen analyses](https://jepsen.io/analyses), Kingsbury & Alvaro, "Elle: Inferring Isolation Anomalies from Experimental Observations" (VLDB 2020).
   - **Done when** Checker results, including the caught broken variant, are reviewed.
 
+### T008 — Route assignments through worker queues
+
+- [ ] T008 [US5] Route each task to workers that serve its queue, without breaking capacity, fairness or fencing.
+  - **Dependencies** T002, T004. Do it after T007 so the history checker covers routing.
+  - **Reproduce** Run a task that needs a resource only one worker has on any
+    worker that pulls it, and show it fail. Then add a queue filter to the pull
+    query and fill one queue: show that `LIMIT n` batches of the busy queue keep
+    another queue's work waiting (the SPEC-009 T004 starvation again).
+  - **Understand** Explain how Airflow's `queue` attribute and Celery queues
+    route work, why routing is a filter on who may claim, not a separate
+    scheduler, and why a queue without a consumer is a liveness problem that only
+    observability can reveal.
+  - **Design** Choose how a task resolves its queue, how a worker declares its
+    queues in the execution API, how the pull query stays starvation-aware per
+    queue, and what the operator sees for an unserved queue.
+  - **Build** Queue routing in assignment and the unserved-queue report (FR-009).
+  - **Prove** Both reproductions fail against the fixed version, the history
+    checker passes with routed work, and an unserved queue drains once a worker
+    starts (SC-005).
+  - **Evaluate** Compare routing by queue with routing by worker labels and
+    selectors (Kubernetes node selectors). Which one would you need for
+    heterogeneous capacity?
+  - **Read** [Airflow Celery executor queues](https://airflow.apache.org/docs/apache-airflow-providers-celery/stable/celery_executor.html#queues),
+    *Enterprise Integration Patterns* on Message Router.
+  - **Done when** Reproductions, fix and evaluation are reviewed.
+
 ## Dependencies & Execution Order
 
 ```text
-T001 → T002 → T003 → T004 → T005 → T006 → T007
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008
 ```
 
 ## Traceability
@@ -139,5 +165,6 @@ T001 → T002 → T003 → T004 → T005 → T006 → T007
 | SC-002 | T003, T004 |
 | SC-003 | T005–T007 |
 | SC-004 | T003 |
+| SC-005 | T008 |
 
 NFR-001 is evidenced in T002 (worker technology choice, framework-free core). NFR-002 is evidenced in T005–T007 (identifiable, credential-free diagnostics).

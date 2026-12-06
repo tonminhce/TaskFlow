@@ -1,31 +1,31 @@
 # FlowEngine preparation status
 
-**As of** 2026-12-05 (curriculum revision; see [curriculum review](CURRICULUM_REVIEW.md))
+**As of** 2026-12-06 (curriculum revision of 2026-12-05, see [curriculum review](CURRICULUM_REVIEW.md); on 2026-12-06 all optional tasks became required and eight tasks were added for Airflow features that had no task)
 
 | Feature | Documentation status | Tasks (complete / total) |
 | --- | --- | --- |
-| SPEC-001 · Java Concurrency Primitives | **Active.** T001 complete, T002 under review. Labs T011–T015 added. | 1 / 15 (1 optional) |
+| SPEC-001 · Java Concurrency Primitives | **Active.** T001 complete, T002 under review. Labs T011–T015 added. | 1 / 15 |
 | SPEC-002 · Workflow Definition and DAG Model | Revised: typed wiring and manifest moved out, read model and task kinds added | 0 / 5 |
 | SPEC-003 · JVM Runtime Laboratory | **New** | 0 / 6 |
 | SPEC-004 · Local Workflow Execution Engine | Revised (was 003): simulation, priority, starvation | 0 / 8 |
 | SPEC-005 · Task Lifecycle and Failure Handling | Revised (was 004): state machine, backoff, jitter | 0 / 6 |
-| SPEC-006 · Execution Isolation and Process Supervision | Reframed (was 005): supervision mandatory | 0 / 8 (1 optional) |
+| SPEC-006 · Execution Isolation and Process Supervision | Reframed (was 005): supervision mandatory. Structured Concurrency lab required, per-attempt task logs added (T009) | 0 / 9 |
 | SPEC-007 · Durability Laboratory: Write-Ahead Journal | **New**, needs ADR 0007 | 0 / 6 |
 | SPEC-008 · PostgreSQL Workflow Runtime | Revised (was 006) | 0 / 7 |
-| SPEC-009 · Multi-Scheduler Coordination | Revised (was 007) | 0 / 7 |
-| SPEC-010 · Spring Boot Control Plane | **New** (split from old 008), needs ADR 0009 | 0 / 6 |
-| SPEC-011 · Remote Workers, Leases and Fencing | Revised (was 008) | 0 / 7 |
-| SPEC-012 · External Effects, Idempotency and the Outbox | **New** (from old 008 T007 and 014), needs ADR 0009 | 0 / 7 |
-| SPEC-013 · Timetables, Scheduling and Backfill | Renumbered (was 009), reproduction steps added, optional asset scheduling (T007) | 0 / 7 (1 optional) |
-| SPEC-014 · Task Data Passing and Artifact Storage | Revised (was 012): small typed outputs added | 0 / 8 |
+| SPEC-009 · Multi-Scheduler Coordination | Revised (was 007). Per-workflow limits and `depends_on_past` added (T008) | 0 / 8 |
+| SPEC-010 · Spring Boot Control Plane | **New** (split from old 008), needs ADR 0009. Clear and rerun added (T007) | 0 / 7 |
+| SPEC-011 · Remote Workers, Leases and Fencing | Revised (was 008). Worker queues added (T008) | 0 / 8 |
+| SPEC-012 · External Effects, Idempotency and the Outbox | **New** (from old 008 T007 and 014), needs ADR 0009. Callbacks and notifications added (T008) | 0 / 8 |
+| SPEC-013 · Timetables, Scheduling and Backfill | Renumbered (was 009), reproduction steps added. Asset scheduling (T007) required, pause and manual runs with parameters added (T008) | 0 / 8 |
+| SPEC-014 · Task Data Passing and Artifact Storage | Revised (was 012): small typed outputs added. Remote task logs added (T009) | 0 / 9 |
 | SPEC-015 · Dynamic Task Mapping | Renumbered (was 010), now depends on SPEC-014 | 0 / 6 |
 | SPEC-016 · Deferrable Tasks and Trigger Engine | Renumbered (was 011), reproduction steps added | 0 / 6 |
 | SPEC-017 · Observability and Capacity Engineering | Revised (was 013): capacity capstone | 0 / 7 |
-| SPEC-018 · Optional: Partitioning, Streaming and Caching | Revised (was 014), optional | 0 / 6 (all optional) |
+| SPEC-018 · Partitioning, Streaming and Caching Evaluation | Revised (was 014). Required evaluation, adoption gated by ADR 0006 | 0 / 6 |
 | SPEC-019 · Delivery Engineering (track) | **New** track, activated with anchors, needs ADR 0010 | 0 / 7 |
-| SPEC-020 · Security Fundamentals (track) | **New** track, activated with anchors, needs ADR 0010 | 0 / 7 |
+| SPEC-020 · Security Fundamentals (track) | **New** track, activated with anchors, needs ADR 0010. Connections and variables added (T008) | 0 / 8 |
 
-**Total** 142 tasks, 1 complete, including 14 track tasks. The [core path](ROADMAP.md#core-path) covers 77 of them. Interview preparation lives in the [career track](career/README.md). See the [task index](MASTER_TASK_INDEX.md).
+**Total** 150 tasks, 1 complete, including 15 track tasks. None is optional. The [core path](ROADMAP.md#core-path) covers 85 of them. Interview preparation lives in the [career track](career/README.md). See the [task index](MASTER_TASK_INDEX.md).
 
 ## Evidence collected during preparation
 

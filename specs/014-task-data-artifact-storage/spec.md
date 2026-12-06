@@ -6,6 +6,8 @@
 
 **Revised** 2026-12-05 — Was SPEC-012. Moved before mapping and extended with small typed outputs (from the old SPEC-002 typed wiring), because mapping needs task outputs.
 
+**Revised** 2026-12-06 — Adds shipping and serving per-attempt task logs from remote workers (User Story 6, T009).
+
 **Status** Prepared for manual work after prerequisite review
 
 **Input** [Roadmap SPEC-014](../../docs/ROADMAP.md#spec-014--task-data-passing-and-artifact-storage). Publish and consume immutable Artifact References while transferring large bytes through bounded streams and recovering interrupted storage work.
@@ -28,7 +30,7 @@ Tasks need to hand results to their successors. A count or a file path is small.
 
 ## Scope
 
-Small structured metadata and opaque Artifact References, file-backed streaming staging and publication, bounded transfer and one streaming transform, checksum-tracked verification, and restart-aware orphan reconciliation. Exhibit two worker JVMs that share compatible access to the same storage root.
+Small structured metadata and opaque Artifact References, file-backed streaming staging and publication, bounded transfer and one streaming transform, checksum-tracked verification, and restart-aware orphan reconciliation. Task logs captured on workers (SPEC-006 T009) are published as attempt-scoped artifacts and served to operators, including while the attempt runs. Exhibit two worker JVMs that share compatible access to the same storage root.
 
 ### Non-goals
 
@@ -85,6 +87,25 @@ An operator needs interrupted bytes cleaned up while references and active reade
 1. Given physical bytes exist without a confirmed metadata binding, when reconciliation runs, then the bytes remain invisible to ordinary resolution and are eligible for cleanup only under the approved safe policy.
 2. Given a published reference or active reader is protected by policy, when cleanup runs or is interrupted, then it cannot leave a misleading successful resolution.
 
+### User Story 6 — Read a task's log from anywhere (P6)
+
+An operator reads the log of attempt 2 of a failed task through the control
+plane, after the worker that ran it is gone, and follows the live log of a task
+that is still running on another worker.
+
+**Why this priority** It reuses streaming transfer, publication and authorized
+resolution for the data operators read most.
+
+**Independent test** Run a task on one worker, kill the worker after the task
+finishes, then read the log from the control plane. Follow a running task's log
+from the control plane while it writes.
+
+**Acceptance scenarios**
+
+1. Given an attempt has finished and its log was published, when its worker is gone, then the log is readable through the control plane with its integrity verified.
+2. Given an attempt is running, when an operator follows its log from an offset, then new lines arrive without reading the whole log again, and the stream ends when the attempt's final log is published.
+3. Given the worker dies before publishing, then the log is reported as incomplete with the last known offset, never as missing without explanation.
+
 ### Edge cases and failure scenarios
 
 - Interrupted or failed copy, storage exhausted or unavailable, and excessive uncompressed output.
@@ -111,6 +132,7 @@ Airflow passes small values as XCom rows keyed by DAG, run, task and map index, 
 
 - **FR-007** Tasks MUST be able to publish small outputs identified by run, task and attempt, within a documented size limit, readable by downstream tasks through the execution API. Stale owners MUST NOT publish.
 - **FR-008** Task inputs and outputs MUST be declarable with a supported type vocabulary. Incompatible wiring MUST be rejected before the run starts.
+- **FR-009** Each attempt's log MUST be published as an attempt-scoped artifact after the attempt ends, through the same bounded streaming and publication path. While the attempt runs, the control plane MUST serve the live log from the owning worker by offset, with authorization. A log that was never published MUST be reported as incomplete with its last known offset.
 
 ### Non-functional requirements
 
@@ -126,6 +148,7 @@ Airflow passes small values as XCom rows keyed by DAG, run, task and map index, 
 - **Publication intent** Request to associate one validated artifact with an authorized execution outcome.
 - **Staging object** Temporary physical data owned by a write attempt.
 - **Retention decision** Operator-visible lifecycle eligibility for cleanup or retirement.
+- **Attempt log** The output of one attempt: live on its worker while running, then an immutable published artifact.
 
 See the [conceptual model](data-model.md) and [behavioral contracts](contracts/behavior.md).
 
@@ -155,6 +178,7 @@ See the [conceptual model](data-model.md) and [behavioral contracts](contracts/b
 - **SC-002** After a lost publication response and stale retry, observe one stable authorized output binding and exact original bytes resolved across two worker JVMs in the supported topology.
 - **SC-003** For interruption before completion, after finalization before bind, and after binding before acknowledgement, enumerate recoverable observed states and never resolve staging data or orphan bytes as successful output.
 - **SC-004** Exercise bounded reconciliation and declared retention with protected readers, incompatible storage locality, and a corrupt artifact. After recovery return the documented result for each.
+- **SC-005** A finished attempt's log is readable through the control plane after its worker is gone, a running attempt's log can be followed by offset from another process, and an unpublished log is reported as incomplete.
 
 ## Assumptions and dependencies
 

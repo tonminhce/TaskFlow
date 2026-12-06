@@ -2,7 +2,7 @@
 
 **Feature** `SPEC-010` · `010-spring-boot-control-plane`
 
-**Prepared** 2026-12-05
+**Prepared** 2026-12-05 · **Revised** 2026-12-06 (adds clearing and rerunning task instances, User Story 5, T007)
 
 **Status** Prepared for manual work after SPEC-009. Requires acceptance of [ADR 0009](../../docs/adr/0009-service-decomposition-and-spring-boot-adapters.md) at activation.
 
@@ -37,7 +37,8 @@ Actuator health and Micrometer metrics, and testing with slices and Testcontaine
 
 A laboratory mini container and transaction proxy in plain Java, then a
 Spring Boot `flow-server` module that hosts the scheduler loop and an operator
-REST API (start a run, cancel, inspect runs, tasks and attempts) on top of
+REST API (start a run, cancel, clear and rerun tasks, inspect runs, tasks and
+attempts) on top of
 `flow-core` and `flow-persistence`. Domain and core remain framework-free
 (Constitution IV).
 
@@ -76,6 +77,18 @@ apply transactions through a JDK dynamic proxy, then reproduce self-invocation.
 
 1. Liveness and readiness reflect scheduler and database state. Metrics expose scheduler pass duration and pool usage with bounded labels.
 
+### User Story 5 — Clear a failed task and rerun it with its downstream (P5)
+
+An operator fixes a bad input and clears a failed task in yesterday's run. The
+task and its downstream tasks run again as new attempts, the run reopens, and
+the earlier attempts remain in history. This is Airflow's "Clear".
+
+**Independent test** Clear a failed task with downstream while a scheduler pass
+is running, then clear the same task twice concurrently.
+
+1. Clearing creates exactly one new eligible attempt per cleared task instance, keeps all earlier attempts, and moves a finished run back to running.
+2. Clearing a task that is currently running is rejected or handled by a documented policy, never by silently losing the running attempt's result.
+
 ## Requirements
 
 - **FR-001** A laboratory container MUST resolve constructor injection, detect dependency cycles, and manage start and stop order. It MUST NOT become production code.
@@ -85,6 +98,7 @@ apply transactions through a JDK dynamic proxy, then reproduce self-invocation.
 - **FR-005** The scheduler loop and heartbeat MUST be lifecycle-managed: they start after the context is ready and stop, draining the current pass, before the datasource closes.
 - **FR-006** Transaction boundaries MUST match SPEC-008's transition boundaries. Each pitfall in "Reproduce first" MUST have a regression test.
 - **FR-007** Health and readiness endpoints MUST reflect database connectivity and scheduler heartbeat. Metrics MUST avoid unbounded labels such as run IDs.
+- **FR-008** The operator API MUST clear task instances, optionally with their downstream or upstream closure and only failed ones, through one conditional transaction per request. Clearing MUST preserve attempt history, reopen a final run, be idempotent for a repeated request identity, and apply a documented policy to running instances. A preview MUST list the instances a clear would affect.
 - **NFR-001** Spring Boot and dependency versions are pinned and verified compatible with Java 25 at activation.
 - **NFR-002** Integration tests use Testcontainers. Slice tests are used where they shorten feedback without hiding behavior.
 
@@ -94,6 +108,7 @@ apply transactions through a JDK dynamic proxy, then reproduce self-invocation.
 - **SC-002** A run completes end to end through the REST API on Spring Boot with unchanged SPEC-008/009 invariants.
 - **SC-003** All five pitfalls are reproduced, explained and guarded by tests.
 - **SC-004** Graceful shutdown completes a scheduler pass and releases the pool without errors.
+- **SC-005** A cleared failed task and its downstream rerun to success with complete attempt history, concurrent clears of the same task create one new attempt each, and a clear racing a scheduler pass leaves no task both running and eligible.
 
 ## Prior art
 

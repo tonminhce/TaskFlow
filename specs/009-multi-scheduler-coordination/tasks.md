@@ -75,6 +75,32 @@ starts N scheduler processes against one database and can pause them at named po
   - **Read** [Airflow scheduler source](https://github.com/apache/airflow/blob/619a787ac81e8b7c8a9102fc78e3f0b00625d04e/airflow-core/src/airflow/jobs/scheduler_job_runner.py), [scheduler tuning docs](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/scheduler.html).
   - **Done when** The fix and its measurements are reviewed.
 
+### T008 — Enforce per-workflow limits and `depends_on_past`
+
+- [ ] T008 [US5] Bound one workflow's runs and tasks across schedulers, and order a task after its previous run.
+  - **Dependencies** T003, T004.
+  - **Reproduce** (a) Check a workflow's active-task count with a `SELECT count(*)`
+    and admit in a separate statement. With two schedulers, show the limit
+    exceeded. (b) Put a limited workflow's tasks at the front of the candidate
+    batch and show other workflows starve behind it. (c) Fail the previous run of a
+    `depends_on_past` task and show the next instance waits forever with no visible reason.
+  - **Understand** Explain why a per-workflow limit is one more pool from T003's
+    point of view, and where it differs (one limit per workflow instead of one
+    shared pool). Explain how Airflow applies `max_active_runs`, `max_active_tasks`
+    and `depends_on_past`, and why the last one is a dependency on time, not on the graph.
+  - **Design** Decide where each limit is counted (derived counter or count query),
+    how T004's starvation-aware selection skips a workflow at its limit, and what
+    "previous run" means. Record the question SPEC-013 must answer again after
+    backfills and manual runs exist.
+  - **Build** Per-workflow limits and `depends_on_past` (FR-009).
+  - **Prove** All three reproductions as regression tests with two schedulers, plus
+    a repaired failed run that releases the chain (SC-005).
+  - **Evaluate** Measure the extra queries or lock waits per pass that the limits add,
+    and compare with T003's global pools.
+  - **Read** [Airflow DAGs](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html),
+    [Airflow tasks and `depends_on_past`](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html).
+  - **Done when** Reproductions, fix and measurements are reviewed.
+
 ## Phase 3 — Recovery (US3)
 
 ### T005 — Detect dead schedulers and recover their work
@@ -119,7 +145,7 @@ starts N scheduler processes against one database and can pause them at named po
 ### T007 — Explain contention and scaling limits
 
 - [ ] T007 [US4] Measure how scheduler count and batch size affect throughput and fairness.
-  - **Dependencies** T004, T006.
+  - **Dependencies** T004, T006, T008.
   - **Reproduce** Add schedulers until throughput stops improving or drops.
   - **Understand** Use `pg_locks`, `pg_stat_activity.wait_event` and `pg_stat_statements`
     to explain where time goes. Explain Amdahl's law for a serialized critical section.
@@ -133,7 +159,7 @@ starts N scheduler processes against one database and can pause them at named po
 ## Dependencies & Execution Order
 
 ```text
-T001 → T002 → T003 → T004 ─────────┐
+T001 → T002 → T003 → T004 → T008 ─┐
                  └──→ T005 → T006 ─┴→ T007
 ```
 
@@ -145,5 +171,6 @@ T001 → T002 → T003 → T004 ─────────┐
 | SC-002 | T004 |
 | SC-003 | T005 |
 | SC-004 | T006, T007 |
+| SC-005 | T008 |
 
 NFR-001 is evidenced in T001–T003 (database authority). NFR-002 is evidenced in T003, T005 and T007 (declared lock scope, timeouts, batch size).

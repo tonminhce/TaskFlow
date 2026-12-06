@@ -91,6 +91,33 @@ only your own local services and throwaway data (NFR-001).
     [Airflow security model](https://airflow.apache.org/docs/apache-airflow/stable/security/security_model.html).
   - **Done when** Token tests and the comparison are reviewed.
 
+### T008 — Store connections and variables behind a secrets backend
+
+- [ ] T008 [US5] Resolve connections and variables for tasks without exposing secrets at rest, in transit or in logs.
+  - **Anchor** SPEC-011.
+  - **Dependencies** T001, T004. SPEC-006 T009 for log masking.
+  - **Reproduce** Store a connection password in plain text in a table and in an
+    environment variable. Show it in a `pg_dump`, in `/proc/<pid>/environ` (or
+    `ps eww` on macOS) and in a task log that prints its configuration.
+  - **Understand** Explain envelope encryption (data key encrypted by a key
+    encryption key), why Airflow's Fernet key needs rotation support, how a
+    secrets backend lookup order works, why caching a secret trades freshness for
+    load, and why masking only works for values the system knows.
+  - **Design** Choose the connection model, the backend order, the encryption and
+    rotation scheme, the cache lifetime, and how a task asks for a connection
+    through the execution API with its scoped token.
+  - **Build** Connection and variable resolution with encryption at rest and log
+    masking (FR-008). Use a local file or Vault dev server as the external backend.
+  - **Prove** The reproduction fails against the fixed version: ciphertext in the
+    dump, masked log output, a rotation that keeps old values readable, and a
+    token for another assignment that is refused (SC-005).
+  - **Evaluate** List what masking cannot catch (encoded, split or derived values)
+    and what that means for the threat model in T007.
+  - **Read** [Airflow connections](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/connections.html),
+    [Airflow secrets backends](https://airflow.apache.org/docs/apache-airflow/stable/security/secrets/secrets-backend/index.html),
+    [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html).
+  - **Done when** Reproduction, fix and evaluation are reviewed.
+
 ## Phase 3 — Dangerous inputs and dependencies (US2, US1)
 
 ### T005 — Refuse unsafe deserialization and server-side request forgery
@@ -133,7 +160,7 @@ only your own local services and throwaway data (NFR-001).
 
 - [ ] T007 [US4] Write a STRIDE threat model and an OWASP review.
   - **Anchor** SPEC-012.
-  - **Dependencies** T001–T005.
+  - **Dependencies** T001–T005, T008.
   - **Reproduce** Pick one data flow (operator → server → worker → ledger) and list every way it could be abused before reading any checklist.
   - **Understand** Explain trust boundaries, data-flow diagrams and STRIDE
     (spoofing, tampering, repudiation, information disclosure, denial of service,
@@ -155,6 +182,7 @@ only your own local services and throwaway data (NFR-001).
 | SC-002 | T004 |
 | SC-003 | T001, T006 |
 | SC-004 | T007 |
+| SC-005 | T008 |
 
 NFR-001 applies to every reproduction. NFR-002 is evidenced in T003 and T004.
 
@@ -164,5 +192,6 @@ NFR-001 applies to every reproduction. NFR-002 is evidenced in T003 and T004.
 SPEC-019 T001 → T006
 T002 → T003 → T004
 T002 → T005
-T001–T005 → T007
+T001–T005, T008 → T007
+T001, T004 → T008
 ```

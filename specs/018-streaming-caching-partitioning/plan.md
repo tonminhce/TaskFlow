@@ -1,22 +1,22 @@
-# Implementation Plan — Optional: Partitioning, Streaming and Caching Evaluation
+# Implementation Plan — Partitioning, Streaming and Caching Evaluation
 
 **Feature** `SPEC-018` · **Date** 2026-12-03 · **Spec** [spec.md](spec.md)
 
 ## Summary
 
-Start with evidence intake and a baseline comparison. Research bounded Kafka and Redis use cases and, optionally, partitioned scheduler ownership (T006 prototype on PostgreSQL only) separately, test each decision with failure timelines and capture the trade-off in a recommendation.
+Start with evidence intake and a baseline comparison. Research bounded Kafka and Redis use cases and partitioned scheduler ownership (T006 prototype on PostgreSQL only) separately, test each decision with failure timelines and capture the trade-off in a recommendation.
 
 ## Technical Context
 
 | Area | Constraint |
 | --- | --- |
 | Language | Java 25 where code is in scope. The domain and core remain framework-independent. |
-| System boundary | Decision and research are in scope. Optional runtime or adapter changes need a later approved ADR and specification. The T006 partitioning prototype is the only code exception (NFR-002). |
+| System boundary | Decision and research are in scope. Runtime or adapter changes need a later approved ADR and specification. The T006 partitioning prototype is the only code exception (NFR-002). |
 | Prerequisites | [SPEC-017](../017-observability-capacity-engineering/spec.md) |
 | Storage and authority | Existing PostgreSQL remains authoritative. Downstream views, subscriptions and notification signals are derived, advisory, and independently recoverable where retention permits. |
 | Testing | Use SPEC-017 reproductions or falsifiable functional acceptance, tabletop timings, explicit limits and independent contract checks. Label any projected value or proposed follow-up experiment as such. |
 | Workload and limits | Hypothetical independent audit feed for repeated financial-report lifecycle events and read-heavy status dashboard. Revalidate against actual SPEC-017 evidence or a concrete functional requirement before use. |
-| Project stage | Optional evidence and decision exercise |
+| Project stage | Required evidence and decision exercise |
 
 ## Constitution Check
 

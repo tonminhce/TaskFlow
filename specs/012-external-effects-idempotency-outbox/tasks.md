@@ -126,12 +126,38 @@ domain in one paragraph: accounts, postings, balance, double-entry.
   - **Read** The [failure model](../../docs/architecture/FAILURE_MODEL.md#effect-reconciliation-exercises).
   - **Done when** The reconciliation report is reviewed.
 
+### T008 — Deliver task callbacks and notifications through the outbox
+
+- [ ] T008 [US5] Run declared success, failure and retry callbacks without losing them or letting them change outcomes.
+  - **Dependencies** T004, T005.
+  - **Reproduce** On a throwaway branch, call the notification webhook inside the
+    scheduler right after committing a failure. (a) Kill the process between commit
+    and call: the notification is lost. (b) Make the webhook take 30 seconds: every
+    scheduling pass stalls. (c) Throw from the callback: the task is marked failed
+    for the wrong reason or the pass aborts.
+  - **Understand** Explain why a callback is the T003 dual-write problem again,
+    why it must leave the scheduler's critical path, and where Airflow 3 runs
+    callbacks (worker for task callbacks, DAG processor for DAG callbacks) and why.
+  - **Design** Choose the callback declaration on the definition, the event
+    payload and identity, who executes callbacks, and the deadline, retry budget
+    and final-failure record (reuse T005).
+  - **Build** Callback events in the outbox and a bounded callback executor (FR-009).
+  - **Prove** All three reproductions fail against the fixed version, including
+    kills around the outcome commit and a receiver that deduplicates by event identity (SC-005).
+  - **Evaluate** Compare callbacks with an event subscription where receivers read
+    the T003 lifecycle stream. Which one keeps the definition simpler, and which
+    one gives operators more control?
+  - **Read** [Airflow callbacks](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/logging-monitoring/callbacks.html),
+    [Airflow notifications](https://airflow.apache.org/docs/apache-airflow/stable/howto/notifications.html).
+  - **Done when** Reproductions, fix and evaluation are reviewed.
+
 ## Dependencies & Execution Order
 
 ```text
 T001 → T002 → T005
   │      └──→ T006 → T007
-  └──→ T003 → T004
+  └──→ T003 → T004 ─┐
+          T005 ──────┴→ T008
 ```
 
 ## Traceability
@@ -142,5 +168,6 @@ T001 → T002 → T005
 | SC-002 | T003, T004 |
 | SC-003 | T005 |
 | SC-004 | T006, T007 |
+| SC-005 | T008 |
 
 NFR-001 is evidenced in T001 and T003 (separate schemas, versioned contracts). NFR-002 is evidenced in T005.

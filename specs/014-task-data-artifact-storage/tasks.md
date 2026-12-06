@@ -161,6 +161,27 @@ Stop the writer at storage and metadata boundaries, reopen artifact access and i
   - **Definition of Done** Submit reproducible workload and diagnostics, integrity comparisons, and scope of throughput/leak observations.
   - **Traceability** FR-006, NFR-001, NFR-002, SC-001, SC-004.
 
+## Phase 5 — User Story 6 (P6)
+
+Read finished and live task logs through the control plane, independent of the worker that ran the attempt.
+
+### T009 — Ship and serve task logs from remote workers
+- [ ] T009 [US6] Publish each attempt's log as an artifact and serve live logs by offset through the control plane.
+  - **Dependencies** T006, SPEC-006 T009.
+  - **Reproduce** Leave logs on the worker's disk only. Kill the worker after the task finishes and show the log is gone. Then serve a live log by re-reading the whole file on every request and measure the cost on a 1 GiB log.
+  - **Evaluate** Compare your design with Airflow's two paths (worker log server while running, remote logging after the attempt) and record what an operator sees in the gap between them.
+  - **Problem and context** Operators debug failures from logs, but the worker that wrote them may be gone, and a running attempt's log keeps growing.
+  - **Learning objectives** Reusing a publication path for a new artifact kind, offset-based streaming reads, live versus published sources of truth, authorization on diagnostic data.
+  - **Constraints and invariants** A published log is immutable and attempt-scoped. Live reads never block the attempt's writer. Secrets masked at capture stay masked. (INV-001, INV-002, INV-004).
+  - **Expected behavior** Finished logs are served from published artifacts, running logs from the owning worker by offset, and missing logs as incomplete with a reason.
+  - **Acceptance criteria** Read a finished log after the worker is killed, follow a live log across a log rotation or truncation marker, and see an incomplete log reported after a worker crash before publication.
+  - **Required test scenarios** Worker gone after publication, worker crash before publication, reader faster than writer, reader slower than writer, unauthorized reader, very large log. Failure cases FS-001, FS-002, FS-005.
+  - **Design questions** Who owns the live log while the attempt runs, and when does ownership move to the published artifact? What does an offset mean once a truncation marker is inserted?
+  - **Primary sources** [Airflow logging for tasks](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/logging-monitoring/logging-tasks.html) · [Java 25 FileChannel](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/FileChannel.html).
+  - **Review focus** Check that live and published reads agree on content and offsets, and that the writer never waits for a reader.
+  - **Definition of Done** Submit the three log-source scenarios with evidence and the comparison with Airflow.
+  - **Traceability** FR-009, SC-005.
+
 ## Dependencies & Execution Order
 
 | Task | Prerequisites | Coverage |
@@ -173,6 +194,7 @@ Stop the writer at storage and metadata boundaries, reopen artifact access and i
 | T006 | T005 | FR-004, INV-001, INV-002, INV-003, SC-002, FS-002, FS-003, FS-005 |
 | T007 | T006 | FR-005, NFR-001, NFR-002, INV-001, INV-003, INV-005, SC-003, SC-004, FS-002, FS-004, FS-005 |
 | T008 | T007 | FR-006, NFR-001, NFR-002, INV-001, INV-003, INV-004, SC-001, SC-004, FS-001, FS-005 |
+| T009 | T006, SPEC-006 T009 | FR-009, INV-001, INV-002, INV-004, SC-005, FS-001, FS-002, FS-005 |
 
 ## Implementation Strategy
 

@@ -2,7 +2,7 @@
 
 **Feature** `SPEC-009` · `009-multi-scheduler-coordination`
 
-**Created** 2026-12-03 · **Revised** 2026-12-05 (was SPEC-007 "High Availability Scheduler"; adds starvation, orphan recovery, leader election and a comparison with Airflow, Quartz and db-scheduler)
+**Created** 2026-12-03 · **Revised** 2026-12-05 (was SPEC-007 "High Availability Scheduler"; adds starvation, orphan recovery, leader election and a comparison with Airflow, Quartz and db-scheduler) · **Revised** 2026-12-06 (adds per-workflow limits and `depends_on_past`, User Story 5, T008)
 
 **Status** Prepared for manual work after SPEC-008
 
@@ -36,8 +36,8 @@ on a database, and contention measurement (`pg_locks`, wait events).
 
 Several scheduler JVMs with local execution, coordinating through PostgreSQL.
 Claim uniqueness, weighted multi-pool admission, starvation-aware selection,
-scheduler heartbeats with orphan and stuck-queued recovery, and a
-leader-elected comparator.
+scheduler heartbeats with orphan and stuck-queued recovery, per-workflow
+active-run and active-task limits, `depends_on_past`, and a leader-elected comparator.
 
 ### Non-goals
 
@@ -66,6 +66,12 @@ heartbeat and adopts or resets that work according to policy. Capacity accountin
 The operator runs the same workload with N leaderless schedulers and with one
 elected leader plus standbys, and compares throughput, latency, lock waits and failover time.
 
+### User Story 5 — Limit one workflow without starving the others (P5)
+
+A heavy workflow is limited to one active run and four active tasks, and its
+daily task waits for yesterday's instance of the same task to succeed. Other
+workflows keep using the free global capacity.
+
 ## Requirements
 
 - **FR-001** Admit only logically eligible work. Publish each admitted item
@@ -81,6 +87,7 @@ elected leader plus standbys, and compares throughput, latency, lock waits and f
 - **FR-007** A leader-elected variant MUST guarantee at most one active leader
   per committed decision. Its failover time MUST be measured.
 - **FR-008** Observe decision lag, admission waits, lock waits and connection use for one and several schedulers.
+- **FR-009** Per-workflow limits on active runs and on active tasks MUST hold across all schedulers at every committed decision, together with the global pool limits. A task with `depends_on_past` MUST NOT start until the same task in the workflow's previous run (ordered by run start here, by logical date once SPEC-013 adds schedules) has a final successful or skipped outcome, and the waiting reason MUST be visible. A limited workflow MUST NOT block admissible work of other workflows.
 - **NFR-001** PostgreSQL is the coordination authority. JVM locks are local optimizations only.
 - **NFR-002** Declare lock scope, isolation level, batch size, heartbeat and timeout values, and progress assumptions.
 
@@ -90,6 +97,7 @@ elected leader plus standbys, and compares throughput, latency, lock waits and f
 - **SC-002** The starvation reproduction is fixed and a regression test guards it.
 - **SC-003** Scheduler death leads to recovery within a measured bound, with consistent accounting.
 - **SC-004** A comparison report of leaderless versus leader-elected designs under the same workload.
+- **SC-005** Two schedulers racing on a workflow at its run and task limits never exceed them, a `depends_on_past` chain runs in order after a failed day is repaired, and other workflows keep their throughput.
 
 ## Prior art
 

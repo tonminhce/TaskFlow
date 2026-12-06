@@ -17,7 +17,7 @@ governs implementation and review.
 | ETL with 10,000 discovered files | Dynamic fan-out with replay of partial expansion, independently retried partitions, fan-in over frozen membership, and a multi-gigabyte streaming result. | SPEC-004–006, SPEC-014, SPEC-015, SPEC-017 |
 | An asynchronously approved report | Defer a task during external waiting, restart the trigger evaluator, receive duplicate approvals and resume only the active wait occurrence. | SPEC-011, SPEC-016, SPEC-017 |
 | Interrupted payment simulation | A response is lost after a synthetic external effect. Distinguish unknown side effect, durable task history, stale owner, and safe retry with a cooperative endpoint. | SPEC-005, SPEC-008, SPEC-011, SPEC-012 |
-| Optional operational read model or independent consumer | Compare backlog, event lag and cache staleness under representative pressure. Demonstrate authority and baseline recovery if an optional service fails. | SPEC-017–018 |
+| Operational read model or independent consumer (evaluated) | Compare backlog, event lag and cache staleness under representative pressure. Demonstrate authority and baseline recovery if a candidate service fails. | SPEC-017–018 |
 
 Sample record counts are exercise inputs. Use machine-appropriate sizes and record
 the settings and measured distributions. There are no measured performance claims
@@ -69,7 +69,7 @@ in this preparation.
    and wake-ups recover stable identity across duplicates. Metadata carries
    references and integrity evidence rather than unbounded payloads.
 7. **Evidence and compatibility.** Each feature adds structured evidence
-   appropriate to its stage. Optimization or optional infrastructure must
+   appropriate to its stage. Optimization or additional infrastructure must
    preserve baseline contracts, record affected callers/data and state
    migration or fallback behavior.
 
@@ -83,7 +83,7 @@ and the PostgreSQL-coordinated system the durable baseline. The system orchestra
 workloads and delegates computation. General-purpose distributed data
 processing, cluster management, arbitrary-code sandboxing and general
 exactly-once external execution are outside the curriculum. Kafka and Redis
-are optional evaluations under [ADR 0006](adr/0006-defer-redis-and-kafka.md).
+are a required evaluation (SPEC-018), and their adoption is gated by [ADR 0006](adr/0006-defer-redis-and-kafka.md).
 
 ## Completion evidence
 

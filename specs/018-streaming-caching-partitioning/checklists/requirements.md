@@ -1,4 +1,4 @@
-# Specification Quality Checklist — Optional: Partitioning, Streaming and Caching Evaluation
+# Specification Quality Checklist — Partitioning, Streaming and Caching Evaluation
 
 **Purpose** Review the written scope, measurability, traceability, and prerequisites.
 

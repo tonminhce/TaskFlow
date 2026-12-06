@@ -9,11 +9,15 @@ Concepts describe the public design problem, independent of classes or table lay
 | Timed occurrence | Data interval, logical date and earliest due instant. | Ordinary uniqueness uses lane and resolved interval. Logical date is the interval start. Eligibility depends on due time and the documented cutover rule. |
 | Workflow Run | One realized timed or explicitly replayed execution. | Pins an immutable definition version at creation. Retains per-run and attempt histories. Ordinary and replay runs have distinct identity semantics. |
 | Backfill request | Durable historical intent and its progress. | Request identity scopes replay deduplication, recorded bounds, policy, applicable versions, and active-run limit. Progress is recoverable. |
+| Asset and asset update | A named data product, and a durable record that a successful task attempt updated it. | An update is committed with the producer's success. Each consumer run records the updates it consumed under the documented coalescing policy. |
+| Pause state | Durable operator intent that suspends run creation for a workflow. | Every run creation is ordered against the committed pause point. Pausing never cancels existing runs. |
+| Run parameters | Validated, immutable input of one run. | Declared by a parameter schema on the definition version. Validated before the run exists and never changed afterwards. |
 
 ## Relationships and lifecycle
 
 - A Workflow Definition can have multiple intentionally independent schedule lanes. Each timed occurrence is owned by one effective schedule revision.
 - A timed ordinary run materializes an occurrence with a durable version pin. A replay preserves the same interval semantics and can produce a distinct run within an explicit backfill request.
+- Run sources are the timetable, asset updates, backfill requests and manual operator requests. A paused workflow accepts none of the automatic sources.
 - Run admission composes the workflow-wide active-run bound, any active backfill request bound, and later task-level weighted resources.
 
 ## Compatibility

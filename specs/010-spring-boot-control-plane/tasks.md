@@ -112,10 +112,36 @@ Verify the Spring Boot release's Java 25 support in its official system requirem
   - **Read** [Actuator](https://docs.spring.io/spring-boot/reference/actuator/), [Micrometer concepts](https://docs.micrometer.io/micrometer/reference/concepts.html).
   - **Done when** The operational evidence is reviewed.
 
+### T007 — Clear and rerun task instances
+
+- [ ] T007 [US5] Let operators clear task instances and rerun them with their downstream through the API.
+  - **Dependencies** T004. SPEC-005's lifecycle state machine and SPEC-008 T004's conditional transitions.
+  - **Reproduce** On a throwaway branch, implement clear as "delete the task
+    instance rows and let the scheduler recreate them". Show the lost attempt
+    history. Then implement it as a plain `UPDATE ... SET state = NULL` and race it
+    with a scheduler pass and with a second clear: show a task that is both
+    running and eligible, or two new attempts.
+  - **Understand** Explain why clearing is a new transition into your lifecycle
+    state machine (a terminal state is no longer final), why the attempt number
+    must keep growing, how a run's final state becomes non-final again, and how
+    Airflow's clear selects upstream, downstream, failed-only and past or future instances.
+  - **Design** Choose the transitions you add to the state machine, the policy for
+    a running instance (reject, or cancel then clear), the closure options, the
+    preview response and the request identity.
+  - **Build** Clear with preview through the operator API (FR-008).
+  - **Prove** Both reproductions fail against the fixed version, including a clear
+    racing a scheduler pass and two concurrent clears (SC-005).
+  - **Evaluate** List which invariants from SPEC-005 and SPEC-008 changed meaning
+    once terminal states can reopen, and how a history checker would have to change.
+  - **Read** [Airflow clearing task instances](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html#re-run-tasks),
+    [Airflow REST API `clearTaskInstances`](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html).
+  - **Done when** Reproductions, fix and evaluation are reviewed.
+
 ## Dependencies & Execution Order
 
 ```text
 T001 → T002 → T003 → T004 → T005 → T006
+                          └──→ T007
 ```
 
 ## Traceability
@@ -126,5 +152,6 @@ T001 → T002 → T003 → T004 → T005 → T006
 | SC-002 | T003, T004 |
 | SC-003 | T005 |
 | SC-004 | T003 |
+| SC-005 | T007 |
 
 NFR-001 is checked in Phase 1 and T003 (pinned, verified versions). NFR-002 is evidenced in T004 and T005.

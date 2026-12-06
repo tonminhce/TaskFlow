@@ -1,4 +1,4 @@
-# Research — Optional: Partitioning, Streaming and Caching Evaluation
+# Research — Partitioning, Streaming and Caching Evaluation
 
 **Feature** `SPEC-018` · **Prepared** 2026-12-03
 
@@ -24,7 +24,7 @@ Kafka documentation describes independent consumers and ordering and transaction
 
 **Decision retained by maintainer** Choose event identity, order and evolution scope, partition and consumer boundaries, retention and replay ownership only if the decision proceeds. [Apache Kafka 4.1 design and semantics](https://kafka.apache.org/41/design/design/) · [Apache Kafka 4.1 consumer configuration](https://kafka.apache.org/41/configuration/consumer-configs/) · [PostgreSQL logical decoding](https://www.postgresql.org/docs/18/logicaldecoding.html) · [Chris Richardson Transactional Outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html).
 
-## Redis for optional dashboard views
+## Redis for dashboard views
 
 **Decision** Consider a read-only cache for aggregate status queries if evidence supports it.
 

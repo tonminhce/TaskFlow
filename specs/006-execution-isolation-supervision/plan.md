@@ -11,7 +11,7 @@ Reproduce the unstoppable in-process task, build platform, virtual-thread and Fo
 | Area | Constraint |
 | --- | --- |
 | Language and testing | Java 25 stable APIs, Maven Wrapper and maintainer-authored JUnit tests. |
-| Production runtime | Java 25 platform threads, virtual threads and ForkJoinPool as distinct local execution strategies. A supervised subprocess strategy is mandatory. The preview Structured Concurrency lab remains optional and outside the reactor. |
+| Production runtime | Java 25 platform threads, virtual threads and ForkJoinPool as distinct local execution strategies. A supervised subprocess strategy is mandatory. The preview Structured Concurrency lab is required and stays outside the reactor. |
 | Evidence | Common conformance, bounded admission/resource use, lifecycle visibility, and reproducible comparable experiments with environment details. |
 | Review prerequisites | Complete SPEC-005 and confirm the local cancellation, outcome and exit guarantees. Review the SPEC-001 educational pool and distinguish any behavioral differences from a standard executor. |
 
@@ -40,7 +40,7 @@ Review current stable and preview JDK capabilities, then choose the minimum port
 
 - US1 establishes an adapter-independent submission, refusal and result contract and moves the default strategy to standard JDK facilities.
 - US2 makes individual resource and context lifecycles visible across virtual and platform strategies and adds the CPU execution mode.
-- US3 runs conformance and measurements under equal constraints, then documents an evidence-based recommendation. Optional labs have their own acceptance and no production dependency.
+- US3 runs conformance and measurements under equal constraints, then documents an evidence-based recommendation. The preview lab has its own acceptance and no production dependency.
 
 ## Complexity Tracking
 

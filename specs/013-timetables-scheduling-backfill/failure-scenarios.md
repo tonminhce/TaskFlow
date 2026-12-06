@@ -57,7 +57,7 @@ Scenarios describe proposed behavior and evidence. Use controlled interleavings,
 | Recovery condition | Schedulers converge on the effective history and continue creation after reconciliation. |
 | Validation | Use cutovers inside a possible interval, at its boundary, and across a DST transition. |
 
-## FS-006 — Asset update lost or doubled (optional, T007)
+## FS-006 — Asset update lost or doubled (T007)
 
 | Stage | Scenario |
 | --- | --- |
@@ -67,3 +67,14 @@ Scenarios describe proposed behavior and evidence. Use controlled interleavings,
 | Invariant | INV-002, INV-005 |
 | Recovery condition | Any surviving scheduler creates the missing consumer run on its next pass. |
 | Validation | Inject the kill at each step of the naive and fixed versions and compare update records with consumer runs. |
+
+## FS-007 — Run created after pause, or manual run doubled (T008)
+
+| Stage | Scenario |
+| --- | --- |
+| Initial state | Two schedulers are creating runs for a workflow. An operator submits a pause, then later a manual run with parameters. |
+| Failure point | A scheduler read the workflow as active before the pause committed and commits a run afterwards. The manual run response is lost and the client retries. |
+| Observable outcome | No run is created after the committed pause point. One manual run exists, with its validated parameters. |
+| Invariant | INV-002, INV-005 |
+| Recovery condition | After resume, the catch-up policy creates the eligible runs, and the retried manual request returns the existing run. |
+| Validation | Pause between a scheduler's read and its commit, resume across several missed intervals, and replay the manual request. |

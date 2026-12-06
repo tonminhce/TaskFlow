@@ -126,13 +126,13 @@ Prepare a timetable revision at a defined cutover and compare previews for suppo
   - **Definition of Done** Supply the supported grammar and cutover examples, preserve historic behavior, and request review.
   - **Traceability** FR-006, SC-005.
 
-## Phase 5 — User Story 4 (P4, optional)
+## Phase 5 — User Story 4 (P4)
 
 A producer task updates an asset, and a consumer workflow runs exactly once per the documented policy.
 
-### T007 — Optional: trigger runs from asset updates
+### T007 — Trigger runs from asset updates
 
-- [ ] T007 [US4] [OPTIONAL] Create consumer runs from durable asset updates without losing or duplicating them.
+- [ ] T007 [US4] Create consumer runs from durable asset updates without losing or duplicating them.
   - **Dependencies** T002. SPEC-012 T003 (outbox) is useful background if you have done it.
   - **Reproduce** Build a naive version on a throwaway branch: mark the producer
     successful in one transaction and record the asset update in a second.
@@ -151,6 +151,39 @@ A producer task updates an asset, and a consumer workflow runs exactly once per 
   - **Done when** Reproductions, fix and evaluation are reviewed.
   - **Traceability** FR-007, SC-006.
 
+## Phase 6 — User Story 5 (P5)
+
+An operator pauses and resumes a workflow and starts manual runs with parameters.
+
+### T008 — Pause, resume and trigger runs with parameters
+
+- [ ] T008 [US5] Let operators suspend run creation and start validated manual runs without races or duplicates.
+  - **Dependencies** T003 (catch-up policy) and T007 (all automatic run sources exist). SPEC-010 T004 if you expose it through the operator API.
+  - **Reproduce** On a throwaway branch, store pause as a flag that each
+    scheduler reads at the start of its pass. Pause between one scheduler's read
+    and its run commit, and show a run created after the operator saw "paused".
+    Then retry a manual run request after dropping its response and show two runs.
+  - **Understand** Explain why "read the flag, then act" is a check-then-act race
+    across processes, what a pause point means when several schedulers commit
+    concurrently, and why resume is the same problem as scheduler downtime. Explain
+    why run parameters belong to the run, not the definition, and why they must be
+    validated before the run exists.
+  - **Design** Choose how a run commit is ordered against the pause commit (row
+    lock, version check or conditional insert), the parameter schema vocabulary
+    and its limits, the identity of a manual request, and whether a manual run is
+    accepted while the workflow is paused (Airflow accepts it and holds it queued).
+  - **Build** Durable pause and resume, manual run creation with parameters, and
+    parameter access for tasks (FR-008).
+  - **Prove** The pause race, resume after missed intervals under both catch-up
+    policies, invalid parameters, and a lost-response retry (SC-007, FS-007).
+  - **Evaluate** Compare your pause semantics with Airflow's `is_paused`: what does
+    each promise about runs that were already queued? Where would per-run
+    parameter overrides break reproducibility of a backfill?
+  - **Read** [Airflow DAG Runs](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html),
+    [Airflow Params](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/params.html).
+  - **Done when** Reproductions, fix and evaluation are reviewed.
+  - **Traceability** FR-008, SC-007.
+
 ## Dependencies & Execution Order
 
 | Task | Prerequisites | Coverage |
@@ -161,7 +194,8 @@ A producer task updates an asset, and a consumer workflow runs exactly once per 
 | T004 | T003 | FR-004, NFR-001, INV-002, INV-003, SC-004, FS-002, FS-004 |
 | T005 | T004 | FR-005, NFR-002, INV-004, INV-005, SC-003, FS-003 |
 | T006 | T005 | FR-006, INV-001, INV-002, SC-005, FS-001, FS-005 |
-| T007 (optional) | T002 | FR-007, INV-002, INV-005, SC-006, FS-006 |
+| T007 | T002 | FR-007, INV-002, INV-005, SC-006, FS-006 |
+| T008 | T003, T007 | FR-008, INV-002, INV-005, SC-007, FS-007 |
 
 ## Implementation Strategy
 

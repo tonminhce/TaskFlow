@@ -45,7 +45,7 @@ JDBC, HikariCP, Flyway and Testcontainers versions verified for Java 25.
   - **Reproduce** Update one row repeatedly and inspect `xmin`, `xmax` and `ctid`
     after each update. Watch `n_dead_tup` in `pg_stat_user_tables` grow. Hold a long
     transaction in another session and show `VACUUM` unable to remove dead tuples.
-    Optionally use the `pageinspect` extension to view the heap page.
+    Use the `pageinspect` extension to view the heap page before and after a HOT update.
   - **Understand** Explain tuple visibility rules, why every UPDATE writes a new
     tuple, HOT updates (no indexed column changed, room on the page), `fillfactor`,
     vacuum versus `VACUUM FULL`, and transaction ID wraparound.

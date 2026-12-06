@@ -1,4 +1,4 @@
-# Failure Scenarios — Optional: Partitioning, Streaming and Caching Evaluation
+# Failure Scenarios — Partitioning, Streaming and Caching Evaluation
 
 Scenarios describe proposed behavior and evidence. Use controlled interleavings, record what is observable on each side of the failure, and verify recovery independently. For project-wide assumptions, see the [failure model](../../docs/architecture/FAILURE_MODEL.md).
 

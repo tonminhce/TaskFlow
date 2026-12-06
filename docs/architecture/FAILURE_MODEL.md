@@ -40,7 +40,7 @@ direct evidence about body/process exit. [Invariants](INVARIANTS.md).
 | JVM fails during staged expansion of a large frozen mapping. | Incomplete materialization is visible. Replay creates no duplicate logical membership or early final aggregation. | INV-009 | Resume with a pinned source and distinct membership. Lose replies at more than one progress point. |
 | Restart between entering a deferred state and trigger registration; duplicate event after cancellation. | Recoverable wait remains discoverable. An obsolete wake-up cannot reschedule it. | INV-007–009 | Reconcile wait authority. Test registration, wake-up and cancellation in separate orders. |
 | Writer publishes or partly writes artifact, then fails before metadata update. | Readers see no partial ready data. A complete unreferenced object is reconcilable. | INV-010 | Verify integrity and cleanup under retention rules while preserving reachable objects. |
-| Optional cache loses data or a broker redelivers old events. | PostgreSQL remains authoritative. Exposed freshness is within the approved contract. | INV-006, INV-012 | Replay or reconstruct optional state when service returns. Only test this if adopted. |
+| A candidate cache loses data or a broker redelivers old events (SPEC-018). | PostgreSQL remains authoritative. Exposed freshness is within the approved contract. | INV-006, INV-012 | Replay or reconstruct derived state when service returns. Trace it in the SPEC-018 evaluation, and test it in production only if adopted. |
 
 ## Effect reconciliation exercises
 

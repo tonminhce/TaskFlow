@@ -3,7 +3,8 @@
 The graph concerns manual delivery. A prepared document may depend on an
 unimplemented predecessor. At activation, compare the delivered prerequisites
 with the stated handoff before starting the dependent tasks. Revised
-2026-12-05 ([curriculum review](CURRICULUM_REVIEW.md)).
+2026-12-05 ([curriculum review](CURRICULUM_REVIEW.md)) and 2026-12-06 (optional
+tasks made required, Airflow operator features added).
 
 ```mermaid
 flowchart LR
@@ -36,7 +37,7 @@ flowchart LR
     S14 --> S17
     S15 --> S17
     S16 --> S17
-    S17 -. "evidence" .-> S18["018 Optional"]
+    S17 -. "evidence" .-> S18["018 Evaluation"]
 ```
 
 | Feature | Direct prerequisites | Handoff to verify at activation |
@@ -53,16 +54,17 @@ flowchart LR
 | SPEC-010 | SPEC-009 | Framework-free core and persistence. Transaction boundaries from SPEC-008. |
 | SPEC-011 | SPEC-010 | `flow-server`, transaction rules, admission and recovery from SPEC-009. |
 | SPEC-012 | SPEC-011 | Fencing epochs, idempotent operations, fault-injection setup. |
-| SPEC-013 | SPEC-009 (technical), after SPEC-012 (learning) | Durable run creation and multi-scheduler uniqueness. |
-| SPEC-014 | SPEC-011 | Execution API, fencing, persistence. SPEC-002 T005 task kinds. |
+| SPEC-013 | SPEC-009 (technical), after SPEC-012 (learning) | Durable run creation and multi-scheduler uniqueness. SPEC-010 T004 if T008's pause and manual runs are exposed through the operator API. |
+| SPEC-014 | SPEC-011 | Execution API, fencing, persistence. SPEC-002 T005 task kinds. SPEC-006 T009 per-attempt logs for T009. |
 | SPEC-015 | SPEC-014, SPEC-013 | Typed outputs (SPEC-014 T002), historical run identity. |
 | SPEC-016 | SPEC-011, SPEC-015 | Worker ownership, mapped identities. |
 | SPEC-017 | SPEC-012–SPEC-016 for the full workload | Earlier slices can be measured as soon as they exist. |
-| SPEC-018 (optional) | SPEC-017 evidence or a concrete unmet need | Adoption requires a separately approved ADR. |
+| SPEC-018 | SPEC-017 evidence (or the raised load of T001), SPEC-009 T007 for T006 | Required evaluation. Adoption requires a separately approved ADR. |
 | SPEC-019 (track) | Each task's anchor feature | Activated with SPEC-001, 002, 004+, 010, 011–013 and 017 (ADR 0010). |
 | SPEC-020 (track) | Each task's anchor feature | Activated with SPEC-008, 010, 011, 012, 016 and SPEC-019 T001 (ADR 0010). |
 
 The [master task index](MASTER_TASK_INDEX.md) lists every task with its
 prerequisites. Within a feature, task IDs are local. An unqualified `Tnnn`
-refers to the same feature. Optional tasks (marked `[OPTIONAL]`) unlock no
-mandatory work.
+refers to the same feature. Since 2026-12-06 every task is required: there are
+no `[OPTIONAL]` tasks. The [core path](ROADMAP.md#core-path) is an ordering
+choice, not a scope reduction.

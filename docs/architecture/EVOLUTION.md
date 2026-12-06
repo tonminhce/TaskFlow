@@ -18,7 +18,7 @@ Promotion requires evidence from the relevant manual exercises. Revised
 | SPEC-012 · Effects and services | Double payments, lost webhooks, retry storms, stranded sagas. | Ledger service with keys and tokens, outbox, inbox, resilience policies, compensation, reconciliation. | Each service owns its data. Exactly-once requires the receiver. |
 | SPEC-013–016 · Time, data, fan-out, waiting | DST duplicates, oversized outputs, partial expansion, waits holding slots. | Interval identity, typed small outputs and claim checks, frozen membership, durable triggers. | Calendar intent, output identity, mapped identity and wait occurrence each have their own semantics. |
 | SPEC-017 · Evidence at scale | Flattering p99s, cardinality blow-ups, untraceable slow runs, expensive retention. | SLOs, tracing, queueing models, partitioned history, chaos runs, capacity plan. | Correctness gates every number. |
-| SPEC-018 · Optional | A measured limit the baseline cannot meet. | Sharded ownership, broker relay or cache, only with an approved ADR. | PostgreSQL stays authoritative. |
+| SPEC-018 · Evaluation | A measured limit the baseline cannot meet, found by SPEC-017 or by raising the load in SPEC-018 T001. | Sharded ownership, broker relay or cache, only with an approved ADR. | PostgreSQL stays authoritative. |
 
 ## Rationale for the sequence
 

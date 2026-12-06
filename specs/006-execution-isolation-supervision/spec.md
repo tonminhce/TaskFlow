@@ -47,8 +47,9 @@ Comparative measurements choose defaults.
 ### Non-goals
 
 Security sandboxing of untrusted code, remote workers (SPEC-011), container
-orchestration, durable recovery (SPEC-007/008). Structured Concurrency stays an
-optional preview laboratory outside the production build.
+orchestration, durable recovery (SPEC-007/008), remote log shipping (SPEC-014).
+Structured Concurrency is a required preview laboratory that stays outside the
+production build.
 
 ## User Scenarios & Testing
 
@@ -98,6 +99,8 @@ optional preview laboratory outside the production build.
 - **FR-005** The CPU strategy MUST use bounded parallelism isolated from other strategies and from the common pool.
 - **FR-006** Each strategy MUST prevent context and interrupt leakage between tasks. Execution context MUST be scoped to the attempt.
 - **FR-007** The maintainer MUST compare strategies under equivalent constraints, including subprocess startup cost with and without the JDK AOT cache, and record a default per workload type.
+- **FR-008** The subprocess strategy MUST capture each attempt's output into a per-attempt log with a size limit and a visible truncation marker. The log MUST be readable while the attempt runs, MUST keep the output written before a hard kill, and MUST identify the attempt it belongs to.
+- **FR-009** A preview laboratory MUST compare `StructuredTaskScope` with explicit task lifetimes for fan-out with one failing subtask, outside the production reactor.
 
 ### Nonfunctional requirements
 
@@ -119,6 +122,8 @@ optional preview laboratory outside the production build.
 - **SC-002** All strategies pass the same conformance suite.
 - **SC-003** Resource limits hold under virtual-thread floods, and CPU isolation is measured.
 - **SC-004** A reproducible comparison with a recommended default per workload type.
+- **SC-005** A child that floods output, writes a final line and is then killed has a bounded per-attempt log that contains that line or a truncation marker, and a reader can follow the log while the child runs.
+- **SC-006** The preview laboratory shows a leaked subtask with `ExecutorService` and none with `StructuredTaskScope`, and records a production recommendation.
 
 ## Prior art
 

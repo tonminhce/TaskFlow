@@ -1,4 +1,4 @@
-# Tasks — Optional Event Streaming and Caching Evaluation
+# Tasks — Partitioning, Streaming and Caching Evaluation
 
 **Feature** `SPEC-018`
 
@@ -16,15 +16,15 @@ Confirm [SPEC-017](../017-observability-capacity-engineering/spec.md) against ac
 
 Identify one primary workload and evaluate documented baseline performance and acceptance criteria with an ADR gate.
 
-### T001 — Qualify an evidence-backed optional requirement
+### T001 — Qualify an evidence-backed requirement
 - [ ] T001 [US1] Document a concrete streaming or caching problem and compare it with simpler PostgreSQL-centered alternatives.
   - **Dependencies** SPEC-017 prerequisite gate.
-  - **Reproduce** Take the bottleneck or missing capability SPEC-017 recorded and reproduce it on the PostgreSQL baseline with the SPEC-017 load generator.
+  - **Reproduce** Take the bottleneck or missing capability SPEC-017 recorded and reproduce it on the PostgreSQL baseline with the SPEC-017 load generator. If SPEC-017 found none at the target load, raise the offered load until throughput or latency breaks its budget, and use that ceiling.
   - **Evaluate** Record the threshold at which the simplest PostgreSQL-only fix (index, batch size, read replica, materialized view) stops being enough.
   - **Problem and context** New infrastructure can look desirable before any application needs replay or faster read projections.
   - **Learning objectives** Outcome definitions, measurement design, requirement falsifiability, cost of change.
   - **Constraints and invariants** Prefer existing measurement evidence or explicit observable required functionality as the gate. (INV-001, INV-003).
-  - **Expected behavior** A reasoned intake records baseline behavior, at least two alternatives, and a decision whether to proceed.
+  - **Expected behavior** A reasoned intake records baseline behavior, at least two alternatives, and the gap the candidates must close. The evaluation continues even when the gap is small, because retain is a result T005 must justify.
   - **Acceptance criteria** Identify one reproducible gap or required capability and a threshold that would justify retain/defer.
   - **Required test scenarios** A bottleneck disappears after indexing, false freshness measurement, required audit replay with defined retention. Failure cases FS-004.
   - **Design questions** Is this a read-hotspot, retention, consumer independence or another concrete need? How would a simpler approach meet it?
@@ -83,12 +83,12 @@ Review the measured baseline, semantics and failure comparison and record one ca
   - **Problem and context** A derived path may improve user-facing latency or delivery while increasing recovery complexity and support cost.
   - **Learning objectives** Failure modeling, compatibility, independent consumer recovery, progressive engineering decisions.
   - **Constraints and invariants** Preserve authoritative baseline and label hypothetical observations distinctly. (INV-001, INV-002, INV-003, INV-004).
-  - **Expected behavior** The same failure story identifies both the cost of the optional dependency and its baseline alternative.
+  - **Expected behavior** The same failure story identifies both the cost of the candidate dependency and its baseline alternative.
   - **Acceptance criteria** Demonstrate a tabletop loss/recovery/rollback plan across applicable failure windows and verify the authority decision remains with PostgreSQL.
   - **Required test scenarios** Lost broker, delayed offset recovery, retention coverage insufficient, entirely empty cache, repeated state reconstruction. Failure cases FS-001, FS-002, FS-003, FS-004.
   - **Design questions** What would the team need to operate and retain? During rollback, which derived data are lost, and which can be rebuilt?
   - **Primary sources** [Apache Kafka 4.1 design and semantics](https://kafka.apache.org/41/design/design/) · [Redis cache-aside](https://redis.io/docs/latest/develop/use-cases/cache-aside/) · [PostgreSQL logical decoding](https://www.postgresql.org/docs/18/logicaldecoding.html) · [Designing Data-Intensive Applications](https://dataintensive.net/) · [Chris Richardson Transactional Outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html).
-  - **Review focus** Look for silent dependency on an optional projection and undeclared retention or security assumptions.
+  - **Review focus** Look for silent dependency on a non-authoritative projection and undeclared retention or security assumptions.
   - **Definition of Done** Provide comparative cost and failure evidence, limits, rollback and future validation plan.
   - **Traceability** FR-004, NFR-001, NFR-002, SC-002.
 
@@ -99,7 +99,7 @@ Review the measured baseline, semantics and failure comparison and record one ca
   - **Evaluate** State what evidence would reverse your decision and when to re-check it.
   - **Problem and context** An unreviewed candidate can become an accidental production assumption.
   - **Learning objectives** Evidence-based ADRs, compatibility constraints, operational trade-offs and decision maintenance.
-  - **Constraints and invariants** Evaluation is optional and yields no automatic implementation or approval. (INV-001, INV-003, INV-004).
+  - **Constraints and invariants** Evaluation is required but yields no automatic implementation or approval. (INV-001, INV-003, INV-004).
   - **Expected behavior** An explicit retain/defer/recommend outcome states what evidence would reverse it.
   - **Acceptance criteria** Record baseline and candidate trade-offs, adoption/retention rationale and failure validation. If proposing adoption, present a separate unapproved ADR.
   - **Required test scenarios** No measured gap, clear requirement currently unsupported, evidence becomes outdated, operations budget exceeded. Failure cases FS-004.
@@ -109,11 +109,11 @@ Review the measured baseline, semantics and failure comparison and record one ca
   - **Definition of Done** Submit the decision and any proposed ADR to maintainer review, with rollback and revisit conditions.
   - **Traceability** FR-005, NFR-001, NFR-002, SC-003.
 
-### T006 — Optional: Prototype partitioned scheduler ownership
+### T006 — Prototype partitioned scheduler ownership
 
-- [ ] T006 [US4] [OPTIONAL] Partition runs into shards owned by leased, fenced schedulers and compare with the leaderless baseline.
-  - **Dependencies** T001 showing the SPEC-009 critical section as the measured bottleneck.
-  - **Reproduce** Show the SPEC-017 measurement where adding schedulers stops helping because of the serialized admission section.
+- [ ] T006 [US4] Partition runs into shards owned by leased, fenced schedulers and compare with the leaderless baseline.
+  - **Dependencies** T001, SPEC-009 T007.
+  - **Reproduce** Show the measurement (SPEC-017, or the raised load from T001) where adding schedulers stops helping because of the serialized admission section. If another limit comes first, record it and raise the scheduler count until the critical section dominates.
   - **Understand** Explain hash and range partitioning, consistent hashing, rebalancing,
     shard leases with fencing (Temporal `RangeID`), and why global limits (pools) become cross-shard coordination.
   - **Design** Choose shard count, assignment, ownership protocol (reuse SPEC-009 T006 and SPEC-011 T004), and pool-limit strategy.
@@ -132,7 +132,7 @@ Review the measured baseline, semantics and failure comparison and record one ca
 | T002 | T001 | FR-002, NFR-002, INV-001, INV-002, INV-004, SC-002, FS-001, FS-002 |
 | T003 | T001 | FR-003, NFR-002, INV-001, INV-002, INV-004, SC-002, FS-003 |
 | T004 | T002, T003 | FR-004, NFR-001, NFR-002, INV-001, INV-002, INV-003, INV-004, SC-002, FS-001, FS-002, FS-003, FS-004 |
-| T006 | T001 (optional) | FR-006 |
+| T006 | T001, SPEC-009 T007 | FR-006 |
 | T005 | T004 | FR-005, NFR-001, NFR-002, INV-001, INV-003, INV-004, SC-003, FS-004 |
 
 ## Implementation Strategy

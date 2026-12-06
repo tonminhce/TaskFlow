@@ -2,7 +2,7 @@
 
 **Feature** `SPEC-020` · `020-security-fundamentals`
 
-**Prepared** 2026-12-05
+**Prepared** 2026-12-05 · **Revised** 2026-12-06 (adds connections and variables behind a secrets backend, T008)
 
 **Status** Prepared. A **track**: each task is activated together with its anchor feature ([ADR 0010](../../docs/adr/0010-cross-cutting-tracks.md), Proposed).
 
@@ -43,6 +43,7 @@ FlowEngine services and throwaway data. Never test against systems you do not ow
 | T005 | SPEC-008 (codec) and SPEC-016 (HTTP probes) | Unsafe deserialization and SSRF |
 | T006 | SPEC-019 T001 | Dependency and supply-chain security |
 | T007 | SPEC-012 | Threat model and OWASP review |
+| T008 | SPEC-011 | Connections and variables behind a secrets backend |
 
 ### Non-goals
 
@@ -67,6 +68,12 @@ parameterized or allow-listed.
 Operators authenticate and can act only on runs they are allowed to manage.
 Workers hold credentials scoped to their current assignment, which expire.
 
+### User Story 5 — Tasks reach external systems without seeing more secrets than they need (P5)
+
+A task reads the ledger connection and a reporting variable at run time. The
+secret is encrypted at rest, fetched through the worker's scoped token, and
+masked if the task prints it.
+
 ### User Story 4 — Risks are known and reviewed (P4)
 
 A threat model and an OWASP review list risks, mitigations and accepted residual risk.
@@ -80,6 +87,7 @@ A threat model and an OWASP review list risks, mitigations and accepted residual
 - **FR-005** Definition decoding MUST NOT use unrestricted Java deserialization. Outbound HTTP from triggers MUST be restricted by an allow-list and MUST NOT reach loopback, link-local or private addresses unless explicitly allowed.
 - **FR-006** Dependencies MUST be scanned for known vulnerabilities in CI, and an SBOM MUST be produced for released images.
 - **FR-007** A STRIDE threat model and an OWASP Top 10 / API Security Top 10 review MUST be recorded, with each risk mitigated or explicitly accepted.
+- **FR-008** Connections and variables MUST be resolvable by tasks at run time through the execution API with the worker's scoped credential, from an ordered list of backends (an external secrets backend, then the environment, then the database). Secret fields stored in the database MUST be encrypted with a rotatable key. Known secret values MUST be masked in task logs.
 - **NFR-001** Attack reproductions run only against local services and throwaway data, and are deleted or disabled after the fix is proven.
 - **NFR-002** Security logs record who did what without recording secrets, tokens or payloads.
 
@@ -89,6 +97,7 @@ A threat model and an OWASP review list risks, mitigations and accepted residual
 - **SC-002** A leaked or expired worker token cannot report on any assignment.
 - **SC-003** CI blocks a committed secret and a dependency with a known critical vulnerability.
 - **SC-004** The threat model and OWASP review are complete and reviewed.
+- **SC-005** A task reads a connection through its scoped token, a database dump shows only ciphertext, key rotation keeps old secrets readable, and a printed secret appears masked in the task log.
 
 ## Prior art
 

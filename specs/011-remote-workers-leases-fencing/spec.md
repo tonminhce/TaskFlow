@@ -2,7 +2,7 @@
 
 **Feature** `SPEC-011` · `011-remote-workers-leases-fencing`
 
-**Created** 2026-12-03 · **Revised** 2026-12-05 (was SPEC-008; Spring moved to SPEC-010 and external effects to SPEC-012; adds `SIGSTOP` reproduction, fault injection and history checking)
+**Created** 2026-12-03 · **Revised** 2026-12-05 (was SPEC-008; Spring moved to SPEC-010 and external effects to SPEC-012; adds `SIGSTOP` reproduction, fault injection and history checking) · **Revised** 2026-12-06 (adds worker queues, User Story 5, T008)
 
 **Status** Prepared for manual work after SPEC-010
 
@@ -36,7 +36,8 @@ fault injection, and checking recorded histories against invariants
 A `flow-worker` process that pulls assignments through a versioned execution
 API served by `flow-server`, runs tasks with the SPEC-006 supervisor, renews
 leases with heartbeats, and reports through fenced, idempotent operations.
-Also a fault-injection setup and a history checker.
+Workers serve named queues, so tasks can be routed to the workers that can run
+them. Also a fault-injection setup and a history checker.
 
 ### Non-goals
 
@@ -68,6 +69,12 @@ retry is reported as a conflict.
 A test run records every client operation with invocation and completion times
 and results. A checker verifies safety invariants over the whole history.
 
+### User Story 5 — Route tasks to the workers that can run them (P5)
+
+A task that needs a GPU, a large heap or a network zone declares a queue. Only
+workers serving that queue receive it. A queue with no live worker is visible
+to the operator instead of silently holding work.
+
 ## Requirements
 
 - **FR-001** Workers interact only through the execution API. Operations
@@ -87,6 +94,7 @@ and results. A checker verifies safety invariants over the whole history.
   connections and partition a worker from the control plane.
 - **FR-008** A history checker MUST verify at least: one accepted outcome per
   attempt, monotonic epochs per work item, and no accepted mutation from a stale epoch.
+- **FR-009** Each task MUST resolve to exactly one queue, with a default. A worker MUST declare the queues it serves and MUST receive only assignments from those queues. Pool and capacity limits MUST still hold across queues. Work waiting on a queue without a live worker MUST be reported with its queue and age.
 - **NFR-001** Domain and core stay framework-free. The worker may use plain Java
   `HttpClient` or Spring; justify the choice.
 - **NFR-002** Logs and diagnostics identify worker, attempt, epoch and operation without credentials or payloads.
@@ -97,6 +105,7 @@ and results. A checker verifies safety invariants over the whole history.
 - **SC-002** The `SIGSTOP` 41→42 timeline is reproduced and then defeated by fencing.
 - **SC-003** Under injected faults, every operation converges or conflicts visibly, and the history checker reports no violations across many seeded runs.
 - **SC-004** Clock skew on the worker does not affect lease decisions.
+- **SC-005** With two workers on different queues, every assignment reaches a worker serving its queue, a busy queue does not delay another queue's work, and work for an unserved queue is reported, then runs once a worker for it starts.
 
 ## Prior art
 

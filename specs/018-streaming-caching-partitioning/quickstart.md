@@ -1,4 +1,4 @@
-# Quickstart — Optional: Partitioning, Streaming and Caching Evaluation
+# Quickstart — Partitioning, Streaming and Caching Evaluation
 
 Use a recorded baseline performance investigation or a named replay/freshness requirement. The exercise can be completed with documentation and measured baseline evidence alone.
 

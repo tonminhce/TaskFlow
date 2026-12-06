@@ -5,7 +5,9 @@ starts from a problem you can **reproduce**, asks you to **explain** the
 mechanism behind it, then to **design, build, prove, and evaluate** a solution.
 The [engineering loop](learning/ENGINEERING_LOOP.md) describes that cycle and
 the [curriculum review](CURRICULUM_REVIEW.md) explains why the roadmap was
-restructured on 2026-12-05.
+restructured on 2026-12-05. On 2026-12-06 every optional task became required
+and eight tasks were added for Airflow features that had none (see
+[Airflow coverage](#airflow-coverage)).
 
 The numbered order is the learning sequence. Activate one feature at a time,
 after checking its prerequisites against what you actually built. See the
@@ -27,41 +29,42 @@ after checking its prerequisites against what you actually built. See the
 The full curriculum is large. The core path is the shortest route to a
 **working distributed mini-Airflow**: definitions are scheduled on a timetable,
 run on remote workers, survive crashes, and are coordinated by several
-schedulers over PostgreSQL. Finish it first. Everything else is an extension
-that you choose by interest or by the role you are aiming for. Nothing is
+schedulers over PostgreSQL, and operators can pause, trigger, clear and route
+work. Finish it first. The extensions after it are required as well; you choose
+only their order, by interest or by the role you are aiming for. Nothing is
 removed, and the numbered order still applies inside the path.
 
 | Step | Feature | Scope on the core path | You can now… |
 | --- | --- | --- | --- |
-| 1 | SPEC-001 Java Concurrency Primitives | All mandatory tasks | Reason about threads, locks, the memory model and executors |
+| 1 | SPEC-001 Java Concurrency Primitives | All | Reason about threads, locks, the memory model and executors |
 | 2 | SPEC-002 Workflow Definition and DAG Model | All | Define and validate a DAG |
 | 3 | SPEC-003 JVM Runtime Laboratory | **T002 only** (benchmarks that survive the JIT) | Measure without fooling yourself; SPEC-006 T007 needs it |
 | 4 | SPEC-004 Local Workflow Execution | All | Run a DAG in one process with bounded concurrency |
 | 5 | SPEC-005 Task Lifecycle and Failure Handling | All | Retry, time out and cancel tasks |
-| 6 | SPEC-006 Execution Isolation and Supervision | All mandatory tasks | Run tasks in supervised child processes |
+| 6 | SPEC-006 Execution Isolation and Supervision | All | Run tasks in supervised child processes and keep a log per attempt |
 | 7 | SPEC-007 Durability Laboratory | **T001–T003**, then write the T006 comparison note without the crash harness | Explain what "committed" means and rebuild state by replay |
 | 8 | SPEC-008 PostgreSQL Workflow Runtime | All | Keep all engine state in PostgreSQL |
-| 9 | SPEC-009 Multi-Scheduler Coordination | All | Run several schedulers safely |
-| 10 | SPEC-010 Spring Boot Control Plane | All | Serve the operator API; SPEC-011 needs this server |
-| 11 | SPEC-011 Remote Workers, Leases and Fencing | All | Run tasks on remote workers that can fail or pause |
-| 12 | SPEC-013 Timetables, Scheduling and Backfill | T001–T006 (T007 is optional) | Schedule runs over time, catch up and backfill |
+| 9 | SPEC-009 Multi-Scheduler Coordination | All | Run several schedulers safely, with per-workflow limits and `depends_on_past` |
+| 10 | SPEC-010 Spring Boot Control Plane | All | Serve the operator API, including clear and rerun; SPEC-011 needs this server |
+| 11 | SPEC-011 Remote Workers, Leases and Fencing | All | Run tasks on remote workers that can fail or pause, routed by queue |
+| 12 | SPEC-013 Timetables, Scheduling and Backfill | All | Schedule runs by time and by asset updates, catch up, backfill, pause and trigger with parameters |
 
-That is 77 of the 142 tasks. Two shortcuts differ from the full order: SPEC-003
+That is 85 of the 150 tasks. Two shortcuts differ from the full order: SPEC-003
 is reduced to T002, and SPEC-008 T001 may start after SPEC-007 T003 plus the
 comparison note. SPEC-013's learning order normally follows SPEC-012, but its
 technical prerequisite is SPEC-009, so it fits here.
 
-**Extensions** after the core path, in any order that respects
-[dependencies](SPEC_DEPENDENCIES.md):
+**Extensions** are required after the core path, in any order that respects
+[dependencies](SPEC_DEPENDENCIES.md). Start with the one that matches the role you are aiming for:
 
-| Extension | Choose it when you want… |
+| Extension | What it adds |
 | --- | --- |
 | SPEC-003 (rest), SPEC-007 T004–T006 | JVM internals and storage-engine depth (infrastructure and JVM roles) |
-| SPEC-012 External Effects and the Outbox | Microservices, idempotency and sagas (backend and payments roles) |
-| SPEC-014–016 Data passing, mapping, deferrable tasks | The rest of Airflow's feature set |
+| SPEC-012 External Effects and the Outbox | Microservices, idempotency, sagas and task callbacks (backend and payments roles) |
+| SPEC-014–016 Data passing, logs, mapping, deferrable tasks | The rest of Airflow's feature set |
 | SPEC-017 Observability and Capacity | Performance and SRE evidence |
-| SPEC-018 Partitioning, Streaming, Caching | Kafka and Redis, only with a measured need |
-| SPEC-019 and SPEC-020 tracks | Shipping and security; their early tasks already anchor on core features |
+| SPEC-018 Partitioning, Streaming, Caching | Sharded schedulers, Kafka and Redis evaluated against the measured baseline; adoption only with an approved ADR |
+| SPEC-019 and SPEC-020 tracks | Shipping, security, connections and secrets; their early tasks already anchor on core features |
 
 ---
 
@@ -143,6 +146,8 @@ technical prerequisite is SPEC-009, so it fits here.
 - **Build** Platform-pool, virtual-thread and ForkJoin in-process executors, plus
   a supervised subprocess executor with heartbeats and hard termination, behind
   one port. With two real execution environments, the port is now justified.
+  Capture a bounded log per attempt that survives a hard kill, and compare
+  structured concurrency in an isolated preview lab.
 - **Learn** Virtual-thread scheduling and pinning, `ScopedValue` (final in Java 25),
   work stealing, `ProcessBuilder`/`ProcessHandle`, signals, pipes and why Airflow
   runs every task under a supervisor process.
@@ -186,8 +191,9 @@ technical prerequisite is SPEC-009, so it fits here.
   enforces correctly on its own, and a high-priority heavy task starving
   forever behind `LIMIT n` batches.
 - **Build** `SKIP LOCKED` claims, serialized weighted admission, starvation-aware
-  candidate selection, orphan recovery, and a leader-elected variant to compare
-  with Airflow's leaderless design.
+  candidate selection, orphan recovery, per-workflow `max_active_runs`,
+  `max_active_tasks` and `depends_on_past`, and a leader-elected variant to
+  compare with Airflow's leaderless design.
 - **Learn** Row and advisory locks, deadlock detection, competing consumers,
   Airflow's starvation loop and critical section, Quartz and db-scheduler designs, leases.
 
@@ -200,8 +206,8 @@ technical prerequisite is SPEC-009, so it fits here.
   commits, and a `REQUIRES_NEW` call that deadlocks a small connection pool.
 - **Build** A hand-made mini container and JDK dynamic-proxy transaction
   interceptor (laboratory), then a Spring Boot `flow-server` adapter with an
-  operator REST API, lifecycle-managed scheduler loop, actuator health and
-  graceful shutdown.
+  operator REST API (including clearing and rerunning task instances),
+  lifecycle-managed scheduler loop, actuator health and graceful shutdown.
 - **Learn** IoC, bean lifecycle, AOP proxies (JDK versus CGLIB), transaction
   propagation, `SmartLifecycle`, Problem Details (RFC 9457), test slices and Testcontainers.
 
@@ -212,8 +218,9 @@ technical prerequisite is SPEC-009, so it fits here.
 - **Reproduce first** Freeze a worker with `SIGSTOP` past its lease, resume it,
   and watch its late completion overwrite the replacement's result.
 - **Build** A worker process that pulls assignments through a versioned execution
-  API, renews leases, and reports through fenced, idempotent operations. Add a
-  history checker that verifies recorded operation logs against invariants.
+  API, renews leases, and reports through fenced, idempotent operations. Route
+  tasks to workers by queue. Add a history checker that verifies recorded
+  operation logs against invariants.
 - **Learn** Partial failure, timeouts versus failure detection, leases and clock
   assumptions, fencing tokens, at-least-once execution, Jepsen-style checking, fault injection.
 
@@ -226,8 +233,8 @@ technical prerequisite is SPEC-009, so it fits here.
   storm against a slow dependency.
 - **Build** A separate ledger service with its own database that validates
   idempotency keys and fencing tokens, a transactional outbox with an idempotent
-  consumer, deadline propagation, retry budgets, circuit breaking, and a
-  compensating multi-step workflow.
+  consumer, deadline propagation, retry budgets, circuit breaking, a
+  compensating multi-step workflow, and task callbacks delivered through the outbox.
 - **Learn** Microservice boundaries and data ownership, the dual-write problem,
   outbox versus CDC, sagas, backoff with jitter, and why exactly-once is a property of
   the receiver.
@@ -242,8 +249,9 @@ technical prerequisite is SPEC-009, so it fits here.
   and skipped in the spring gap, and a backfill that starves live runs.
 - **Learn** `java.time`, zones and offsets, half-open intervals, watermarks,
   idempotent creation, effective-dated configuration.
-- **Optional** T007 adds asset-triggered runs (Airflow 3 assets): a consumer
-  runs when a producer task updates its data, without losing or duplicating updates.
+- **Also** T007 adds asset-triggered runs (Airflow 3 assets): a consumer runs
+  when a producer task updates its data, without losing or duplicating updates.
+  T008 adds pause and resume and manual runs with validated parameters.
 
 ### SPEC-014 — Task Data Passing and Artifact Storage
 
@@ -253,6 +261,7 @@ technical prerequisite is SPEC-009, so it fits here.
   `byte[]`, and a 50 MB value in a metadata row that slows every scheduler query.
 - **Learn** XCom-style small values versus claim check, typed wiring at the erasure
   boundary, NIO channels and buffers, checksums, atomic publication with rename.
+- **Also** T009 ships per-attempt task logs off the worker and serves live logs by offset.
 
 ### SPEC-015 — Dynamic Task Mapping
 
@@ -285,11 +294,12 @@ technical prerequisite is SPEC-009, so it fits here.
   and queueing, open versus closed load models, capacity planning, PostgreSQL
   partitioning of history, controlled fault injection.
 
-### SPEC-018 — Optional: Partitioning, Streaming and Caching
+### SPEC-018 — Partitioning, Streaming and Caching
 
-- **Specification** [Evidence-gated evaluation](../specs/018-optional-streaming-caching-partitioning/spec.md).
-- **Depends on** SPEC-017 evidence or a concrete unmet requirement. Adoption of
-  Kafka or Redis requires a separate approved ADR ([ADR 0006](adr/0006-defer-redis-and-kafka.md)).
+- **Specification** [Required evaluation against the measured baseline](../specs/018-streaming-caching-partitioning/spec.md).
+- **Depends on** SPEC-017. If SPEC-017 finds no bottleneck at the target load,
+  T001 raises the load until the baseline's ceiling is found. Adoption of Kafka
+  or Redis in production still requires a separate approved ADR ([ADR 0006](adr/0006-defer-redis-and-kafka.md)).
 - **Learn** Partitioned ownership (Temporal-style shards), log-based messaging,
   consumer groups and offsets, cache invalidation, and deciding *not* to adopt.
 
@@ -303,7 +313,7 @@ activated *with* an anchor feature, never on their own ([ADR 0010](adr/0010-cros
 | Track | Anchors | Content |
 | --- | --- | --- |
 | [SPEC-019 Delivery Engineering](../specs/019-delivery-engineering/spec.md) | 001, 002, 004+, 010, 011–013, 017 | CI, quality gates, code review of others' code, JVM container images, Compose, rolling deploys with expand/contract migrations, releases and rollback |
-| [SPEC-020 Security Fundamentals](../specs/020-security-fundamentals/spec.md) | 008, 010, 011, 012, 016, 019 | Secrets, SQL injection, authentication and object-level authorization, scoped worker tokens, deserialization and SSRF, dependency scanning, threat modeling |
+| [SPEC-020 Security Fundamentals](../specs/020-security-fundamentals/spec.md) | 008, 010, 011, 012, 016, 019 | Secrets, connections and variables behind a secrets backend, SQL injection, authentication and object-level authorization, scoped worker tokens, deserialization and SSRF, dependency scanning, threat modeling |
 | [Career track](career/README.md) | Weekly, alongside everything | Algorithms practice for coding interviews, 45-minute system design mocks, a story bank and a portfolio |
 
 ## Deliberately excluded
@@ -312,6 +322,46 @@ activated *with* an anchor feature, never on their own ([ADR 0010](adr/0010-cros
 | --- | --- |
 | Implementing Raft or Paxos | PostgreSQL already provides the single authority. Implementing consensus here would be an exercise with no consumer. Read the Raft paper during SPEC-009 and SPEC-011 instead. |
 | Kubernetes executor | It teaches Kubernetes, not engine internals. SPEC-006's subprocess supervisor and SPEC-011's remote workers cover the same isolation and failure problems. |
-| ORM (JPA/Hibernate) for the control plane | Hand-written SQL makes locking, isolation and query plans visible. SPEC-010 may compare a JPA read model as an optional exercise. |
+| ORM (JPA/Hibernate) for the control plane | Hand-written SQL makes locking, isolation and query plans visible. SPEC-010 may compare a JPA read model, but the authoritative tables stay hand-written. |
 | Arbitrary user-code sandboxing | Security isolation needs OS-level controls beyond the curriculum. |
 | Lombok and code generators | They hide the boilerplate this curriculum wants you to reason about. |
+| Web UI | It teaches frontend work, not engine internals. The operator API (SPEC-010) exposes everything a UI would show. |
+| Python authoring, Task SDK and DAG file parsing | FlowEngine definitions use a Java API. Loading versioned user code in isolation is covered by SPEC-003 T006 (class loaders) and SPEC-006 (child processes). |
+| Providers, operator library and plugins | Hundreds of integrations teach each external system, not orchestration. SPEC-012's ledger service is the one integration studied in depth. |
+| Celery, Kubernetes and Edge executors | SPEC-006 and SPEC-011 cover the same dispatch, isolation and failure problems with a pull-based worker. |
+
+## Airflow coverage
+
+Added 2026-12-06. FlowEngine does not copy Airflow feature by feature. Each
+task builds one **mechanism**: an ordering, ownership or durability guarantee
+that Airflow also depends on. Most of Airflow's code is UI, providers and
+Python authoring, which are excluded above. The engine underneath is what the
+tasks rebuild:
+
+| Airflow capability | FlowEngine tasks |
+| --- | --- |
+| DAG definition, validation, versions, bundles | SPEC-002, SPEC-003 T006, SPEC-008 T003 |
+| Scheduler loop, `priority_weight`, starvation loop | SPEC-004, SPEC-009 T004 |
+| Pools, `max_active_runs`, `max_active_tasks`, `depends_on_past` | SPEC-009 T003, T008 |
+| Task states, retries, timeouts, trigger rules, branching | SPEC-005 |
+| Executors and the task supervisor | SPEC-006 |
+| Task logs, per try, live and remote | SPEC-006 T009, SPEC-014 T009 |
+| Metadata database and recovery | SPEC-008 |
+| Several active schedulers | SPEC-009 |
+| REST API, clear and rerun | SPEC-010 T004, T007 |
+| Execution API, remote workers, heartbeats, queues | SPEC-011 (T008 for queues) |
+| Callbacks and notifiers | SPEC-012 T008 |
+| Timetables, catch-up, backfill | SPEC-013 T001–T006 |
+| Asset-triggered scheduling | SPEC-013 T007 |
+| Pause, manual runs and params | SPEC-013 T008 |
+| XCom and object storage | SPEC-014 |
+| Dynamic task mapping | SPEC-015 |
+| Deferrable operators, triggerer, sensors | SPEC-016 |
+| Metrics, tracing, capacity | SPEC-017 |
+| Connections, variables, secrets backends | SPEC-020 T008 |
+| Authentication, scoped task tokens | SPEC-020 T003, T004 |
+| Deployment and rolling upgrades | SPEC-019 |
+
+Deadline alerts and task groups have no task of their own: deadline alerts
+combine SPEC-005 deadlines with SPEC-012 T008 callbacks, and task groups are
+display structure over the SPEC-002 graph.

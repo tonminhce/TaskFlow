@@ -45,7 +45,7 @@ status or implement them.
 | SPEC-011–012 | Remote workers, fencing, fault injection, ledger service, outbox | Toxiproxy (or your own TCP proxy), a second database or schema for the ledger. |
 | SPEC-013–016 | Timetables, task data and artifacts, mapping, deferral | PostgreSQL, Java NIO, shared filesystem (3 GiB artifact exercise). |
 | SPEC-017 | SLOs, tracing, load generation, partitioning, chaos | OpenTelemetry, optional local collector and Prometheus via Compose, HdrHistogram. |
-| SPEC-018 | Optional partitioning, Kafka or Redis evaluation | Evaluation first. Adoption needs an approved ADR. Kafka and Redis are not installed. |
+| SPEC-018 | Partitioning, Kafka and Redis evaluation | Evaluation first. Adoption needs an approved ADR. Kafka and Redis are not installed. |
 
 PostgreSQL, JDBC pools, Spring, Flyway, JMH, JOL, JCStress, OpenTelemetry, Kafka and Redis are
 feature-scoped dependencies. The repository constitution says to add them only

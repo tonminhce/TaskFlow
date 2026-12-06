@@ -62,7 +62,7 @@ external effects.
 | Workflow and per-task concurrency | Active runs or active instances for a workflow or task scope | SPEC-004, global reconciliation in SPEC-009 |
 | Pool capacity | Logical weighted reservations, for example multiple ledger-work units per job | SPEC-009 |
 | Physical I/O and CPU | Connections, file descriptors, heap or CPU budget at the resource that can enforce it | SPEC-006, SPEC-008, SPEC-011 and SPEC-014 |
-| Request rate limit | Calls per time interval and permitted burst at a boundary | Downstream admission in SPEC-006, remote pressure in SPEC-011, optional cache evaluation in SPEC-018 |
+| Request rate limit | Calls per time interval and permitted burst at a boundary | Downstream admission in SPEC-006, remote pressure in SPEC-011, cache evaluation in SPEC-018 |
 
 Measure wait time and overload separately from work service time. Compare
 priority and head-of-line blocking under a hot pool before claiming fairness.

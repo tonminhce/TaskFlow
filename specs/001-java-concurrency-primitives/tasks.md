@@ -246,7 +246,8 @@ production API. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.
   - **Dependencies** T006. Do it before T007.
   - **Reproduce** (a) Two threads acquire two locks in opposite order. (b) On
     your own pool with one worker, a task submits a subtask and waits for its
-    result. (c) Optionally, a livelock where two threads keep backing off in step.
+    result. (c) A livelock where two threads keep backing off in step with
+    `tryLock`, and the randomized backoff that breaks it.
   - **Understand** Capture `jcmd <pid> Thread.print` and a JFR recording for (a)
     and (b). Explain why the JVM reports (a) as a deadlock but not (b). Relate (b)
     to JCiP §8.1.1 and to why a scheduler must never block a worker on another
@@ -285,23 +286,28 @@ production API. See the [engineering loop](../../docs/learning/ENGINEERING_LOOP.
   - **Completion checklist**
     - [ ] Present the comparison notes and the differing scenarios for review.
 
-### T015 — Optional lab: lock-free stack and the ABA problem
+### T015 — Lab: lock-free stack and the ABA problem
 
-- [ ] T015 [LAB] [OPTIONAL] Build a Treiber stack with `VarHandle` or `AtomicReference` and reproduce ABA with recycled nodes (`flow-concurrency/src/test/java/io/flowengine/concurrency/lab/`).
-  - **Dependencies** T012.
+- [ ] T015 [LAB] Build a Treiber stack with `VarHandle` or `AtomicReference` and reproduce ABA with recycled nodes (`flow-concurrency/src/test/java/io/flowengine/concurrency/lab/`).
+  - **Dependencies** T012. Do it before T014, so the JDK reading can compare
+    your CAS loop with the lock-free fast paths in `ThreadPoolExecutor` and AQS.
   - **Reproduce** Recycle nodes through a free list and construct the ABA interleaving.
   - **Understand** Explain why garbage collection normally prevents ABA in Java
     and what `AtomicStampedReference` adds.
+  - **Design** Fix ABA with a stamped reference or by never recycling nodes, and
+    state the memory cost of each fix.
+  - **Prove** A bounded test that drives the ABA interleaving deterministically
+    and shows the corrupted stack before the fix and an intact stack after it.
   - **Evaluate** Compare with a lock-based stack using JMH in SPEC-003.
   - **Read** *The Art of Multiprocessor Programming* ch. 10–11, [VarHandle](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/invoke/VarHandle.html).
   - **Completion checklist**
-    - [ ] Present the interleaving and the comparison.
+    - [ ] Present the interleaving, the fix and the comparison for review.
 
 ## Dependencies & Execution Order
 
 ```text
 T001 → T002 → T011 → T003 → T012 → T004 → T005 → T006 → T013 → T007 → T008 → T009 → T014 → T010
-                                  └→ T015 (optional, any time after T012)
+                                  └→ T015 (any time after T012, finished before T014)
 ```
 
 The labs sit where the matching problem first matters. Tasks change closely
@@ -314,7 +320,7 @@ one maintainer. Use task acceptance and its scenarios together as the review uni
 | FR-005–009, SC-002 | T004–T006 |
 | FR-010–013, SC-003 | T007–T008, lab T013 |
 | FR-014–015, SC-004 | T004, T009 |
-| LAB-001–004, SC-005 | T011–T014 (T015 optional) |
+| LAB-001–005, SC-005 | T011–T015 |
 | NFR-001–003, INV-001–005 | T001–T010, with integrated evidence in T010 |
 
 ## Implementation Strategy

@@ -31,8 +31,7 @@ dependencies. The root Java 25 build is its only project prerequisite.
 DAGs, orchestration, networking, persistence, retries, task execution deadlines,
 forced shutdown, worker resizing, waiter fairness guarantees, nested dependency
 waiting, timed queue operations, virtual threads, work stealing, and benchmarks.
-An explicit optional experiment may explore preview structured concurrency in a
-later feature. Labs T011–T015 are exempt from these non-goals: they may time
+Preview structured concurrency is examined in an isolated SPEC-006 laboratory. Labs T011–T015 are exempt from these non-goals: they may time
 and compare code, but they add no product behavior.
 
 ## User Scenarios & Testing
@@ -204,6 +203,8 @@ assumes you understand. They follow the [engineering loop](../../docs/learning/E
   thread-starvation deadlock with thread dumps and JFR (T013).
 - **LAB-004** Compare the feature's contract and design with the JDK's
   `ArrayBlockingQueue`, `LinkedBlockingQueue`, `ThreadPoolExecutor` and AQS (T014).
+- **LAB-005** Reproduce the ABA problem on a CAS-based stack with recycled
+  nodes, fix it, and compare with a lock-based stack (T015).
 
 ## Success Criteria
 
@@ -217,7 +218,7 @@ assumes you understand. They follow the [engineering loop](../../docs/learning/E
 - **SC-004** Observe zero live pool workers after a completed graceful drain, with
   every accepted handle terminal and every rejected task unexecuted.
 - **SC-005** For each lab, present a reproduction, a mechanism-level explanation,
-  and the limit of the evidence (LAB-001–004).
+  and the limit of the evidence (LAB-001–005).
 
 ## Assumptions
 

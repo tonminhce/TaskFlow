@@ -1,4 +1,4 @@
-# Optional Evaluation Plan
+# Evaluation Plan
 
 | Option | When worth considering | Evidence to collect | Recovery and cost questions |
 | --- | --- | --- | --- |

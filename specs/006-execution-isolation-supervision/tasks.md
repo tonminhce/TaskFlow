@@ -140,23 +140,52 @@ Re-run your SPEC-005 T004 interrupt-ignoring scenario and keep it as the motivat
   - **Read** [SPEC-003](../003-jvm-runtime-laboratory/spec.md) T002 report.
   - **Done when** The report and recommendation are reviewed.
 
-### T008 — Optional: Structured Concurrency preview laboratory
+### T008 — Structured Concurrency preview laboratory
 
-- [ ] T008 [OPTIONAL] Compare `StructuredTaskScope` with explicit task lifetimes in an isolated preview build.
+- [ ] T008 [LAB] Compare `StructuredTaskScope` with explicit task lifetimes in an isolated preview build.
   - **Dependencies** T004.
   - **Reproduce** Fan out three subtasks with `ExecutorService` and let one fail. Show the others keep running and leak.
   - **Understand** Explain structured concurrency's lifetime rule and how JEP 505 (fifth preview) changed the API to static factories.
-  - **Build** An isolated lab compiled with `--enable-preview`, outside the production reactor.
+  - **Design** Choose the joiner policy (fail on first failure versus collect all) and what the scope's owner observes on cancellation.
+  - **Build** An isolated lab compiled with `--enable-preview`, outside the production reactor (FR-009).
+  - **Prove** A bounded test shows the leaked subtask with `ExecutorService` and its absence with `StructuredTaskScope` (SC-006).
   - **Evaluate** Decide whether any production code would benefit once the API is final.
   - **Read** [JEP 505](https://openjdk.org/jeps/505).
   - **Done when** The lab and evaluation are reviewed.
+
+### T009 — Capture per-attempt task logs
+
+- [ ] T009 [US1] Capture each supervised attempt's output into a bounded, attempt-scoped log that survives a hard kill.
+  - **Dependencies** T005.
+  - **Reproduce** (a) Collect child output into an unbounded `StringBuilder` and
+    run a child that prints in a tight loop: watch the heap grow. (b) Buffer the
+    log in the parent and write it only on exit, then `kill -9` the child and show
+    its last lines are gone. (c) Write two attempts of the same task to one file
+    and show you cannot tell them apart.
+  - **Understand** Explain why the drain thread from T005 is the natural place to
+    write the log, what is lost when the parent itself crashes, and why a reader
+    needs an offset rather than "the whole file". Explain how Airflow writes task
+    logs per try (`attempt=N.log`) and serves them while the task runs.
+  - **Design** Choose the log location and naming per attempt, the size limit and
+    truncation policy (head, tail or both), how stdout and stderr are interleaved
+    or kept apart, and how a reader follows a growing log.
+  - **Build** Per-attempt log capture and a follow-from-offset reader (FR-008).
+  - **Prove** All three reproductions fail against the fixed version, including a
+    kill after a final line and a reader following a live log (SC-005).
+  - **Evaluate** Compare writing every line with `force()` against relying on the
+    page cache, using the SPEC-007 results once you have them. SPEC-014 T009
+    ships these logs off the worker.
+  - **Read** [Airflow logging for tasks](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/logging-monitoring/logging-tasks.html),
+    [ProcessBuilder.Redirect](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ProcessBuilder.Redirect.html).
+  - **Done when** Reproductions, fix and evaluation are reviewed.
 
 ## Dependencies & Execution Order
 
 ```text
 T001 → T002 → T003 → T004 ─┐
   └──────→ T005 ───────────┴→ T006 → T007
-                     T004 → T008 (optional)
+                     T004 → T008
+                     T005 → T009
 ```
 
 | Success criterion | Tasks |
@@ -165,7 +194,9 @@ T001 → T002 → T003 → T004 ─┐
 | SC-002 | T006 |
 | SC-003 | T002, T003, T004 |
 | SC-004 | T007 |
+| SC-005 | T009 |
+| SC-006 | T008 |
 
 ## Traceability
 
-NFR-001 governs T008 (preview isolation) and the production build. NFR-002 governs T002, T005 and T007.
+FR-008 is covered by T009 and FR-009 by T008. NFR-001 governs T008 (preview isolation) and the production build. NFR-002 governs T002, T005 and T007.

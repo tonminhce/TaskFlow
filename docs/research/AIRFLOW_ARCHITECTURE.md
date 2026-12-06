@@ -279,6 +279,13 @@ of a run per interval is what SPEC-013 T002 asks you to enforce.
 | Serialized DAG, DAG versions, bundles | SPEC-002, SPEC-003 T006, SPEC-008 T003 |
 | XCom and object-storage backend | SPEC-014 T001 |
 | Triggerer, deferral | SPEC-016 |
+| `max_active_runs`, `max_active_tasks`, `depends_on_past` | SPEC-009 T008 |
+| Clearing task instances | SPEC-010 T007 |
+| Executor queues | SPEC-011 T008 |
+| Task callbacks and notifiers | SPEC-012 T008 |
+| Assets, pause, manual runs with params | SPEC-013 T007, T008 |
+| Task logs per try, log server and remote logging | SPEC-006 T009, SPEC-014 T009 |
+| Connections, variables, secrets backends | SPEC-020 T008 |
 
 See [other systems](OTHER_SYSTEMS.md) for complementary designs.
 

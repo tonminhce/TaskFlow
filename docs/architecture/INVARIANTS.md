@@ -121,5 +121,5 @@ idempotency keys and reconciliation at a cooperating external service.
 benchmark optimization, caches and derived data cannot silently change
 authoritative state or observably accepted contracts. Cache/stream failure
 preserves the PostgreSQL baseline and recovery. Validate alternative variants
-on identical traces, and restore authority after optional service loss or stale
-observations. **Applies** SPEC-006, SPEC-017 and optional SPEC-018.
+on identical traces, and restore authority after candidate service loss or stale
+observations. **Applies** SPEC-006, SPEC-017 and SPEC-018.
