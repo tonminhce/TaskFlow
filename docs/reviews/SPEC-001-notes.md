@@ -11,6 +11,24 @@ Cập nhật: 2026-12-04. Verdict gần nhất: T001 APPROVED WITH MINOR COMMENT
 
 Chạy test: `./mvnw -pl flow-concurrency -am test`. Hiện 118 test pass.
 
+## Review T002 (2026-12-05)
+
+Lệnh: `./mvnw -pl flow-concurrency -am test`. Kết quả: 118 test pass (98 + 19 + 1). Code đúng: điều kiện, chờ và đổi trạng thái nằm trong cùng một lần giữ lock, có `while` quanh `await()`, hai `Condition` riêng nên `signal` đủ, `null` bị từ chối trước khi chờ.
+
+| # | Mức | Loại | Vị trí | Nội dung |
+| --- | --- | --- | --- | --- |
+| 1 | MINOR | Lỗi đã xác nhận | `BoundedFifoQueue.java:15-16` | Javadoc class còn ghi "T002 adds separate waiting operations" (thì tương lai). |
+| 2 | MINOR | Lỗi đã xác nhận | `BoundedFifoQueue.java:116-120` | Comment tiếng Việt lơ lửng trên `put`. `put`/`take` chưa có Javadoc. |
+| 3 | MINOR | Thiếu sót đã xác nhận | Mục Thread safety | Chưa trả lời "What shared state exists? What must be atomic when several awakened callers try to proceed?". |
+| 4 | SUGGESTION | Rủi ro tiềm ẩn | `put`/`take` | Wake-up bị nuốt khi thread được `signal` bị interrupt trước khi lấy lại lock (thuộc T003). |
+| 5 | SUGGESTION | Ưu tiên | Task T002 | Mục Reproduce (biến thể một condition dùng chung với `signal()`) và Evaluate (so với `LinkedBlockingQueue`) chưa ghi nhận. |
+
+Gợi ý cho #3: hai caller cùng được đánh thức thì điều gì xảy ra khi người thứ nhất đã lấy mất slot? Đó là lý do cần `while`.
+
+Interleaving cho #4: C1 và C2 cùng chờ ở `notEmpty`. P `put` rồi `signal` C1. C1 bị interrupt và ném `InterruptedException` khi lấy lại lock. C2 ngủ tiếp dù queue có item. Test: interrupt đúng lúc đó rồi kiểm tra C2 vẫn nhận được item.
+
+Verdict: **APPROVED WITH MINOR COMMENTS**. Chưa tick T002 (maintainer tự tick).
+
 ## Việc còn lại cho tối nay
 
 ### T002: tài liệu (MINOR, cần để đóng task)
